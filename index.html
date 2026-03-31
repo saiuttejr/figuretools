@@ -54,16 +54,11 @@
   }
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231a56db'/><text x='16' y='23' font-family='system-ui,sans-serif' font-size='20' font-weight='700' fill='%23fff' text-anchor='middle'>F</text></svg>">
   <style>
-    @font-face {
-      font-family: 'Anton';
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-      src: url('src/static/fonts/anton-regular.woff2') format('woff2');
-    }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
@@ -71,10 +66,12 @@
       background: #f8f9fb;
       color: #111827;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      -webkit-text-size-adjust: 100%;
     }
 
     main {
@@ -84,7 +81,7 @@
       align-items: center;
       justify-content: center;
       gap: 1.5rem;
-      padding: 2rem;
+      padding: 2rem 1.25rem;
       text-align: center;
     }
 
@@ -94,6 +91,7 @@
       color: #1a56db;
       text-transform: uppercase;
       letter-spacing: 0.02em;
+      word-break: break-word;
     }
 
     .coming-soon {
@@ -109,6 +107,7 @@
       font-size: 1rem;
       color: #6b7280;
       line-height: 1.6;
+      padding: 0 0.5rem;
     }
 
     footer {
@@ -130,6 +129,23 @@
       color: #1a56db;
       text-decoration: underline;
     }
+
+    @media (max-width: 480px) {
+      .logo {
+        font-size: 1.65rem;
+      }
+      .coming-soon {
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+      }
+      .tagline {
+        font-size: 0.9rem;
+      }
+      main {
+        gap: 1.25rem;
+        padding: 1.5rem 1rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -138,6 +154,6 @@
     <h1 class="coming-soon">Coming Soon</h1>
     <p class="tagline">Free online calculators &amp; tools for India — tax, EMI, SIP, GST, BMI and more.</p>
   </main>
-  <footer>Dev by <a href="https://www.linkedin.com/in/sai-uttej-r" target="_blank" rel="noopener noreferrer">Contra</a></footer>
+  <footer>Dev by <a href="https://www.linkedin.com/in/sai-uttej-r" target="_blank" rel="noopener noreferrer">Sai Uttej R</a></footer>
 </body>
 </html>
