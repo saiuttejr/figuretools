@@ -100,6 +100,8 @@
 
         <div class="share-bar hidden" id="shareBar">
           <button class="btn btn-secondary btn-sm" id="copyLinkBtn" title="Copy shareable link">Copy Link</button>
+          <button class="btn btn-secondary btn-sm" id="copyResultBtn" title="Copy results as text">Copy Results</button>
+          <button class="btn btn-secondary btn-sm" id="printBtn" title="Print this calculation" onclick="window.print()">Print</button>
           <a class="btn btn-primary btn-sm" id="whatsappBtn" target="_blank" rel="noopener" title="Share on WhatsApp">↗ Share</a>
         </div>
       </div>
@@ -137,7 +139,12 @@
         </div>
         <div class="info-panel" id="panelFormula" role="tabpanel">
           {% block toolFormula %}
+          {% if toolData and toolData.formulaModule %}
+            {% set formulaPath = "formulas/" + toolData.formulaModule + ".html" %}
+            {% include formulaPath ignore missing %}
+          {% else %}
           <p class="text-muted">No formula reference available for this tool.</p>
+          {% endif %}
           {% endblock %}
         </div>
       </div>

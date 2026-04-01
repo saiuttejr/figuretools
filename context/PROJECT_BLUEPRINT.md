@@ -19,8 +19,7 @@ this document and any other file, **this document is authoritative**.
 
 ### Version History
 | Date | Version | Author | Changes |
-|------|---------|--------|---------|
-| 2026-03-31 | 3.0 | figuretools team | Product audit UX overhaul: hero rewrite, trust bar, verified badge, contextual sidebar, contact form (Formspree), CSS splitting (3 files), mega-menu subcategories, Browse All nav link, fieldset grouping, print enhancements, header blur reduced to 4px, category intros |
+|------|---------|--------|---------|| 2026-04-01 | 4.0 | figuretools team | UX Audit v5.0.0: NaN guard, Enter key, 100-tool createCalculator migration, external search data, taxConfig/ptRates data files, Copy Results + Print buttons, clipboard error handling, directory section hiding, sidebar focus management, mega-menu Escape fix, keyboard tab nav, search debounce, mobile result grid fix, reduced-motion shake guard, winner accessibility fix || 2026-03-31 | 3.0 | figuretools team | Product audit UX overhaul: hero rewrite, trust bar, verified badge, contextual sidebar, contact form (Formspree), CSS splitting (3 files), mega-menu subcategories, Browse All nav link, fieldset grouping, print enhancements, header blur reduced to 4px, category intros |
 | 2026-03-31 | 2.3 | figuretools team | Bug fixes: search icon overlap, footer "Company" label, contact page fake email replaced with GitHub issues link |
 | 2026-03-31 | 2.2 | figuretools team | Layout overhaul: killed right sidebar, side-by-side form+results grid, tabbed info bar, results placeholder, sticky results column |
 | 2026-03-31 | 2.1.1 | figuretools team | Category branding (8 accent color systems, SVG icons), smart defaults, custom CTA labels, result summary sentences, calculate button always visible || 2026-03-31 | 2.1 | figuretools team | Dual-sidebar layout for tool pages — left category nav + sticky right sidebar (About, Related Tools, formula quick-ref) |
@@ -66,22 +65,28 @@ this document and any other file, **this document is authoritative**.
 ```
 figuretools/
 ├── eleventy.config.js          # Eleventy v3.1.5 configuration (7 custom filters)
-├── package.json                # npm — 2 devDeps (eleventy, vitest)
+├── package.json                # npm — 6 devDeps (eleventy, vitest, jsdom, eslint, stylelint, stylelint-config-standard)
 ├── src/                        # Source — all authoring happens here
 │   ├── _data/                  # Global data files
 │   │   ├── site.json           # Site identity (name, URL, description)
 │   │   ├── tools.json          # 100 tool definitions (title, slug, category, keywords, faqs)
-│   │   └── categories.json     # 8 category definitions (label, tagline, subcategories, order)
+│   │   ├── categories.json     # 8 category definitions (label, tagline, subcategories, order)
+│   │   ├── taxConfig.json      # Income tax slab configs per FY (2025-26, 2026-27)
+│   │   └── ptRates.json        # Professional tax monthly rates by state (28 states)
 │   ├── templates/              # Nunjucks layouts
 │   │   ├── base.njk            # Master layout: header, mega-menu, sidebar, footer, search, theme toggle
 │   │   ├── tool.njk            # Tool page template: breadcrumbs, JSON-LD, related tools
 │   │   └── partials/
 │   │       └── category-grid.njk  # Reusable category grid with subcategory grouping
-│   ├── tools/                  # 100 individual tool pages (each extends tool.njk)
+│   ├── tools/                  # 100 individual tool pages (each extends tool.njk, uses FT.createCalculator)
 │   ├── css/
-│   │   └── global.css          # Complete design system (~1900 lines)
+│   │   └── global.css          # @import hub for 5 CSS partials
+│   │       └── partials/       # _variables.css, _base.css, _layout.css, _components.css, _responsive.css
+│   │   ├── home.css            # Homepage-only styles (~400 lines)
+│   │   └── directory.css       # Directory-only styles (~80 lines)
 │   ├── js/
-│   │   └── utils.js            # Shared utilities (~260 lines)
+│   │   ├── utils.js            # Shared utilities (~530 lines, IIFE-namespaced FT object)
+│   │   └── search-data.njk     # Generates cacheable /js/search-data.js (37 KB tool index)
 │   ├── static/                 # Passthrough files → site root
 │   │   ├── robots.txt
 │   │   ├── favicon.svg
@@ -104,10 +109,10 @@ figuretools/
 │   ├── terms.njk               # Static page
 │   ├── sitemap.njk             # XML sitemap (114 URLs)
 │   └── 404.njk                 # Error page
-├── _site/                      # Build output (117 files)
+├── _site/                      # Build output (118 files)
 ├── context/                    # Project documentation (this folder)
 ├── ui_designs/                 # Reference mockup images
-├── tests/                      # Vitest tests (not yet written)
+├── tests/                      # Vitest tests (170 tests: 89 utils + 81 calculators)
 └── deprecated/                 # Archived documents
 ```
 
@@ -119,7 +124,7 @@ figuretools/
 | Templating | Nunjucks | (bundled) | Template inheritance, loops, conditionals |
 | Styling | Vanilla CSS | — | Custom properties design system, no framework |
 | JavaScript | Vanilla JS | ES6 | Calculator logic, theme toggle, search |
-| Testing | Vitest | 3.x | Unit tests (planned) |
+| Testing | Vitest | 3.x | 170 unit tests (89 utils + 81 calculator formulas) |
 | Hosting | Cloudflare Pages | — | Planned deployment target |
 | VCS | Git | — | 3 commits on `master` branch |
 
@@ -129,6 +134,9 @@ figuretools/
 tools.json ──→ Eleventy ──→ tool.njk (per tool)         ──→ _site/[category]/[slug]/index.html
 categories.json ─→ Eleventy ──→ category-grid.njk (per cat) ──→ _site/[category]/index.html
 site.json  ──→ Eleventy ──→ base.njk (global)           ──→ _site/**/*.html
+taxConfig.json ──→ Eleventy ──→ income-tax-calculator.njk ──→ _site/finance/income-tax-calculator/
+ptRates.json ──→ Eleventy ──→ salary-calculator.njk      ──→ _site/finance/salary-calculator/
+tools.json ──→ searchData filter ──→ search-data.njk    ──→ _site/js/search-data.js
                          ──→ sitemap.njk                ──→ _site/sitemap.xml
 ```
 
@@ -171,15 +179,16 @@ No server, no database, no API. Pure static output.
 
 | File | Size | Purpose |
 |------|------|---------|
-| `src/css/global.css` | ~1800 lines | Shared design system: tokens (`:root` with spacing/typography/easing scales), dark mode (`html[data-theme="dark"]`), 8 category accent color systems (`[data-category]` selectors, light+dark), theme transitions, reset, header (blur 4px), mega-menu (with `.mega-menu-subcats`), sidebar, tool pages (2-column form+results grid, tabbed info bar, results placeholder, sticky results column), forms, buttons, fieldset grouping (`.tool-fieldset`), results (with pop animation, result-summary), tabs, tables, category pages with subcategory grouping + intros, tools directory, static pages, contact form, breadcrumbs, skip-link, scroll-reveal, print stylesheet (enhanced for tool pages), utilities, verified badge, `.nav-link`, 3 responsive breakpoints (1024/768/480px), reduced-motion guard |
-| `src/css/home.css` | ~330 lines | Homepage-only styles: hero, search bar, search chips, trust bar, section labels/headers, bento grid/cards/tags, trending grid/cards, methodology section, home CTA. Includes homepage responsive rules (1024/768/480px) and entrance animations. Loaded conditionally via `{% block head %}` in `index.njk`. |
-| `src/css/directory.css` | ~60 lines | Directory-page-only styles: directory hero, controls, filters, filter pills, search, sections, count badge. Loaded conditionally via `{% block head %}` in `tools-directory.njk`. |
+| `src/css/global.css` | ~1800 lines | Shared design system: tokens (`:root` with spacing/typography/easing scales), dark mode (`html[data-theme="dark"]`), 8 category accent color systems (`[data-category]` selectors, light+dark), theme transitions, reset, header (blur 4px), mega-menu (with `.mega-menu-subcats`), sidebar, tool pages (2-column form+results grid, tabbed info bar, results placeholder, sticky results column), forms, buttons, fieldset grouping (`.tool-fieldset`), results (with pop animation, result-summary), tabs, tables, category pages with subcategory grouping + intros, tools directory, static pages, contact form, breadcrumbs, skip-link, scroll-reveal, print stylesheet (enhanced for tool pages), utilities, verified badge, `.nav-link`, reduced-motion guard |
+| `src/css/home.css` | ~400 lines | Homepage-only styles: hero, search bar, search chips, "Browse All →" chip, trust bar, section labels/headers, bento grid/cards/tags, trending grid/cards, methodology section, home CTA. Includes homepage responsive rules (1024/768/480px) and entrance animations. Loaded conditionally via `{% block head %}` in `index.njk`. |
+| `src/css/directory.css` | ~80 lines | Directory-page-only styles: directory hero, controls, filters, filter pills, search, sections, count badge, match count, empty state. Loaded conditionally via `{% block head %}` in `tools-directory.njk`. |
 
 ### JavaScript
 
 | File | Size | Exports |
 |------|------|---------|
-| `src/js/utils.js` | ~330 lines | `formatINR()`, `formatCurrency()`, `formatNumber()`, `getNum()`, `getVal()`, `setResult()` (with pop animation), `show()` (auto-triggers `showResults()` for results), `hide()`, `validateNum()` (with `role="alert"`), `clearErrors()`, `buildShareURL()`, `restoreFromURL()` (with parseFloat hardening), `initShareButtons()`, `initResetButton()`, `initSliderSync()`, `initAutoCalc()`, `applyDefaults()`, `animateValue()`, `showResults()`, `scrollToResults()` (no-op, backward compat), `initInfoTabs()` |
+| `src/js/utils.js` | ~530 lines | `formatINR()`, `formatCurrency()`, `formatNumber()`, `getNum()` (returns 0 for invalid), `getVal()`, `setResult()` (with pop animation), `show()` (auto-triggers `showResults()` for results), `hide()`, `validateNum()` (with `role="alert"`, 3 legacy signatures), `clearErrors()`, `buildShareURL()`, `restoreFromURL()` (with parseFloat hardening), `initShareButtons()` (Copy Link, Copy Results with clipboard catch, WhatsApp URL guard), `initResetButton()`, `initSliderSync()`, `initAutoCalc()`, `applyDefaults()`, `animateValue()`, `showResults()`, `scrollToResults()` (no-op, backward compat), `initInfoTabs()` (with keyboard arrow/Home/End nav), `createCalculator()` (factory: button click, Enter key, autoCalc, restoreFromURL, applyDefaults, share, reset) |
+| `src/js/search-data.njk` | generates ~37 KB | Eleventy template that outputs `/js/search-data.js` — cacheable `var FT_SEARCH_DATA = [...]` with 8 trimmed fields per tool via `searchData` filter |
 
 ### Data
 
@@ -188,6 +197,8 @@ No server, no database, no API. Pure static output.
 | `src/_data/site.json` | Site identity: `siteName`, `siteUrl`, `siteDescription`, `siteTagline`, `author`, `siteImage` |
 | `src/_data/tools.json` | 100 tool definitions: `title`, `shortTitle`, `slug`, `category`, `categoryLabel`, `description`, `metaTitle`, `metaDescription`, `icon` (empty), `keywords[]`, `faqs[]` (3 Q&A pairs each), `subcategory`, `trending`, `badge`, `lastUpdated`, `ctaLabel`, `defaults` (optional pre-fill values) |
 | `src/_data/categories.json` | 8 category definitions: `id`, `label`, `shortLabel`, `icon` (inline SVG using currentColor), `tagline`, `description`, `longDescription` (multi-sentence category intro for category pages), `permalink`, `subcategories[]`, `order` |
+| `src/_data/taxConfig.json` | Income tax slab configurations per FY (2025-26, 2026-27): old/new regime slabs with limits and rates, standard deductions, rebate limits and maximums. Uses 1000000000 as upper bound (JSON-safe Infinity substitute). |
+| `src/_data/ptRates.json` | Professional tax monthly rates by Indian state code (28 states). Values in ₹/month (0–208 range). Used by salary-calculator for state-wise PT deduction. |
 
 ### Eleventy Config
 
@@ -195,7 +206,7 @@ No server, no database, no API. Pure static output.
 |---------|---------------|
 | Passthrough copy | `src/css`, `src/js`, `src/formulas`, `src/static` → root (includes robots.txt, favicon.svg, og-default.png, manifest.json, fonts/) |
 | Collections | `tools` — glob `src/tools/*.njk` |
-| Custom filters | `findCategory` (lookup category by id), `populatedCategories` (categories with tools), `byCategory` (filter tools), `trending` (filter trending tools), `inr` (Indian currency), `truncate` (text trim), `jsonify` (JSON.stringify) |
+| Custom filters | `findCategory` (lookup category by id), `populatedCategories` (categories with tools), `byCategory` (filter tools), `trending` (filter trending tools), `inr` (Indian currency), `truncate` (text trim), `jsonify` (JSON.stringify), `searchData` (trim tools to 8 search-relevant fields) |
 | Directories | Input: `src/`, Output: `_site/`, Includes: `templates/`, Data: `_data/` |
 
 ---
@@ -208,8 +219,8 @@ No server, no database, no API. Pure static output.
 |--------|--------|---------|---------|
 | `src/_data/tools.json` | JSON array | 100 tools | Tool registry — drives sitemap, search, related tools, meta tags, FAQs |
 | `src/_data/categories.json` | JSON array | 8 categories | Category definitions — label, tagline, subcategories, order |
-| `src/_data/site.json` | JSON object | 1 | Global site config — name, URL, description |
-
+| `src/_data/site.json` | JSON object | 1 | Global site config — name, URL, description || `src/_data/taxConfig.json` | JSON object | 2 FYs | Income tax slab configs (old/new regime) per financial year |
+| `src/_data/ptRates.json` | JSON object | 28 states | Professional tax monthly rates by state code |
 ### No Database
 
 This is a fully static site. All data is either:
@@ -377,10 +388,10 @@ No authentication. No user accounts. No sessions. No cookies (except localStorag
 ### Build Output
 
 - 117 HTML files + 1 XML sitemap
-- 1 CSS file (`global.css`, ~2100 lines)
-- 1 JS file (`utils.js`, ~330 lines)
+- 1 CSS file (`global.css`, hub importing 5 partials) + 2 page-specific CSS files (home.css, directory.css)
+- 1 JS file (`utils.js`, ~530 lines) + 1 generated JS file (`search-data.js`, ~37 KB)
 - Static assets: `robots.txt`, `favicon.svg`, `og-default.png`, `manifest.json`, `fonts/`
-- Build time: ~0.6 seconds
+- Build time: ~0.5 seconds
 
 ### Deployment Target
 
@@ -408,9 +419,13 @@ npm run dev            # localhost:8080 with live reload
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `@11ty/eleventy` | ^3.0.0 | Static site generator |
-| `vitest` | ^3.0.0 | Test runner (planned) |
+| `vitest` | ^3.0.0 | Test runner (170 tests) |
+| `jsdom` | latest | DOM environment for vitest |
+| `eslint` | ^9.0.0 | JavaScript linting (flat config) |
+| `stylelint` | ^17.0.0 | CSS linting |
+| `stylelint-config-standard` | latest | Stylelint rule preset |
 
-Zero production dependencies. 2 devDependencies.
+Zero production dependencies. 6 devDependencies.
 
 ### Coding Conventions
 
@@ -519,18 +534,26 @@ Zero production dependencies. 2 devDependencies.
 | 89 | 15 | Footer simplified from 4 to 3 columns | Removed redundant column; cleaner layout |
 | 90 | 15 | `showResults()` also reveals share bar | Single call handles both result display and share functionality |
 | 91 | 15 | Result hierarchy with `.result-primary` / `.result-secondary` | Visual distinction between main result and supporting details |
+| 92 | 16 | `getNum()` returns 0 instead of NaN | Prevents silent NaN propagation across all 100 tools; `validateNum()` still catches empty fields separately |
+| 93 | 16 | All 100 tools migrated to `createCalculator` factory | Eliminates per-tool boilerplate inconsistency; centralises button click, Enter key, autoCalc, URL restore, defaults, share/reset |
+| 94 | 16 | External search data in cacheable JS file | Removes ~37 KB inline JSON from every non-homepage HTML page; browser caches tool index across navigations |
+| 95 | 16 | Tax config and PT rates as separate data files | Enables FY updates without editing calculator JS; single source of truth for tax slabs and state rates |
+| 96 | 16 | Copy Results + Print buttons in share bar | Users need results beyond the page — for sharing with family, printing for records |
+| 97 | 16 | Clipboard `.catch()` with user feedback | Clipboard API fails silently in iframes and non-HTTPS; user deserves failure feedback |
+| 98 | 16 | Directory section auto-hiding on search | Empty section headings over empty grids looked broken; restore sections when search clears |
+| 99 | 16 | WhatsApp URL >1500 chars falls back to base URL | Long param strings get truncated by WhatsApp; base URL is more useful than a broken link |
 ---
 
 ## §13 — Risk Register
 
 | # | Risk | Severity | Mitigation |
 |---|------|----------|------------|
-| 1 | Tax slab data becomes outdated | High | Add `lastUpdated` badges, plan annual review cycle |
-| 2 | No unit tests yet | Medium | Vitest configured but no tests written — next priority |
+| 1 | Tax slab data becomes outdated | High | Extracted to `taxConfig.json` for easy annual update; add `lastUpdated` badges |
+| 2 | ~~No unit tests yet~~ | ~~Medium~~ | Resolved — 170 tests (89 utils + 81 calculators) |
 | 3 | ~~Domain not registered~~ | ~~Medium~~ | Resolved — figuretools.com registered |
 | 4 | No CSP headers | Low | Add via Cloudflare Pages headers config |
 | 5 | No analytics | Medium | Plan Google Analytics or Plausible after launch |
-| 6 | ~~Single CSS file may grow~~ | ~~Low~~ | Resolved — CSS split into 3 files: global.css (~1800), home.css (~330), directory.css (~60) |
+| 6 | ~~Single CSS file may grow~~ | ~~Low~~ | Resolved — CSS split into 5 partials + 2 page-specific files (7 total) |
 | 7 | OG image is a branded placeholder | Low | Replace with designed image before launch |
 
 ---
@@ -626,9 +649,19 @@ Zero production dependencies. 2 devDependencies.
 - Emoji removal for professional text-only UI
 - Print stylesheet, URL parameter hardening
 
-### Phase 7: Testing 🚧 (Next)
-- Vitest unit tests for all calculator formulas
-- Edge cases: zero inputs, negative values, large numbers
+### Phase 7: Testing ✅ (Complete)
+- 170 Vitest + jsdom unit tests (89 utils + 81 calculator formulas)
+- Edge cases: zero inputs, missing elements, NaN handling, boundary values
+- ESLint v9 flat config + Stylelint for code quality
+- GitHub Actions CI (lint → build → verify → test) + Lighthouse CI on PRs
+
+### Phase 7b: UX Audit & Improvement ✅ (Complete)
+- Phase 1: 5 critical fixes (NaN guard, Enter key, mobile grid, winner a11y, reduced-motion)
+- Phase 2: 6 navigation fixes (hero CTA, directory UX, mega-menu escape, sidebar focus, search debounce, section hiding)
+- Phase 3: 100-tool createCalculator migration + keyboard tab nav + NPS hint
+- Phase 4: External search data + externalized tax config & PT rates
+- Phase 5: Copy Results + Print buttons + WhatsApp URL guard + clipboard error handling
+- Quality audit: 2 issues found and fixed (clipboard catch, directory section hiding)
 
 ### Phase 8: Deploy 🚧 (Planned)
 - Push to GitHub
@@ -649,21 +682,23 @@ Zero production dependencies. 2 devDependencies.
 
 | # | Issue | Severity | Notes |
 |---|-------|----------|-------|
-| 1 | No unit tests | Medium | Vitest is installed but no test files written |
+| 1 | ~~No unit tests~~ | ~~Medium~~ | Resolved — 170 tests passing |
 | 2 | ~~`favicon.ico` link in HTML but file doesn't exist~~ | ~~Low~~ | Resolved — using SVG favicon only, .ico link removed |
 | 3 | Related tools section shows all same-category tools | Low | Consider limiting to 3-4 most relevant |
 | 4 | ~~No `og:image` or `twitter:image`~~ | ~~Medium~~ | Resolved — og:image and twitter:image added with default fallback |
 | 5 | ~~Contact page has no backend~~ | ~~Low~~ | Resolved — Formspree form integration added (replace `YOUR_FORM_ID` with actual ID) |
 | 6 | OG default image is a solid-color placeholder | Low | Replace with designed branded image before launch |
 | 7 | `--ease-spring` token defined but unused | Trivial | Keep for potential future use or remove in cleanup |
+| 8 | Formspree `YOUR_FORM_ID` placeholder still in contact.njk | Medium | Replace with actual Formspree form ID before launch |
 
 ---
 
 ## §16 — Changelog
 
 | Date | Version | Changes |
-|------|---------|---------|
-| 2026-03-31 | 3.0 | Product Audit UX Overhaul: hero rewrite, trust bar, verified badge, contextual sidebar, contact form (Formspree), CSS split into 3 files (global/home/directory), mega-menu subcategory labels, Browse All nav link, fieldset grouping for complex tools, enhanced print styles, header blur 8px→4px, category intros via longDescription, footer simplified to 3 columns, results flash fix |
+|------|---------|---------|| 2026-04-01 | 5.0 | UX Audit v5.0.0: getNum NaN→0 guard, Enter key on all tools, 100-tool createCalculator migration, external search-data.js, taxConfig.json + ptRates.json data files, Copy Results + Print buttons, clipboard error handling, directory section auto-hiding, sidebar focus management, mega-menu Escape fix, keyboard tab nav, search debounce, mobile result grid fix, reduced-motion shake guard, winner a11y checkmark. 170 tests, 118 files, 0.45s build |
+| 2026-04-01 | 4.0 | Engineering Foundation v4.0.0: Vitest + jsdom (170 tests), IIFE namespace (FT object), createCalculator factory (3 tools), CSS 5-partition split, 3-signature validateNum, auto-clear errors, button flash, GitHub Actions CI + Lighthouse, ESLint v9 + Stylelint, tool scaffolding CLI, formula module system |
+| 2026-04-01 | 3.1 | Large-Screen Scaling: max-width 1440px containment, ultra-wide 1920px breakpoint, root font-size 14px on desktop (16px mobile), header 52px, density tuning, Formspree removed, GitHub issues primary contact || 2026-03-31 | 3.0 | Product Audit UX Overhaul: hero rewrite, trust bar, verified badge, contextual sidebar, contact form (Formspree), CSS split into 3 files (global/home/directory), mega-menu subcategory labels, Browse All nav link, fieldset grouping for complex tools, enhanced print styles, header blur 8px→4px, category intros via longDescription, footer simplified to 3 columns, results flash fix |
 | 2026-03-31 | 2.1 | Dual-Sidebar Layout: left category nav visible on all pages, sticky right sidebar on tool pages (260px, About + Related Tools + formula quick-ref), `.tool-layout` flex container, `toolFormula` block, BMI calculator reference implementation, right sidebar collapses at ≤1024px |
 | 2026-03-31 | 2.0 | 100-Tool Expansion: 100 tools across 8 categories, mega-menu, tools directory, subcategory grouping, categories.json, category-grid.njk partial, FAQs on all tools, emoji removal, print stylesheet, restoreFromURL hardening |
 | 2026-03-31 | 1.3 | UI/UX Revamp: design tokens, auto-calculate (8 tools), single-column tool layout, conditional sidebar, scroll-reveal, theme transitions, result pop animations, WCAG AA contrast fix, accessible errors, mobile touch targets, dead CSS cleanup |

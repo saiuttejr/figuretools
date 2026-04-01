@@ -1,0 +1,47 @@
+{
+  "2025-26": {
+    "oldStdDeduction": 50000,
+    "newStdDeduction": 75000,
+    "oldSlabs": [
+      { "limit": 250000, "rate": 0 },
+      { "limit": 500000, "rate": 5 },
+      { "limit": 1000000, "rate": 20 },
+      { "limit": 1000000000, "rate": 30 }
+    ],
+    "newSlabs": [
+      { "limit": 300000, "rate": 0 },
+      { "limit": 700000, "rate": 5 },
+      { "limit": 1000000, "rate": 10 },
+      { "limit": 1200000, "rate": 15 },
+      { "limit": 1500000, "rate": 20 },
+      { "limit": 1000000000, "rate": 30 }
+    ],
+    "oldRebateLimit": 500000,
+    "oldRebateMax": 12500,
+    "newRebateLimit": 700000,
+    "newRebateMax": 25000
+  },
+  "2026-27": {
+    "oldStdDeduction": 50000,
+    "newStdDeduction": 75000,
+    "oldSlabs": [
+      { "limit": 250000, "rate": 0 },
+      { "limit": 500000, "rate": 5 },
+      { "limit": 1000000, "rate": 20 },
+      { "limit": 1000000000, "rate": 30 }
+    ],
+    "newSlabs": [
+      { "limit": 400000, "rate": 0 },
+      { "limit": 800000, "rate": 5 },
+      { "limit": 1200000, "rate": 10 },
+      { "limit": 1600000, "rate": 15 },
+      { "limit": 2000000, "rate": 20 },
+      { "limit": 2400000, "rate": 25 },
+      { "limit": 1000000000, "rate": 30 }
+    ],
+    "oldRebateLimit": 500000,
+    "oldRebateMax": 12500,
+    "newRebateLimit": 1200000,
+    "newRebateMax": 60000
+  }
+}

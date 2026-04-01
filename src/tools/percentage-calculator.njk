@@ -74,11 +74,11 @@ X is what % of Y = (X / Y) × 100
 {% block toolScript %}
 <script>
 function updatePercentInputs() {
-  const type = getVal("calcType");
-  const l1 = document.getElementById("label1");
-  const l2 = document.getElementById("label2");
-  const i1 = document.getElementById("value1");
-  const i2 = document.getElementById("value2");
+  var type = getVal("calcType");
+  var l1 = document.getElementById("label1");
+  var l2 = document.getElementById("label2");
+  var i1 = document.getElementById("value1");
+  var i2 = document.getElementById("value2");
   if (type === "whatIs") {
     l1.textContent = "Percentage (%)";
     l2.textContent = "Number";
@@ -98,14 +98,14 @@ function updatePercentInputs() {
 }
 
 function calculate() {
-  const v1ok = validateNum("value1", { required: true });
-  const v2ok = validateNum("value2", { required: true });
+  var v1ok = validateNum("value1", { required: true });
+  var v2ok = validateNum("value2", { required: true });
   if (!v1ok || !v2ok) return;
 
-  const type = getVal("calcType");
-  const v1 = getNum("value1");
-  const v2 = getNum("value2");
-  let result, label, note;
+  var type = getVal("calcType");
+  var v1 = getNum("value1");
+  var v2 = getNum("value2");
+  var result, label, note;
 
   if (type === "whatIs") {
     result = (v1 / 100) * v2;
@@ -116,8 +116,6 @@ function calculate() {
       setResult("resultValue", "Cannot divide by zero");
       setResult("resultLabel", "Error");
       setResult("resultNote", "");
-      var _sf = () => { const t = getVal("calcType"); if (t === "whatPercent") return getNum("value1") + " is " + document.getElementById("mainResult").textContent + " of " + getNum("value2"); return "Result: " + document.getElementById("mainResult").textContent; };
-      setResult("resultSummary", _sf());
       show("results");
       return;
     }
@@ -133,11 +131,11 @@ function calculate() {
       show("results");
       return;
     }
-    const change = ((v2 - v1) / v1) * 100;
+    var change = ((v2 - v1) / v1) * 100;
     label = "% Change from " + formatNumber(v1, 2) + " to " + formatNumber(v2, 2);
     note = "((" + formatNumber(v2, 2) + " − " + formatNumber(v1, 2) + ") / " + formatNumber(v1, 2) + ") × 100";
     result = (change >= 0 ? "+" : "") + formatNumber(change, 2) + "%";
-    const el = document.getElementById("resultValue");
+    var el = document.getElementById("resultValue");
     if (el) {
       el.classList.toggle("positive", change > 0);
       el.classList.toggle("negative", change < 0);
@@ -148,20 +146,14 @@ function calculate() {
   setResult("resultLabel", label);
   setResult("resultNote", note);
   show("results");
-  show("shareBar");
-  scrollToResults();
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-
-// Init
-document.getElementById("calcType").addEventListener("change", updatePercentInputs);
-if (restoreFromURL("calcForm")) {
-  updatePercentInputs();
-  calculate();
-}
-initShareButtons("calcForm");
-initResetButton("calcForm");
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function() {
+    document.getElementById("calcType").addEventListener("change", updatePercentInputs);
+    updatePercentInputs();
+  }
+});
 </script>
 {% endblock %}

@@ -108,24 +108,23 @@ function getWhoCategory(bmi) {
 }
 
 function calculate() {
-  const wOk = validateNum("weight", { min: 1, max: 500, required: true });
-  const hOk = validateNum("heightCm", { min: 50, max: 300, required: true });
+  var wOk = validateNum("weight", { min: 1, max: 500, required: true });
+  var hOk = validateNum("heightCm", { min: 50, max: 300, required: true });
   if (!wOk || !hOk) return;
 
-  const weight = getNum("weight");
-  const heightCm = getNum("heightCm");
-  const heightM = heightCm / 100;
-  const bmi = weight / (heightM * heightM);
+  var weight = getNum("weight");
+  var heightCm = getNum("heightCm");
+  var heightM = heightCm / 100;
+  var bmi = weight / (heightM * heightM);
 
-  const indian = getIndianCategory(bmi);
-  const who = getWhoCategory(bmi);
+  var indian = getIndianCategory(bmi);
+  var who = getWhoCategory(bmi);
 
-  // Healthy weight range for this height (Indian: 18.5–22.9)
-  const minWeight = Math.round(18.5 * heightM * heightM);
-  const maxWeight = Math.round(22.9 * heightM * heightM);
+  var minWeight = Math.round(18.5 * heightM * heightM);
+  var maxWeight = Math.round(22.9 * heightM * heightM);
 
   setResult("bmiValue", formatNumber(bmi, 1));
-  const bmiEl = document.getElementById("bmiCategory");
+  var bmiEl = document.getElementById("bmiCategory");
   if (bmiEl) {
     bmiEl.textContent = indian.label;
     bmiEl.className = "result-value " + indian.color;
@@ -133,20 +132,13 @@ function calculate() {
   setResult("bmiWho", who);
   setResult("healthyRange", minWeight + " – " + maxWeight + " kg");
 
-  var _sf = () => { const v = document.getElementById("bmiResult"); const c = document.getElementById("bmiCategory"); return v && c ? "Your BMI is " + v.textContent + " \u2014 " + c.textContent + "." : ""; };
-
-  setResult("resultSummary", _sf());
+  var v = document.getElementById("bmiResult");
+  var c = document.getElementById("bmiCategory");
+  setResult("resultSummary", v && c ? "Your BMI is " + v.textContent + " \u2014 " + c.textContent + "." : "");
 
   show("results");
-  show("shareBar");
-  scrollToResults();
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-
-if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
-initShareButtons("calcForm");
-initResetButton("calcForm");
+FT.createCalculator({ calculate: calculate });
 </script>
 {% endblock %}

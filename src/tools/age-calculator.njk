@@ -149,22 +149,15 @@ function calculate() {
   scrollToResults();
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-
-// Set max date to today to prevent future dates
-(function() {
-  const dobInput = document.getElementById("dob");
-  if (dobInput) {
-    const today = new Date();
-    dobInput.max = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function() {
+    var dobInput = document.getElementById("dob");
+    if (dobInput) {
+      var today = new Date();
+      dobInput.max = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    }
   }
-})();
-
-if (restoreFromURL("calcForm")) {
-  calculate();
-}
-initShareButtons("calcForm");
-initResetButton("calcForm");
+});
 </script>
 {% endblock %}

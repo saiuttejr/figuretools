@@ -189,9 +189,9 @@ function calculate() {
     scrollToResults();
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-updatePeopleFields();
-if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function() { updatePeopleFields(); }
+});
 </script>
 {% endblock %}

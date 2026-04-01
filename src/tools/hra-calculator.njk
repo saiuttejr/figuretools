@@ -100,7 +100,7 @@ permalink: /finance/hra-calculator/
 
 {% block toolScript %}
 <script>
-document.getElementById("calculateBtn").addEventListener("click", () => {
+function calculate() {
   const bOk = validateNum("basicAnnual", { min: 0, required: true });
   const hOk = validateNum("hraReceived", { min: 0, required: true });
   const rOk = validateNum("rentPaid", { min: 0, required: true });
@@ -143,12 +143,8 @@ document.getElementById("calculateBtn").addEventListener("click", () => {
 
   show("results");
   show("shareBar");
-});
-
-if (restoreFromURL("calcForm")) {
-  document.getElementById("calculateBtn").click();
 }
-initShareButtons("calcForm");
-initResetButton("calcForm");
+
+FT.createCalculator({ calculate: calculate, autoCalc: false });
 </script>
 {% endblock %}

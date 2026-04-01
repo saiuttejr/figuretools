@@ -6,10 +6,19 @@
     "dev": "npx @11ty/eleventy --serve",
     "build": "npx @11ty/eleventy",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "lint:js": "eslint src/js/",
+    "lint:css": "stylelint \"src/css/**/*.css\"",
+    "lint": "npm run lint:js && npm run lint:css",
+    "ci": "npm run lint && npm run build && npm test",
+    "new-tool": "node scripts/new-tool.js"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0",
+    "eslint": "^9.39.4",
+    "jsdom": "^29.0.1",
+    "stylelint": "^17.6.0",
+    "stylelint-config-standard": "^40.0.0",
     "vitest": "^3.0.0"
   }
 }

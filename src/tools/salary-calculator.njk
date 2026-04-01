@@ -123,20 +123,14 @@ permalink: /finance/salary-calculator/
 
 {% block toolScript %}
 <script>
-// Professional Tax monthly rates by state (simplified — max slab for salaried employees)
-// Most states charge a flat monthly amount for salaries above ₹15,000–20,000
-const PT_MONTHLY = {
-  AP: 200, AS: 208, BR: 208, CG: 208, GJ: 200, HR: 0, HP: 0,
-  JH: 208, KA: 200, KL: 208, MP: 208, MH: 200, MN: 208, ML: 200,
-  MZ: 208, NL: 200, OD: 208, PB: 200, RJ: 0, SK: 200, TN: 208,
-  TS: 200, TR: 208, UP: 0, UK: 0, WB: 200, DL: 0, GA: 200,
-};
+// Professional Tax rates injected from src/_data/ptRates.json (edit there, not here)
+const PT_MONTHLY = {{ ptRates | jsonify | safe }};
 
 // Special case: Maharashtra charges ₹300 in February
 // We approximate as 2500/12 = 208.33 for states that hit the ₹2500 annual cap
 // Karnataka: ₹200/month = ₹2400/year
 
-document.getElementById("calculateBtn").addEventListener("click", () => {
+function calculate() {
   if (!validateNum("annualCTC", { min: 0, required: true })) return;
 
   const ctc = getNum("annualCTC");
@@ -197,12 +191,8 @@ document.getElementById("calculateBtn").addEventListener("click", () => {
 
   show("results");
   show("shareBar");
-});
-
-if (restoreFromURL("calcForm")) {
-  document.getElementById("calculateBtn").click();
 }
-initShareButtons("calcForm");
-initResetButton("calcForm");
+
+FT.createCalculator({ calculate: calculate, autoCalc: false });
 </script>
 {% endblock %}

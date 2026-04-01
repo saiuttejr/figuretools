@@ -47,6 +47,7 @@ permalink: /tools/
   </div>
   <div class="directory-search">
     <input type="text" id="directorySearch" placeholder="Filter tools..." autocomplete="off">
+    <span class="directory-match-count" id="matchCount">{{ tools | length }} tools</span>
   </div>
 </div>
 
@@ -64,6 +65,10 @@ permalink: /tools/
 </section>
 {% endfor %}
 
+<div class="directory-empty hidden" id="directoryEmpty">
+  <p>No tools match your search. Try a different term or <a href="/tools/">browse all tools</a>.</p>
+</div>
+
 {% endblock %}
 
 {% block scripts %}
@@ -73,38 +78,68 @@ permalink: /tools/
   var sections = document.querySelectorAll('.directory-section');
   var searchInput = document.getElementById('directorySearch');
   var cards = document.querySelectorAll('.directory-section .cat-card');
+  var matchCount = document.getElementById('matchCount');
+  var emptyState = document.getElementById('directoryEmpty');
+  var totalTools = cards.length;
+  var activeFilter = 'all';
+
+  function updateCount(){
+    var visible = 0;
+    cards.forEach(function(c){ if(c.style.display !== 'none' && c.closest('.directory-section').style.display !== 'none') visible++; });
+    if(matchCount) matchCount.textContent = visible + ' of ' + totalTools + ' tools';
+    if(emptyState) emptyState.classList.toggle('hidden', visible > 0);
+  }
 
   /* Category filter pills */
   filters.forEach(function(btn){
     btn.addEventListener('click', function(){
       filters.forEach(function(b){ b.classList.remove('active'); });
       btn.classList.add('active');
-      var f = btn.getAttribute('data-filter');
+      activeFilter = btn.getAttribute('data-filter');
       sections.forEach(function(s){
-        s.style.display = (f === 'all' || s.getAttribute('data-category') === f) ? '' : 'none';
+        s.style.display = (activeFilter === 'all' || s.getAttribute('data-category') === activeFilter) ? '' : 'none';
       });
+      applySearch();
     });
   });
 
   /* Text search filter */
-  if(searchInput){
-    searchInput.addEventListener('input', function(){
-      var q = this.value.trim().toLowerCase();
-      cards.forEach(function(card){
-        var title = card.getAttribute('data-title') || '';
-        var kw = card.getAttribute('data-keywords') || '';
-        card.style.display = (!q || title.includes(q) || kw.includes(q)) ? '' : 'none';
-      });
+  function applySearch(){
+    var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    /* Restore section visibility from category filter before re-applying search */
+    sections.forEach(function(s){
+      s.style.display = (activeFilter === 'all' || s.getAttribute('data-category') === activeFilter) ? '' : 'none';
     });
+    cards.forEach(function(card){
+      var section = card.closest('.directory-section');
+      if(section && section.style.display === 'none'){ return; }
+      var title = card.getAttribute('data-title') || '';
+      var kw = card.getAttribute('data-keywords') || '';
+      card.style.display = (!q || title.includes(q) || kw.includes(q)) ? '' : 'none';
+    });
+    /* Hide sections where all cards are filtered out by search */
+    if(q){
+      sections.forEach(function(s){
+        if(s.style.display === 'none') return;
+        var hasVisible = Array.prototype.some.call(s.querySelectorAll('.cat-card'), function(c){ return c.style.display !== 'none'; });
+        if(!hasVisible) s.style.display = 'none';
+      });
+    }
+    updateCount();
+  }
+
+  if(searchInput){
+    searchInput.addEventListener('input', applySearch);
 
     /* Pre-fill from URL query */
     var params = new URLSearchParams(window.location.search);
     var qParam = params.get('q');
     if(qParam){
       searchInput.value = qParam;
-      searchInput.dispatchEvent(new Event('input'));
     }
   }
+
+  applySearch();
 })();
 </script>
 {% endblock %}

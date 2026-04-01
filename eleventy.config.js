@@ -2,7 +2,6 @@ module.exports = function (eleventyConfig) {
   // Pass through static assets
   eleventyConfig.addPassthroughCopy("src/css");
   eleventyConfig.addPassthroughCopy("src/js");
-  eleventyConfig.addPassthroughCopy("src/formulas");
   eleventyConfig.addPassthroughCopy({ "src/static": "/" });
 
   // Collection: all tools from JSON data files
@@ -56,6 +55,20 @@ module.exports = function (eleventyConfig) {
   // Filter: filter tools by trending flag
   eleventyConfig.addFilter("trending", function (toolsArr) {
     return toolsArr.filter(t => t.trending === true);
+  });
+
+  // Filter: trim tools array to search-relevant fields only
+  eleventyConfig.addFilter("searchData", function (toolsArr) {
+    return toolsArr.map(t => ({
+      title: t.title,
+      shortTitle: t.shortTitle,
+      slug: t.slug,
+      category: t.category,
+      categoryLabel: t.categoryLabel,
+      description: t.description,
+      keywords: t.keywords || [],
+      icon: t.icon || "",
+    }));
   });
 
   return {

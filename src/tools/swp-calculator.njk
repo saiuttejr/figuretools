@@ -159,10 +159,12 @@ function calculate() {
     const mos = depletionMonth % 12;
     const label = yrs > 0 ? yrs + "y " + mos + "m" : mos + " months";
     setResult("depletionStatus", "Yes — at " + label);
-    document.getElementById("depletionStatus").style.color = "var(--color-danger, #dc3545)";
+    var _depEl = document.getElementById("depletionStatus");
+    _depEl.classList.remove("positive"); _depEl.classList.add("negative");
   } else {
     setResult("depletionStatus", "No ✓");
-    document.getElementById("depletionStatus").style.color = "var(--color-success, #28a745)";
+    var _depEl = document.getElementById("depletionStatus");
+    _depEl.classList.remove("negative"); _depEl.classList.add("positive");
   }
 
   let tableHTML = '<table class="amort-table"><thead><tr><th>Year</th><th>Total Withdrawn</th><th>Remaining Balance</th></tr></thead><tbody>';
@@ -181,10 +183,6 @@ function calculate() {
   scrollToResults();
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
-initShareButtons("calcForm");
-initResetButton("calcForm");
+FT.createCalculator({ calculate: calculate });
 </script>
 {% endblock %}

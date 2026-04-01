@@ -108,7 +108,9 @@ function calculate() {
     setResult("propertyBudget", "₹0");
     document.getElementById("eligibilityNote").textContent =
       "Your existing EMIs already exceed 50% of your salary. Please reduce obligations before applying.";
-    document.getElementById("foirResult").style.color = "var(--color-danger, #dc3545)";
+    var _foirEl = document.getElementById("foirResult");
+    _foirEl.classList.remove("positive", "warning");
+    _foirEl.classList.add("negative");
     var _sf = () => { const el = document.getElementById("eligibleAmount"); return el ? "You are eligible for a loan up to " + el.textContent + "." : ""; };
     setResult("resultSummary", _sf());
     show("results");
@@ -133,10 +135,12 @@ function calculate() {
     "Based on 50% FOIR limit. Your current FOIR (existing EMIs): " + formatNumber(foirCurrent, 1) +
     "%. Max EMI capacity: " + formatCurrency(maxEMI) + "/month. Property budget assumes 80% LTV (20% down payment).";
 
+  var _foirEl = document.getElementById("foirResult");
+  _foirEl.classList.remove("positive", "negative", "warning");
   if (foirWithLoan > 45) {
-    document.getElementById("foirResult").style.color = "var(--color-warning, #ffc107)";
+    _foirEl.classList.add("warning");
   } else {
-    document.getElementById("foirResult").style.color = "var(--color-success, #28a745)";
+    _foirEl.classList.add("positive");
   }
 
   show("results");
@@ -144,10 +148,6 @@ function calculate() {
   scrollToResults();
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
-initShareButtons("calcForm");
-initResetButton("calcForm");
+FT.createCalculator({ calculate: calculate });
 </script>
 {% endblock %}

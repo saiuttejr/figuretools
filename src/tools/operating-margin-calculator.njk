@@ -113,8 +113,6 @@ permalink: /business/operating-margin-calculator/
     scrollToResults();
   }
 
-  document.getElementById("calculateBtn").addEventListener("click", calculate);
-  initAutoCalc("calcForm", calculate);
-  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+  FT.createCalculator({ calculate: calculate });
 </script>
 {% endblock %}

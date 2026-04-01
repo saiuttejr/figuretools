@@ -1,0 +1,220 @@
+﻿/* ===== UTILITIES ===== */
+.hidden { display: none !important; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+/* ===== RESPONSIVE ===== */
+
+/* Large desktop (1440px+) */
+@media (min-width: 1440px) {
+  .main-content { padding: var(--space-10) var(--space-12) var(--space-16); }
+  .cat-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+}
+
+/* Ultra-wide (1920px+) */
+@media (min-width: 1920px) {
+  .app-layout { max-width: 1600px; }
+  .header-inner { max-width: 1600px; }
+  .footer-inner, .footer-bottom { max-width: 1600px; }
+}
+
+/* Tablet landscape */
+@media (max-width: 1024px) {
+  .content-cols { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .main-content { padding: var(--space-6) var(--space-8) var(--space-10); }
+  .mega-menu-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Tool body grid stacks to single column */
+  .tool-body {
+    grid-template-columns: 1fr;
+  }
+  .tool-results-col {
+    position: static;
+  }
+}
+
+/* Mobile: restore 16px root for touch targets */
+@media (max-width: 768px) {
+  html { font-size: 16px; }
+}
+
+/* Tablet portrait */
+@media (max-width: 768px) {
+  /* Sidebar becomes a slide-out drawer */
+  .sidebar {
+    position: fixed;
+    left: -100%;
+    top: var(--header-height);
+    z-index: 150;
+    width: 260px;
+    box-shadow: var(--shadow-lg);
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--color-bg);
+  }
+
+  .sidebar.open { left: 0; }
+
+  /* Backdrop overlay when sidebar is open */
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    top: var(--header-height);
+    background: var(--color-overlay);
+    z-index: 140;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .sidebar-backdrop.visible { opacity: 1; pointer-events: auto; }
+
+  /* Show hamburger and mobile nav inside sidebar */
+  .mobile-menu-btn { display: flex; align-items: center; }
+  .main-nav { display: none; }
+  .mega-menu-backdrop { display: none !important; }
+
+  /* Mobile nav links inside sidebar */
+  .sidebar-mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0 0.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .sidebar-mobile-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+    border-radius: var(--radius-sm);
+  }
+  .sidebar-mobile-nav a:hover { background: var(--color-bg-alt); text-decoration: none; }
+  .sidebar-mobile-nav a.active { color: var(--color-primary); background: var(--color-primary-light); }
+
+  /* Header */
+  .header-inner { padding: 0 1rem; gap: 0.75rem; }
+  .header-search { width: auto; flex: 1; min-width: 0; max-width: 220px; }
+
+  /* Main content */
+  .main-content { padding: var(--space-5) var(--space-4) var(--space-8); }
+  .footer-inner { grid-template-columns: 1fr; gap: var(--space-6); }
+
+  /* Category pages */
+  .cat-grid { grid-template-columns: 1fr 1fr; }
+
+  /* Tool pages */
+  .tool-header h1 { font-size: 1.625rem; }
+  .tool-description { font-size: 0.9375rem; }
+  .tool-aside { grid-template-columns: 1fr; }
+
+  /* Results: single-column grid on tablets */
+  .result-grid { grid-template-columns: 1fr; }
+  .result-hero-value { font-size: 2rem; }
+
+  /* Tables: horizontal scroll wrapper */
+  .amort-table-wrapper { -webkit-overflow-scrolling: touch; }
+  .comparison-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .header-inner { padding: 0 0.75rem; gap: 0.5rem; }
+  .header-search { max-width: 160px; }
+  .header-search input { font-size: 0.75rem; padding-left: 2.125rem; }
+  .logo { font-size: 1rem; }
+
+  .main-content { padding: var(--space-4) var(--space-4) var(--space-6); }
+
+  /* Tool pages */
+  .tool-header { margin-bottom: 1.25rem; }
+  .tool-header h1 { font-size: 1.375rem; }
+  .tool-description { font-size: 0.875rem; }
+  .tool-calculator { padding: 1.25rem; border-radius: var(--radius-md); }
+  .calc-form .btn-primary { padding: 0.75rem; font-size: 0.9375rem; }
+
+  /* Results */
+  .result-grid { grid-template-columns: 1fr; }
+  .result-card { border-radius: var(--radius-sm); }
+  .result-hero-value { font-size: 2rem; }
+  .result-value { font-size: 1.125rem; }
+
+  /* Forms */
+  .form-row { grid-template-columns: 1fr; }
+  input[type="number"],
+  input[type="text"],
+  input[type="date"],
+  select { font-size: 1rem; padding: 0.6875rem 0.75rem; min-height: 48px; }
+
+  /* Category pages */
+  .cat-grid { grid-template-columns: 1fr; }
+  .cat-hero h1 { font-size: 1.5rem; }
+
+  /* Footer */
+  .footer-inner { padding: 1.5rem 1rem 1rem; }
+  .footer-bottom { padding: 0.75rem 1rem; }
+
+  /* Tabs */
+  .tab-bar { gap: 0.25rem; }
+  .tab-btn { padding: 0.4375rem 0.75rem; font-size: 0.75rem; }
+
+  /* Tables */
+  .amort-table th,
+  .amort-table td { padding: 0.5rem 0.5rem; font-size: 0.75rem; }
+  .comparison-table th,
+  .comparison-table td { padding: 0.5rem; font-size: 0.75rem; white-space: nowrap; }
+
+  /* Info panel stacks on mobile */
+  .tool-info-panel { gap: 1rem; }
+  .info-card { padding: 1.25rem; }
+}
+
+/* ===== ENTRANCE ANIMATIONS ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .tool-main-col { animation: fadeInUp 0.4s ease both; }
+  .static-page { animation: fadeInUp 0.4s ease both; }
+  .info-card { animation: fadeIn 0.4s ease both; }
+
+  /* Staggered category cards */
+  .cat-card { animation: fadeInUp 0.35s ease both; }
+  .cat-card:nth-child(1) { animation-delay: 0.03s; }
+  .cat-card:nth-child(2) { animation-delay: 0.06s; }
+  .cat-card:nth-child(3) { animation-delay: 0.09s; }
+  .cat-card:nth-child(4) { animation-delay: 0.12s; }
+  .cat-card:nth-child(5) { animation-delay: 0.15s; }
+  .cat-card:nth-child(6) { animation-delay: 0.18s; }
+  .cat-card:nth-child(7) { animation-delay: 0.21s; }
+}
+
+/* Print */
+@media print {
+  .header, .sidebar, .footer, .mega-menu, .share-buttons,
+  .tool-sidebar, .calculate-btn, .reset-btn, .mobile-menu-btn,
+  .theme-toggle-btn, .scroll-top-btn, .skip-link,
+  .calc-form, .tab-bar { display: none !important; }
+  body, .main-content { max-width: 100%; margin: 0; padding: 0.5rem; }
+  .tool-calculator { box-shadow: none; border: 1px solid #ddd; }
+  .result-card { break-inside: avoid; }
+  .calc-results { display: block !important; }
+  .results-placeholder { display: none !important; }
+  details { display: block; }
+  details[open] summary { margin-bottom: 0.5rem; }
+  details > *:not(summary) { display: block !important; }
+  .amort-table-wrapper { overflow: visible; }
+  .amort-table { font-size: 0.7rem; }
+  a[href]::after { content: " (" attr(href) ")"; font-size: 0.75em; color: #666; }
+  .tool-content a[href]::after { content: none; }
+}

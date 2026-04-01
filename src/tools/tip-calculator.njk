@@ -15,7 +15,7 @@ permalink: /utility/tip-calculator/
 <div class="form-group">
     <label for="billAmount">Bill Amount (₹)</label>
     <input type="number" id="billAmount" min="0" step="0.01" placeholder="Enter bill amount" required>
-    <span class="error-msg" id="billAmountError"></span>
+    <span class="error-msg" id="billAmount-error"></span>
 </div>
 
 <div class="form-group">
@@ -27,13 +27,13 @@ permalink: /utility/tip-calculator/
         <button type="button" class="quick-pick-btn" onclick="document.getElementById('tipPercent').value=15; calculate();">15%</button>
         <button type="button" class="quick-pick-btn" onclick="document.getElementById('tipPercent').value=20; calculate();">20%</button>
     </div>
-    <span class="error-msg" id="tipPercentError"></span>
+    <span class="error-msg" id="tipPercent-error"></span>
 </div>
 
 <div class="form-group">
     <label for="numPeople">Number of People</label>
     <input type="number" id="numPeople" min="1" step="1" value="1" placeholder="How many people?" required>
-    <span class="error-msg" id="numPeopleError"></span>
+    <span class="error-msg" id="numPeople-error"></span>
 </div>
 {% endblock %}
 
@@ -92,32 +92,29 @@ permalink: /utility/tip-calculator/
 {% block toolScript %}
 <script>
 function calculate() {
-    const bill = validateNum("billAmount", "billAmountError", "Please enter a valid bill amount");
-    const tipPct = validateNum("tipPercent", "tipPercentError", "Please enter a valid tip percentage");
-    const people = validateNum("numPeople", "numPeopleError", "Please enter at least 1 person", 1);
+    if (!validateNum("billAmount", { min: 0 })) return;
+    if (!validateNum("tipPercent", { min: 0, max: 100 })) return;
+    if (!validateNum("numPeople", { min: 1 })) return;
 
-    if (bill === null || tipPct === null || people === null) return;
+    var bill = getNum("billAmount");
+    var tipPct = getNum("tipPercent");
+    var people = getNum("numPeople");
 
-    const tip = bill * (tipPct / 100);
-    const total = bill + tip;
-    const perPerson = total / people;
-    const perPersonTipAmt = tip / people;
+    var tip = bill * (tipPct / 100);
+    var total = bill + tip;
+    var perPerson = total / people;
+    var perPersonTipAmt = tip / people;
 
     setResult("tipAmount", formatINR(tip));
     setResult("totalWithTip", formatINR(total));
     setResult("perPersonShare", formatINR(perPerson));
     setResult("perPersonTip", formatINR(perPersonTipAmt));
 
-    var _sf = () => { const tp = document.getElementById("tipAmount"); const pp = document.getElementById("perPerson"); return tp && pp ? "Tip: " + tp.textContent + ". Per person: " + pp.textContent + "." : ""; };
+    setResult("resultSummary", "Tip: ₹" + formatINR(tip) + ". Per person: ₹" + formatINR(perPerson) + ".");
 
-    setResult("resultSummary", _sf());
-
-    show("resultsSection");
-    scrollToResults();
+    show("results");
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+FT.createCalculator({ formId: "calcForm", calculate: calculate });
 </script>
 {% endblock %}

@@ -93,11 +93,11 @@ CGST = SGST = GST Amount / 2</div>
 function calculate() {
   if (!validateNum("amount", { min: 0, required: true })) return;
 
-  const amount = getNum("amount");
-  const rate = parseFloat(getVal("gstRate"));
-  const mode = getVal("mode");
+  var amount = getNum("amount");
+  var rate = parseFloat(getVal("gstRate"));
+  var mode = getVal("mode");
 
-  let basePrice, gstAmt, totalPrice;
+  var basePrice, gstAmt, totalPrice;
 
   if (mode === "exclusive") {
     basePrice = amount;
@@ -109,7 +109,7 @@ function calculate() {
     gstAmt = totalPrice - basePrice;
   }
 
-  const cgst = gstAmt / 2;
+  var cgst = gstAmt / 2;
 
   if (mode === "exclusive") {
     setResult("resultPriceLabel", "Total Price (with GST)");
@@ -125,20 +125,13 @@ function calculate() {
   setResult("cgstSgst", formatCurrency(Math.round(cgst * 100) / 100) + " each");
   setResult("cgstSgstNote", "CGST @" + (rate / 2) + "% + SGST @" + (rate / 2) + "%");
 
-  var _sf = () => { const total = document.getElementById("totalAmount"); const gst = document.getElementById("gstAmount"); return total && gst ? "Total amount: " + total.textContent + " (GST: " + gst.textContent + ")." : ""; };
-
-  setResult("resultSummary", _sf());
+  var totalEl = document.getElementById("totalAmount");
+  var gstEl = document.getElementById("gstAmount");
+  setResult("resultSummary", totalEl && gstEl ? "Total amount: " + totalEl.textContent + " (GST: " + gstEl.textContent + ")." : "");
 
   show("results");
-  show("shareBar");
-  scrollToResults();
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-
-if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
-initShareButtons("calcForm");
-initResetButton("calcForm");
+FT.createCalculator({ calculate: calculate });
 </script>
 {% endblock %}

@@ -76,7 +76,8 @@ permalink: /finance/income-tax-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="nps80CCD" placeholder="e.g. 50000" min="0" max="50000" step="1000">
   </div>
-  <span class="input-hint">Additional ₹50,000 over 80C limit</span>
+  <span class="error-msg" id="nps80CCD-error"></span>
+  <span class="input-hint">Maximum ₹50,000 per year (auto-capped)</span>
 </div>
 <div class="form-group">
   <label for="otherDeductions">Other Deductions (80E, 80G, 80TTA etc.)</label>
@@ -160,54 +161,8 @@ permalink: /finance/income-tax-calculator/
 
 {% block toolScript %}
 <script>
-// Tax slab configurations per FY
-const TAX_CONFIG = {
-  "2025-26": {
-    oldStdDeduction: 50000,
-    newStdDeduction: 75000,
-    oldSlabs: [
-      { limit: 250000, rate: 0 },
-      { limit: 500000, rate: 5 },
-      { limit: 1000000, rate: 20 },
-      { limit: Infinity, rate: 30 },
-    ],
-    newSlabs: [
-      { limit: 300000, rate: 0 },
-      { limit: 700000, rate: 5 },
-      { limit: 1000000, rate: 10 },
-      { limit: 1200000, rate: 15 },
-      { limit: 1500000, rate: 20 },
-      { limit: Infinity, rate: 30 },
-    ],
-    oldRebateLimit: 500000,
-    oldRebateMax: 12500,
-    newRebateLimit: 700000,
-    newRebateMax: 25000,
-  },
-  "2026-27": {
-    oldStdDeduction: 50000,
-    newStdDeduction: 75000,
-    oldSlabs: [
-      { limit: 250000, rate: 0 },
-      { limit: 500000, rate: 5 },
-      { limit: 1000000, rate: 20 },
-      { limit: Infinity, rate: 30 },
-    ],
-    newSlabs: [
-      { limit: 400000, rate: 0 },
-      { limit: 800000, rate: 5 },
-      { limit: 1200000, rate: 10 },
-      { limit: 1600000, rate: 15 },
-      { limit: 2000000, rate: 20 },
-      { limit: 2400000, rate: 25 },
-      { limit: Infinity, rate: 30 },
-    ],
-    oldRebateLimit: 500000,
-    oldRebateMax: 12500,
-    newRebateLimit: 1200000,
-    newRebateMax: 60000,
-  },
-};
+// Tax configuration injected from src/_data/taxConfig.json (edit there, not here)
+const TAX_CONFIG = {{ taxConfig | jsonify | safe }};
 
 function calcSlabTax(taxableIncome, slabs) {
   let tax = 0;
@@ -245,7 +200,7 @@ function calcHRA(basicAnnual, hraReceived, rentPaid, isMetro) {
   return Math.min(a, b, c);
 }
 
-document.getElementById("calculateBtn").addEventListener("click", () => {
+function calculate() {
   if (!validateNum("grossCTC", { min: 0, required: true })) return;
 
   const fy = getVal("fy");
@@ -294,7 +249,7 @@ document.getElementById("calculateBtn").addEventListener("click", () => {
     setResult("recommendation", "Both regimes are equal");
     setResult("savingsNote", "Your tax is the same under both regimes");
   } else {
-    setResult("recommendation", winner + " saves you more!");
+    setResult("recommendation", "✓ " + winner + " saves you more!");
     setResult("savingsNote", "You save " + formatCurrency(savings) + " per year with the " + winner);
   }
 
@@ -353,12 +308,8 @@ document.getElementById("calculateBtn").addEventListener("click", () => {
 
   show("results");
   show("shareBar");
-});
-
-if (restoreFromURL("calcForm")) {
-  document.getElementById("calculateBtn").click();
 }
-initShareButtons("calcForm");
-initResetButton("calcForm");
+
+FT.createCalculator({ calculate: calculate, autoCalc: false });
 </script>
 {% endblock %}

@@ -101,7 +101,7 @@ Total monthly EPF deposit = Employee (12%) + Employer EPF (3.67%) = 15.67% of Ba
 
 {% block toolScript %}
 <script>
-document.getElementById("calculateBtn").addEventListener("click", () => {
+function calculate() {
   const bOk = validateNum("basicSalary", { min: 1000, required: true });
   const cOk = validateNum("currentBalance", { min: 0, required: true });
   const yOk = validateNum("yearsToRetirement", { min: 1, max: 50, required: true });
@@ -171,12 +171,8 @@ document.getElementById("calculateBtn").addEventListener("click", () => {
 
   show("results");
   show("shareBar");
-});
-
-if (restoreFromURL("calcForm")) {
-  document.getElementById("calculateBtn").click();
 }
-initShareButtons("calcForm");
-initResetButton("calcForm");
+
+FT.createCalculator({ calculate: calculate, autoCalc: false });
 </script>
 {% endblock %}

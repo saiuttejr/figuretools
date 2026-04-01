@@ -1,6 +1,6 @@
 # figuretools.com — Active Decisions & Direction
 
-> **Last updated**: 2026-03-31
+> **Last updated**: 2026-04-01
 > **Rule**: Only current decisions still in effect. Superseded items move to `context/logs/`.
 
 ---
@@ -28,7 +28,7 @@
 | 8 | Sidebar + header editorial layout | Matches reference mockup designs provided by user |
 | 9 | Blue-white trust palette (`#1a56db` primary) | Professional, trustworthy feel for financial tools |
 | 10 | Mobile sidebar as slide-out drawer with backdrop | Better UX than collapsing header nav on small screens |
-| 11 | 3 responsive breakpoints: 1024px, 768px, 480px | Covers tablet landscape, tablet portrait, mobile phone |
+| 11 | 5 responsive breakpoints: 1920px, 1440px, 1024px, 768px, 480px | Covers ultra-wide, large desktop, tablet landscape, tablet portrait, mobile phone |
 | 12 | `html[data-theme="dark"]` for dark mode | CSS variable overrides, single stylesheet, no body class pollution |
 | 13 | Inline `<script>` in `<head>` for theme FOUC prevention | Must set data-theme before first paint to prevent flash |
 | 14 | localStorage for theme, `prefers-color-scheme` as fallback | Explicit user choice takes priority over OS setting |
@@ -94,7 +94,7 @@
 | 75 | Verified badge on tool pages: "✓ Runs in your browser · Updated {date}" | Builds trust; signals client-side privacy and freshness |
 | 76 | Results flash prevention: CSS `data-has-defaults` hides placeholder before JS loads | Avoids FOUC for tools with smart defaults that auto-calculate on page load |
 | 77 | Contextual sidebar: shows related tools from same category on tool pages | More relevant than always showing trending tools; encourages category exploration |
-| 78 | Contact form via Formspree (not email, not backend) | Zero-backend form submission; Formspree free tier sufficient for feedback volume |
+| 78 | ~~Contact form via Formspree~~ → Contact via GitHub issues only | Formspree form removed; single support channel simplifies maintenance |
 | 79 | Category `longDescription` for SEO intros on category pages | 2-3 sentence unique content per category page improves thin-page SEO |
 | 80 | Footer 3 columns (was 4): dropped "Popular Tools" column | Popular tools already accessible via mega-menu; footer was too wide |
 | 81 | CSS splitting: global.css + home.css + directory.css | Tool pages (majority of traffic) don't parse ~390 lines of unused homepage/directory CSS |
@@ -103,5 +103,28 @@
 | 84 | Subcategory labels in mega-menu (e.g., "Loans · Investments · Tax") | Helps users decide which category to click without guessing |
 | 85 | "Browse All" visible nav link to `/tools/` | Tools directory was hidden behind mega-menu; direct link improves discoverability |
 | 86 | `<fieldset class="tool-fieldset">` for complex tools (8+ inputs) | Groups related inputs with legend labels; improves scannability and accessibility |
+| 87 | `max-width: 1440px` container on `.app-layout` + `.header-inner`, centred with `margin: 0 auto` | Prevents layout stretching on large monitors; content stays contained and readable |
+| 88 | `html { font-size: 14px }` on desktop, `16px` restored at ≤768px | Site felt comfortable at 80% zoom; 14px root scales all rem-based sizes down ~12% while keeping mobile touch targets at 16px |
+| 89 | Ultra-wide breakpoint (1920px+) relaxes max-width to 1600px | Gives 4K/ultra-wide users slightly more content width without infinite stretching |
+| 90 | Large desktop breakpoint (1440px+) adds generous padding; homepage 1280px+ gets 3-col grids | Makes use of available space on 1440p+ monitors with bigger padding and wider grids |
+| 91 | No CSS frameworks (Tailwind/Bootstrap/etc.) | Custom CSS is the moat: ~20KB total, zero build dependency, distinctive brand, full control over design tokens |
+| 92 | Tighter card padding (1.5rem → 1.25rem), smaller icons (40px → 36px), reduced hero/heading sizes | Denser information display matches the "80% zoom" comfort level users preferred |
 | 87 | Result card hierarchy: non-highlight cards use smaller, muted values | Draws attention to the primary result (highlighted card) first |
 | 88 | `showResults()` auto-reveals share bar | Users shouldn't have to trigger sharing separately; it appears with results |
+| 89 | IIFE namespace wrapping `utils.js` with `FT` object + backward-compatible global aliases | Avoids global scope pollution; existing 100 tool files continue working via `window.*` aliases |
+| 90 | `createCalculator(opts)` factory pattern | Eliminates repeated 6-line boilerplate (button click, autoCalc, restore, defaults, share, reset) in every tool |
+| 91 | 3 legacy `validateNum` signatures supported: `(id, {opts})`, `(id, min, max)`, `(id, "errElId", "msg", min)` | 45 existing call sites use positional/string forms; auto-detection avoids breaking changes |
+| 92 | `_findErrEl(id)` checks both `id-error` and `idError` conventions | 184 error elements used camelCase; this dual-lookup fixes them without renaming HTML IDs |
+| 93 | CSS partials via `@import url()` (not Sass/PostCSS) | Zero build tooling; native CSS imports work in all browsers; keeps the zero-dependency ethos |
+| 94 | 5 CSS partials: _variables, _base, _layout, _components, _responsive | Logical separation by concern; _variables always first (tokens), _responsive always last (overrides) |
+| 95 | Vitest + jsdom for testing (not Jest/Playwright) | Fast, ESM-native, works with IIFE via indirect `eval`; jsdom sufficient for DOM utility tests |
+| 96 | Indirect `eval` to load IIFE into jsdom globals in tests | `new Function()` didn't attach to jsdom's `window`; indirect `eval` runs in the global scope correctly |
+| 97 | ESLint v9 flat config (`eslint.config.mjs`) with FT namespace globals | Flat config is the new default; `.mjs` extension avoids module/CommonJS conflicts in Eleventy project |
+| 98 | Stylelint with ~20 noisy stylistic rules disabled | `stylelint-config-standard` enables rules that conflict with the codebase's existing conventions (color notation, import notation, etc.) |
+| 99 | GitHub Actions CI: lint → build → verify → test + Lighthouse on PRs | Catch regressions before merge; Lighthouse ensures perf/a11y/seo thresholds on key pages |
+| 100 | Tool scaffolding CLI (`npm run new-tool <slug> <category>`) | Ensures consistent structure: .njk with `FT.createCalculator`, tools.json entry, formula placeholder |
+| 101 | Formula module system: HTML files in `src/templates/formulas/` auto-included via `{% include %}` | Reusable across tools; lives inside Eleventy `includes` dir so they don't render as standalone pages |
+| 102 | Dev-only warnings (`_DEV` flag, localhost only) | Logs missing element IDs during development without polluting production console |
+| 103 | Auto-clear validation errors on input (one-shot listener) | Removes friction — users don't need to manually dismiss errors before re-typing |
+| 104 | Button success flash on first `showResults()` (1200ms "✓ Done") | Micro-feedback confirms calculation completed; only fires once per page load |
+| 105 | `_site/` added to `.gitignore` | Build output should not be committed; Cloudflare Pages will build from source |

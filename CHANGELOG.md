@@ -8,6 +8,172 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [5.0.0] — 2026-04-01
+
+### Added — UX Audit & Improvement (Phases 1–5)
+
+**Phase 1 — Critical Fixes:**
+- **NaN guard in `getNum()`** — returns `0` instead of `NaN` for missing/invalid inputs, preventing silent calculation failures across all 100 tools. (`src/js/utils.js`)
+- **Enter key triggers calculate** — `createCalculator` factory adds `keydown` listener on form; pressing Enter runs `calcFn()` with `preventDefault()`. (`src/js/utils.js`)
+- **Mobile result grid fix** — `.result-grid` switches to `grid-template-columns: 1fr` at ≤768px; `.result-hero-value` scales to `2rem`. (`src/css/partials/_responsive.css`)
+- **Color-only winner fix** — `.comparison-table .winner::before { content: "✓ " }` adds non-color visual indicator alongside green highlight. Income tax recommendation text also prefixed with "✓ ". (`src/css/partials/_components.css`, `src/tools/income-tax-calculator.njk`)
+- **Reduced-motion guard for shake** — `input.input-error` shake animation wrapped in `@media (prefers-reduced-motion: no-preference)`. (`src/css/partials/_components.css`)
+
+**Phase 2 — Navigation & Discovery:**
+- **"Browse All →" hero chip** — primary-colored chip in homepage hero links to `/tools/` directory. Search placeholder updated to "Try 'EMI calculator' or 'BMI'". (`src/index.njk`, `src/css/home.css`)
+- **Directory match count & empty state** — live "X of Y tools" counter below search; empty state message when no tools match filter + search. (`src/tools-directory.njk`, `src/css/directory.css`)
+- **Directory section hiding** — sections with all cards filtered out by search are now hidden (not just empty grids). (`src/tools-directory.njk`)
+- **Mega-menu Escape focus return** — Escape key now only closes mega-menu if open, then returns focus to trigger button. (`src/templates/base.njk`)
+- **Mobile sidebar focus management** — separate `openSidebar()`/`closeSidebar()` functions; scroll lock on `documentElement`; focus-on-open to first link; focus-on-close to burger button; Escape key handler. (`src/templates/base.njk`)
+- **Search debounce** — global header search debounced at 300ms via `setTimeout`. (`src/templates/base.njk`)
+
+**Phase 3 — Consistency & Polish:**
+- **100 tools migrated to `createCalculator` factory** — all tool files now use `FT.createCalculator({ calculate })` instead of manual boilerplate (button click, initShareButtons, initResetButton, restoreFromURL, applyDefaults). Handled 6 boilerplate variants via bulk migration. (`src/tools/*.njk`)
+- **4 special tool migrations** — age-calculator and bill-split-calculator use `onInit`; matrix-calculator and scientific-calculator use `autoCalc: false`. (`src/tools/*.njk`)
+- **4 inline-arrow refactors** — income-tax, salary, epf, hra calculators refactored from anonymous arrow functions to named `function calculate()` for `createCalculator` compatibility. (`src/tools/*.njk`)
+- **Keyboard arrow navigation for info tabs** — Left/Right/Home/End keys navigate between info bar tabs with proper `tabindex` management. (`src/js/utils.js`)
+- **NPS cap hint improvement** — error-msg element added below NPS input; hint text updated to "Maximum ₹50,000 per year (auto-capped)". (`src/tools/income-tax-calculator.njk`)
+
+**Phase 4 — Architecture & Data:**
+- **External search data** — inline `{{ tools | jsonify }}` replaced with cacheable `/js/search-data.js` (37.2 KB) generated via Eleventy template + `searchData` filter trimming to 8 fields. (`src/js/search-data.njk`, `eleventy.config.js`, `src/templates/base.njk`, `src/index.njk`)
+- **Externalized tax config** — income tax slab data extracted to `src/_data/taxConfig.json` (FY 2025-26 and 2026-27 slabs, rebates, standard deductions). (`src/_data/taxConfig.json`, `src/tools/income-tax-calculator.njk`)
+- **Externalized PT rates** — professional tax monthly rates for 28 states extracted to `src/_data/ptRates.json`. (`src/_data/ptRates.json`, `src/tools/salary-calculator.njk`)
+
+**Phase 5 — Smart Features:**
+- **Copy Results button** — copies `innerText` of results section (with h1 header) to clipboard. (`src/templates/tool.njk`, `src/js/utils.js`)
+- **Print button** — `onclick="window.print()"` using existing `@media print` CSS rules. (`src/templates/tool.njk`)
+- **WhatsApp URL length guard** — falls back to base URL (without params) when share URL exceeds 1500 characters. (`src/js/utils.js`)
+- **Clipboard error handling** — both Copy Link and Copy Results buttons now have `.catch()` handlers showing "⚠ Failed" feedback if clipboard access is denied. (`src/js/utils.js`)
+
+### Changed
+- **`utils.js`** — ~520 lines → ~530 lines (Enter key handler, keyboard tabs, copy results, clipboard catch, URL guard)
+- **`getNum()` return value** — `NaN` → `0` for invalid inputs
+- **Search data loading** — inline JSON → external cacheable `.js` file
+- **Directory filter logic** — coordinated category + search filtering with section auto-hiding
+- **Share bar** — 2 buttons → 4 buttons (Copy Link, Copy Results, Print, Share)
+- **Build output** — 117 → 118 files (added `/js/search-data.js`)
+- **Data files** — 3 → 5 (added `taxConfig.json`, `ptRates.json`)
+- **`eleventy.config.js`** — 7 → 8 custom filters (added `searchData`)
+- **3 unit tests updated** — `getNum` tests now expect `0` instead of `NaN`
+
+### Fixed
+- **NaN propagation** in all calculators — missing inputs now compute as `0` instead of `NaN`
+- **Enter key not triggering calculation** on any tool
+- **Result grid overflow** on mobile devices (768px and below)
+- **Color-only winner indication** in income tax comparison table
+- **Shake animation playing** when user prefers reduced motion
+- **Mega-menu Escape** firing when menu was closed
+- **Sidebar scroll leak** — body could scroll behind open mobile sidebar
+- **Sidebar focus trap** — no focus management on open/close
+- **Search performance** — no debounce on global search keystroke handler
+- **Empty section headers** visible in directory when search filtered all cards
+- **Clipboard silent failure** — no user feedback when clipboard access denied
+
+### Technical
+- **Test suite**: 170 tests (89 utils + 81 calculators) — all passing
+- **Build output**: 118 files in ~0.45s
+- **Lint**: 0 errors (ESLint + Stylelint)
+
+## [4.0.0] — 2026-04-01
+
+### Added — Engineering Foundation (Code Quality Phases 1–6)
+
+**Phase 1 — Testing Foundation:**
+- **Vitest + jsdom** test infrastructure — `vitest.config.js` with jsdom environment for DOM-dependent utility testing. (`vitest.config.js`)
+- **89 utility tests** (`tests/utils.test.js`) — comprehensive coverage of `formatINR`, `formatCurrency`, `formatNumber`, `getNum`, `getVal`, `setResult`, `show`/`hide`, `validateNum` (22 tests including 3 legacy signatures, camelCase error IDs, custom messages, auto-clear, ARIA attributes), `clearErrors`, `buildShareURL`, `restoreFromURL`, `showResults`, `scrollToResults`, `initSliderSync`, `initAutoCalc`, `applyDefaults`, `initInfoTabs`, `FT` namespace, `createCalculator` factory.
+- **81 calculator formula tests** (`tests/calculators.test.js`) — pure math tests for 10 flagship tools: EMI (7), SIP (5), Income Tax with slabs/rebate/surcharge/HRA (17), Compound Interest (6), BMI (8), Age (8), GST (7), HRA (4), Percentage (8), Profit Margin (7).
+
+**Phase 2 — JavaScript Architecture:**
+- **IIFE namespace** — `utils.js` wrapped in IIFE; all functions organized under `window.FT` object. (`src/js/utils.js`)
+- **Backward-compatible global aliases** — Existing 100 tool files continue calling functions as globals (e.g., `validateNum`); aliases map to `FT.*` equivalents. (`src/js/utils.js`)
+- **`createCalculator` factory** — eliminates 6-line boilerplate per tool: wires button click, autoCalc (300ms debounce), restoreFromURL, applyDefaults, share buttons, reset button. (`src/js/utils.js`)
+- **Dev-only warnings** — `_DEV` flag (localhost only) + `_warn()` helper logs missing element IDs to console. (`src/js/utils.js`)
+- **3 tools migrated** to `FT.createCalculator`: GST, BMI, Percentage calculators. (`src/tools/gst-calculator.njk`, `src/tools/bmi-calculator.njk`, `src/tools/percentage-calculator.njk`)
+
+**Phase 3 — CSS Architecture:**
+- **5 CSS partials** — monolithic `global.css` (~1900 lines) split into `_variables.css` (249L), `_base.css` (135L), `_layout.css` (306L), `_components.css` (~908L), `_responsive.css` (~186L) via `@import`. (`src/css/partials/`)
+- **14 dead CSS selectors removed** — `.content-cols`, `.tab-bar`/`.tab-btn`/`.tab-panel`, `.amort-section-header`, `.btn-export`, `.view-more-link`, `.precise-result` (5 selectors), `.tool-aside`, `.info-card-accent`, empty `.footer-bottom {}`. (`src/css/partials/_components.css`)
+
+**Phase 4 — Validation & UX:**
+- **3 legacy `validateNum` signatures** — supports `(id, {opts})`, `(id, min, max)`, and `(id, "errElId", "msg", min)` for backward compat with 45 existing call sites. (`src/js/utils.js`)
+- **Dual error element lookup** — `_findErrEl(id)` checks both `id-error` (kebab) and `idError` (camelCase) conventions, fixing 184 previously broken error displays. (`src/js/utils.js`)
+- **Auto-clear on input** — one-shot `input` listener clears validation error when user starts typing; uses `_ftClearBound` flag to avoid duplicate listeners. (`src/js/utils.js`)
+- **Button success flash** — `showResults()` flashes calculate button to "✓ Done" with `btn-success-flash` class on first reveal (1200ms). (`src/js/utils.js`, `src/css/partials/_components.css`)
+- **Shake animation** — invalid inputs get `@keyframes shake` animation via `.input-error` class. (`src/css/partials/_components.css`)
+- **Tip calculator rewrite** — fixed wrong `validateNum` signature + wrong return check; rewritten with `FT.createCalculator`. (`src/tools/tip-calculator.njk`)
+
+**Phase 5 — Infrastructure:**
+- **GitHub Actions CI** (`.github/workflows/ci.yml`) — `lint:js` → `lint:css` → `build` → verify 100+ HTML files → `test` on push/PR to main. Lighthouse CI on PRs (5 key pages, thresholds: perf ≥0.9 warn, a11y ≥0.9 error, seo ≥0.9 error).
+- **ESLint v9 flat config** (`eslint.config.mjs`) — `js.configs.recommended` with FT namespace globals. Rules: `no-unused-vars` (warn), `no-undef` (error), `no-redeclare` (error).
+- **Stylelint** (`.stylelintrc.json`) — `stylelint-config-standard` with ~20 noisy stylistic rules disabled.
+- **npm scripts** — `lint:js`, `lint:css`, `lint`, `ci`, `new-tool` added. (`package.json`)
+- **3 deprecated `clip` properties** → `clip-path: inset(50%)`. (`src/css/partials/_base.css`, `src/css/partials/_responsive.css`)
+
+**Phase 6 — Advanced:**
+- **Tool scaffolding CLI** (`scripts/new-tool.js`) — `npm run new-tool <slug> <category>` generates .njk template (with `FT.createCalculator` pattern), adds `tools.json` entry, creates formula placeholder in `src/templates/formulas/`.
+- **Formula module system** — 10 reusable HTML formula panels (`emi`, `sip`, `compound-interest`, `gst`, `bmi`, `simple-interest`, `percentage`, `discount`, `hra`, `cagr`) auto-included via `{% include %}` based on `toolData.formulaModule`. (`src/templates/tool.njk`, `src/templates/formulas/`)
+- **Lighthouse CI config** (`.lighthouserc.json`) — audits 5 key pages with performance, accessibility, best-practices, and SEO thresholds.
+
+### Changed
+- **`utils.js`** — ~330 lines → ~520 lines (IIFE wrapper, FT namespace, createCalculator, _findErrEl, auto-clear, button flash, dev warnings)
+- **`global.css`** — monolithic file → 5 `@import` partials
+- **devDependencies** — 2 → 6 (`eslint`, `jsdom`, `stylelint`, `stylelint-config-standard` added)
+- **Formulas** — moved from `src/formulas/` to `src/templates/formulas/` (inside includes dir, no longer render as standalone pages)
+
+### Removed
+- **14 dead CSS selectors** across partials
+- **3 deprecated `clip` properties** (replaced with `clip-path`)
+- **Stale `src/formulas/` directory** (post-move cleanup)
+
+### Fixed
+- **184 broken error displays** — `_findErrEl()` now checks both error ID conventions
+- **45 broken `validateNum` calls** — 3 legacy signature patterns now all supported
+- **Tip calculator** — wrong signature + wrong return check rewritten
+- **Redundant `show("shareBar"); scrollToResults()` calls** in GST, BMI, Percentage calculators — removed (already handled by `show("results")`)
+- **`createCalculator` duplicate `onInit()` call** — hoisted above if/else branch
+- **`_resultsRevealed` declaration order** — moved to top of IIFE with other module state
+- **`.gitignore` missing `_site/`** entry added
+- **`new-tool.js` missing formula step** in "Next steps" output
+
+### Technical
+- **Test suite**: 170 tests (89 utils + 81 calculators), 2 files, ~8s
+- **CSS architecture**: 5 partials + 2 page-specific files (7 total)
+- **Build pipeline**: lint → build → verify → test (CI) + Lighthouse on PRs
+- **Build output**: 117 files in ~0.8s (unchanged)
+
+## [3.1.0] — 2026-04-01
+
+### Changed — Large-Screen Scaling & Density Tuning
+
+**Large-Screen Container Fix:**
+- **App layout containment** — `.app-layout` and `.header-inner` now have `max-width: 1440px; margin: 0 auto`, preventing infinite stretching on wide monitors. (`src/css/global.css`)
+- **Footer containers widened** — `.footer-inner` and `.footer-bottom` bumped from `1120px` to `1440px` to match layout. (`src/css/global.css`)
+- **Mega-menu grid widened** — from `960px` to `1200px` max-width. (`src/css/global.css`)
+- **`.main-content` max-width removed** — parent container handles containment; content now uses full width within the 1440px shell. (`src/css/global.css`)
+- **New large desktop breakpoint (1440px+)** — more generous padding on `.main-content`, wider category grids. (`src/css/global.css`)
+- **New ultra-wide breakpoint (1920px+)** — relaxes all containers to `1600px`. (`src/css/global.css`)
+- **Homepage large desktop (1280px+)** — hero scales up, bento and trending grids go to 3 columns. (`src/css/home.css`)
+
+**Desktop Density Tuning (the "80% zoom" fix):**
+- **Root font-size** — `html { font-size: 14px }` on desktop (was 16px), scaling all rem-based sizes down ~12%. Restored to `16px` at ≤768px for mobile touch targets. (`src/css/global.css`)
+- **Header height** — `--header-height` reduced from `56px` to `52px`. (`src/css/global.css`)
+- **Hero tightened** — heading `2.75rem` → `2.5rem`, padding `3rem 0 2rem` → `2.5rem 0 1.5rem`. (`src/css/home.css`)
+- **Section headers** — `1.5rem` → `1.375rem`. (`src/css/home.css`)
+- **Tool page headings** — h1 `2rem` → `1.75rem`, description `1rem` → `0.9375rem`. (`src/css/global.css`)
+- **Category page headings** — h1 `2rem` → `1.75rem`. (`src/css/global.css`)
+- **Card padding** — `1.5rem` → `1.25rem` across bento, trending, category, and calculator cards. (`src/css/home.css`, `src/css/global.css`)
+- **Bento icons** — `40px` → `36px`, icon font-size `1.25rem` → `1.125rem`. (`src/css/home.css`)
+- **Trending card h3** — `1rem` → `0.9375rem`. (`src/css/home.css`)
+
+**Contact Page Simplified:**
+- **Formspree form removed** — contact form (name, email, message fields) completely removed. (`src/contact.njk`)
+- **GitHub issues as sole contact method** — "Open a GitHub Issue" is now the primary h2 with a primary-style button link. (`src/contact.njk`)
+
+### Technical
+- **Breakpoints**: 3 → 5 (`1920px`, `1440px`, `1024px`, `768px`, `480px`)
+- **CSS files**: global.css ~1900 lines, home.css ~400 lines
+- **Build output**: 117 files, ~1s
+
 ## [3.0.0] — 2026-03-31
 
 ### Changed — Product Audit & Full UX Overhaul (Phases 1–6)

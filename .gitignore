@@ -1,6 +1,9 @@
-# _site output
+# Build output
 node_modules/
 .cache/
 *.log
 .DS_Store
 Thumbs.db
+
+# Deprecated pre-launch page (superseded by Eleventy build)
+deprecated/

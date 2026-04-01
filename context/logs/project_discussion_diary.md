@@ -537,3 +537,69 @@ User asked whether frosted glass or other premium UI styles would work for the s
 
 ### Git
 - Not yet committed
+
+---
+
+## Session 15 — Large-Screen Scaling Fix, Density Tuning & Contact Simplification (2026-04-01)
+
+### Context
+User reported the site looked fine on small screens but broke on large screens (content stretched infinitely). They also noted the site felt most comfortable at 80% browser zoom and asked whether switching to Tailwind or another CSS framework made sense. A friend had suggested it.
+
+### Discoveries
+- `.app-layout` and `.main-content` had no max-width container — layout stretched to full viewport on wide monitors
+- `.header-inner`, `.footer-inner` were capped at 1120px but content area was unbounded
+- No `min-width` (large-screen) media queries existed — only `max-width` breakdowns
+- At 80% zoom the overall density felt right, meaning the 16px root font-size was too generous for desktop
+- Contact page had a Formspree form (`YOUR_FORM_ID` placeholder) that was never functional
+
+### Decisions Made
+- D#87: `max-width: 1440px` container on `.app-layout` + `.header-inner`, centred
+- D#88: `html { font-size: 14px }` desktop, `16px` restored ≤768px
+- D#89: Ultra-wide breakpoint (1920px+) relaxes to 1600px
+- D#90: Large desktop breakpoint (1440px+) for generous padding; homepage 1280px+ for 3-col grids
+- D#91: No CSS frameworks — custom CSS is the moat
+- D#92: Tighter card/heading/icon sizing across the board
+- D#78 superseded: Contact form removed, GitHub issues only
+
+### Changes Implemented
+
+**Phase 1 — Large-Screen Container Fix:**
+- `.app-layout`: added `max-width: 1440px; margin: 0 auto`
+- `.header-inner`: added `max-width: 1440px; margin: 0 auto`
+- `.main-content`: removed `max-width: 1120px` (parent container handles it)
+- `.footer-inner`, `.footer-bottom`: bumped from `1120px` to `1440px`
+- `.mega-menu-grid`: bumped from `960px` to `1200px`
+- New `@media (min-width: 1440px)`: more generous padding on `.main-content`, wider category grids
+- New `@media (min-width: 1920px)`: relaxes all containers to `1600px`
+- New `@media (min-width: 1280px)` in home.css: hero text scales up, bento/trending go 3-col
+
+**Phase 2 — Root Font-Size & Density Tuning:**
+- `html { font-size: 14px }` (was 16px) — scales all rem-based sizing down ~12%
+- `@media (max-width: 768px) { html { font-size: 16px } }` — restores mobile touch target sizing
+- `--header-height`: 56px → 52px
+- Hero heading: 2.75rem → 2.5rem, hero padding: 3rem → 2.5rem
+- Section headers: 1.5rem → 1.375rem
+- Tool page h1: 2rem → 1.75rem, margin-bottom: 2rem → 1.5rem
+- Tool description: 1rem → 0.9375rem
+- Category page h1: 2rem → 1.75rem
+- All card padding: 1.5rem → 1.25rem (bento, trending, category, calculator)
+- Bento card icons: 40px → 36px, font-size: 1.25rem → 1.125rem
+- Trending card h3: 1rem → 0.9375rem
+- Homepage large desktop (1280px+): hero font-size 3.25rem → 2.75rem, subtitle max-width → 520px
+
+**Phase 3 — Contact Page Simplification:**
+- Removed Formspree contact form entirely (name, email, message fields, submit button)
+- Removed "Other ways to reach us" section
+- Made GitHub issue link the primary and only contact method ("Open a GitHub Issue" as h2 with primary button)
+- Kept bug report guidance and tool suggestion sections
+
+### Files Modified
+- `src/css/global.css` (~15 changes: container max-widths, root font-size, header height, tool/category heading sizes, card padding, 2 new large-screen breakpoints, 1 new mobile font-size restore)
+- `src/css/home.css` (~10 changes: hero sizing, bento/trending card tightening, section header sizing, large desktop breakpoint adjustments)
+- `src/contact.njk` (form removed, GitHub issues as sole contact method)
+
+### Build Result
+117 files, 0 errors
+
+### Git
+- Not yet committed

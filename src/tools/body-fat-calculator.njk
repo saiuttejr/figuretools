@@ -192,8 +192,6 @@ permalink: /health/body-fat-calculator/
   document.getElementById("gender").addEventListener("change", toggleHip);
   toggleHip();
 
-  document.getElementById("calculateBtn").addEventListener("click", calculate);
-  initAutoCalc("calcForm", calculate);
-  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+  FT.createCalculator({ calculate: calculate });
 </script>
 {% endblock %}

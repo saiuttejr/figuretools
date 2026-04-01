@@ -124,8 +124,6 @@ function calculate() {
     scrollToResults();
 }
 
-document.getElementById("calculateBtn").addEventListener("click", calculate);
-initAutoCalc("calcForm", calculate);
-if (restoreFromURL("calcForm")) { calculate(); }
+FT.createCalculator({ calculate: calculate });
 </script>
 {% endblock %}
