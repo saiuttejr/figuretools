@@ -116,13 +116,13 @@ permalink: /business/commission-calculator/
     var mode = getVal("mode");
     var sales = getNum("salesAmount");
 
-    if (!validateNum(sales, "salesAmountError", "Sales amount is required")) return;
+    if (!validateNum("sales", "salesAmountError", "Sales amount is required")) return;
 
     var commission = 0;
 
     if (mode === "flat") {
       var rate = getNum("flatRate");
-      if (!validateNum(rate, "flatRateError", "Commission rate is required", true)) return;
+      if (!validateNum("rate", "flatRateError", "Commission rate is required", true)) return;
       commission = sales * (rate / 100);
     } else {
       var t1Limit = getNum("tier1Limit") || 0;

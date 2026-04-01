@@ -83,9 +83,9 @@ permalink: /business/roi-calculator/
     var finalVal = getNum("finalValue");
     var years = getNum("timePeriod");
 
-    if (!validateNum(initial, "initialInvestmentError", "Initial investment is required")) return;
+    if (!validateNum("initial", "initialInvestmentError", "Initial investment is required")) return;
     if (initial === 0) { document.getElementById("initialInvestmentError").textContent = "Investment cannot be zero"; return; }
-    if (!validateNum(finalVal, "finalValueError", "Final value is required", true)) return;
+    if (!validateNum("finalVal", "finalValueError", "Final value is required", true)) return;
 
     var gainLoss = finalVal - initial;
     var roiPct = (gainLoss / initial) * 100;

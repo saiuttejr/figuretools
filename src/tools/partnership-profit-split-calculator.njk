@@ -124,7 +124,7 @@ permalink: /business/partnership-profit-split-calculator/
     var totalProfit = getNum("totalProfit");
     var num = parseInt(getVal("numPartners"));
 
-    if (!validateNum(totalProfit, "totalProfitError", "Total profit is required", true)) return;
+    if (!validateNum("totalProfit", "totalProfitError", "Total profit is required", true)) return;
 
     var capitals = [];
     var names = [];

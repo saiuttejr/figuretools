@@ -1,4 +1,4 @@
-﻿/* ===== CATEGORY LABEL ===== */
+/* ===== CATEGORY LABEL ===== */
 .category-label {
   font-size: var(--text-xs);
   font-weight: 600;
@@ -27,7 +27,7 @@
 .tool-main-col {
   flex: 1;
   min-width: 0;
-  max-width: 1100px;
+  max-width: 1600px;
 }
 /* (right sidebar removed â€” content moved to .tool-info-bar tabs) */
 
@@ -709,7 +709,7 @@ input[type="range"]::-moz-range-thumb {
   grid-template-columns: 1.5fr 1fr 1fr;
   gap: var(--space-8);
   padding: var(--space-10) var(--space-10) var(--space-6);
-  max-width: 1440px;
+  max-width: 1920px;
   margin: 0 auto;
 }
 .footer-brand .logo { margin-bottom: 0.5rem; }
@@ -729,7 +729,7 @@ input[type="range"]::-moz-range-thumb {
   text-align: center;
   padding: var(--space-4) var(--space-10);
   border-top: 1px solid var(--color-border-light);
-  max-width: 1440px;
+  max-width: 1920px;
   margin: 0 auto;
 }
 .footer-bottom p {

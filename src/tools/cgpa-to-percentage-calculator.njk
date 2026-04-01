@@ -140,11 +140,11 @@ permalink: /education/cgpa-to-percentage-calculator/
     const cgpa = getNum("cgpa");
     const board = getVal("board");
 
-    if (!validateNum(cgpa, 0, 10, "cgpaError", "CGPA must be between 0 and 10")) return;
+    if (!validateNum("cgpa", 0, 10, "cgpaError", "CGPA must be between 0 and 10")) return;
 
     if (board === "Custom") {
       const multiplier = getNum("customMultiplier");
-      if (!validateNum(multiplier, 0.1, 100, "customMultiplierError", "Enter a valid multiplier")) return;
+      if (!validateNum("multiplier", 0.1, 100, "customMultiplierError", "Enter a valid multiplier")) return;
     }
 
     let percentage, formula;

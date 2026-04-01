@@ -104,8 +104,8 @@ permalink: /education/college-fee-calculator/
     const hostel = getNum("hostel") || 0;
     const admission = getNum("admission") || 0;
 
-    if (!validateNum(annualFee, 1000, 100000000, "annualFeeError", "Enter a valid annual fee")) return;
-    if (!validateNum(feeHike, 0, 50, "feeHikeError", "Fee hike rate must be between 0% and 50%")) return;
+    if (!validateNum("annualFee", 1000, 100000000, "annualFeeError", "Enter a valid annual fee")) return;
+    if (!validateNum("feeHike", 0, 50, "feeHikeError", "Fee hike rate must be between 0% and 50%")) return;
 
     const rate = feeHike / 100;
     let totalFees = 0;

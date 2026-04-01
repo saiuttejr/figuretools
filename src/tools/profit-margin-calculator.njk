@@ -112,14 +112,14 @@ permalink: /business/profit-margin-calculator/
     var mode = getVal("mode");
     var cost = getNum("costPrice");
 
-    if (!validateNum(cost, "costPriceError", "Cost price is required")) return;
+    if (!validateNum("cost", "costPriceError", "Cost price is required")) return;
 
     var revenue, grossProfit, grossMarginPct, netProfit, netMarginPct, markupPct;
     var expenses = getNum("expenses") || 0;
 
     if (mode === "margin") {
       revenue = getNum("revenue");
-      if (!validateNum(revenue, "revenueError", "Revenue is required")) return;
+      if (!validateNum("revenue", "revenueError", "Revenue is required")) return;
       if (revenue === 0) { document.getElementById("revenueError").textContent = "Revenue cannot be zero"; return; }
 
       grossProfit = revenue - cost;
@@ -129,7 +129,7 @@ permalink: /business/profit-margin-calculator/
       markupPct = cost > 0 ? (grossProfit / cost) * 100 : 0;
     } else {
       var targetMargin = getNum("targetMargin");
-      if (!validateNum(targetMargin, "targetMarginError", "Target margin is required")) return;
+      if (!validateNum("targetMargin", "targetMarginError", "Target margin is required")) return;
       if (targetMargin >= 100) { document.getElementById("targetMarginError").textContent = "Margin must be less than 100%"; return; }
 
       revenue = cost / (1 - targetMargin / 100);

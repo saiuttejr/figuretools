@@ -187,8 +187,8 @@ permalink: /education/scholarship-eligibility-calculator/
     const course = getVal("course");
     const state = getVal("state");
 
-    if (!validateNum(marks, 0, 100, "marksError", "Enter marks between 0 and 100")) return;
-    if (!validateNum(income, 0, 100000000, "incomeError", "Enter a valid income amount")) return;
+    if (!validateNum("marks", 0, 100, "marksError", "Enter marks between 0 and 100")) return;
+    if (!validateNum("income", 0, 100000000, "incomeError", "Enter a valid income amount")) return;
 
     const matched = [];
     scholarships.forEach(function(s) {

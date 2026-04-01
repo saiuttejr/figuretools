@@ -107,10 +107,10 @@ permalink: /education/exam-score-calculator/
     const targetGrade = getNum("targetGrade");
     const finalWeight = getNum("finalWeight");
 
-    if (!validateNum(currentScore, 0, 100, "currentScoreError", "Enter a score between 0 and 100")) return;
-    if (!validateNum(currentWeight, 0, 100, "currentWeightError", "Enter weight between 0 and 100")) return;
-    if (!validateNum(targetGrade, 0, 100, "targetGradeError", "Enter target between 0 and 100")) return;
-    if (!validateNum(finalWeight, 0.1, 100, "finalWeightError", "Enter final exam weight")) return;
+    if (!validateNum("currentScore", 0, 100, "currentScoreError", "Enter a score between 0 and 100")) return;
+    if (!validateNum("currentWeight", 0, 100, "currentWeightError", "Enter weight between 0 and 100")) return;
+    if (!validateNum("targetGrade", 0, 100, "targetGradeError", "Enter target between 0 and 100")) return;
+    if (!validateNum("finalWeight", 0.1, 100, "finalWeightError", "Enter final exam weight")) return;
 
     const contribution = currentScore * (currentWeight / 100);
     const required = (targetGrade - contribution) / (finalWeight / 100);

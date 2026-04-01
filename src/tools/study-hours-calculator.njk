@@ -162,7 +162,7 @@ permalink: /education/study-hours-calculator/
 
   function calculate() {
     const totalHours = getNum("totalHours");
-    if (!validateNum(totalHours, 0.5, 24, "totalHoursError", "Enter hours between 0.5 and 24")) return;
+    if (!validateNum("totalHours", 0.5, 24, "totalHoursError", "Enter hours between 0.5 and 24")) return;
 
     const count = parseInt(getVal("subjectCount"));
     const subjects = [];

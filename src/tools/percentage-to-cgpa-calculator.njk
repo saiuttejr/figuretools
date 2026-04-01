@@ -132,11 +132,11 @@ permalink: /education/percentage-to-cgpa-calculator/
     const percentage = getNum("percentage");
     const board = getVal("board");
 
-    if (!validateNum(percentage, 0, 100, "percentageError", "Percentage must be between 0 and 100")) return;
+    if (!validateNum("percentage", 0, 100, "percentageError", "Percentage must be between 0 and 100")) return;
 
     if (board === "Custom") {
       const divisor = getNum("customDivisor");
-      if (!validateNum(divisor, 0.1, 100, "customDivisorError", "Enter a valid divisor")) return;
+      if (!validateNum("divisor", 0.1, 100, "customDivisorError", "Enter a valid divisor")) return;
     }
 
     let cgpa, formula;

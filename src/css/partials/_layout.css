@@ -1,4 +1,4 @@
-﻿/* ===== HEADER ===== */
+/* ===== HEADER ===== */
 .site-header {
   background: color-mix(in srgb, var(--color-bg) 85%, transparent);
   backdrop-filter: blur(4px);
@@ -16,7 +16,7 @@
   height: 100%;
   padding: 0 1.5rem;
   gap: 1.5rem;
-  max-width: 1440px;
+  max-width: 1920px;
   margin: 0 auto;
 }
 .logo {
@@ -110,7 +110,7 @@ html[data-theme="dark"] .logo-accent { color: #3b82f6; }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 0.75rem;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
 }
 .mega-menu-card {
@@ -171,7 +171,7 @@ html[data-theme="dark"] .logo-accent { color: #3b82f6; }
   color: var(--color-text-muted);
   pointer-events: none;
 }
-.header-search input {
+.header-search input[type="text"] {
   width: 100%;
   padding: 0.4375rem 0.75rem 0.4375rem 2.25rem;
   font-size: 0.8125rem;
@@ -182,7 +182,7 @@ html[data-theme="dark"] .logo-accent { color: #3b82f6; }
   color: var(--color-text);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.header-search input:focus {
+.header-search input[type="text"]:focus {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-primary-light);
@@ -227,7 +227,7 @@ html[data-theme="dark"] .logo-accent { color: #3b82f6; }
 .app-layout {
   display: flex;
   min-height: calc(100vh - var(--header-height));
-  max-width: 1440px;
+  max-width: 1920px;
   margin: 0 auto;
 }
 

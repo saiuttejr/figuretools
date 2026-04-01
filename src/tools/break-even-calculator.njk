@@ -85,9 +85,9 @@ permalink: /business/break-even-calculator/
     var variableCost = getNum("variableCost");
     var sellingPrice = getNum("sellingPrice");
 
-    if (!validateNum(fixedCosts, "fixedCostsError", "Fixed costs are required")) return;
-    if (!validateNum(variableCost, "variableCostError", "Variable cost is required", true)) return;
-    if (!validateNum(sellingPrice, "sellingPriceError", "Selling price is required")) return;
+    if (!validateNum("fixedCosts", "fixedCostsError", "Fixed costs are required")) return;
+    if (!validateNum("variableCost", "variableCostError", "Variable cost is required", true)) return;
+    if (!validateNum("sellingPrice", "sellingPriceError", "Selling price is required")) return;
 
     var contribMargin = sellingPrice - variableCost;
     if (contribMargin <= 0) {
