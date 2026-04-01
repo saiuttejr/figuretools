@@ -1,0 +1,123 @@
+---
+title: Tip Calculator
+metaTitle: "Tip Calculator - Calculate Tip & Split Bill | Toolsz"
+metaDescription: "Free online tip calculator. Calculate tip amount, total bill with tip, and split the bill per person. Quick tip percentage buttons for 5%, 10%, 15%, 20%."
+description: "Calculate tip amount, total with tip, and per person share. Quick-pick tip buttons for easy tipping."
+icon: ""
+lastUpdated: "2026-03-31"
+category: utility
+permalink: /utility/tip-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="billAmount">Bill Amount (₹)</label>
+    <input type="number" id="billAmount" min="0" step="0.01" placeholder="Enter bill amount" required>
+    <span class="error-msg" id="billAmountError"></span>
+</div>
+
+<div class="form-group">
+    <label for="tipPercent">Tip Percentage (%)</label>
+    <input type="number" id="tipPercent" min="0" max="100" step="0.5" value="10" placeholder="Tip %" required>
+    <div class="quick-pick-buttons" style="margin-top: 6px;">
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('tipPercent').value=5; calculate();">5%</button>
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('tipPercent').value=10; calculate();">10%</button>
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('tipPercent').value=15; calculate();">15%</button>
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('tipPercent').value=20; calculate();">20%</button>
+    </div>
+    <span class="error-msg" id="tipPercentError"></span>
+</div>
+
+<div class="form-group">
+    <label for="numPeople">Number of People</label>
+    <input type="number" id="numPeople" min="1" step="1" value="1" placeholder="How many people?" required>
+    <span class="error-msg" id="numPeopleError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <div class="result-label">Tip Amount</div>
+        <div class="result-value" id="tipAmount">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Total with Tip</div>
+        <div class="result-value" id="totalWithTip">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Per Person Share</div>
+        <div class="result-value" id="perPersonShare">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Per Person Tip</div>
+        <div class="result-value" id="perPersonTip">₹0</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Calculate Tip</h2>
+<p>The tip amount is calculated by multiplying the bill by the tip percentage. The total is then split equally among all diners.</p>
+
+<div class="formula-box">
+    <p><strong>Tip = Bill Amount × (Tip % ÷ 100)</strong></p>
+    <p><strong>Total = Bill Amount + Tip</strong></p>
+    <p><strong>Per Person = Total ÷ Number of People</strong></p>
+</div>
+
+<h2>Tipping Culture in India</h2>
+<p>Tipping is not mandatory in India but is a common practice to appreciate good service. In restaurants, a tip of 5%–15% of the bill is typical. Many restaurants include a service charge of 5%–10%, so check your bill before adding an extra tip.</p>
+
+<h2>Typical Tip Ranges</h2>
+<ul>
+    <li><strong>Restaurants:</strong> 5%–15% (or round up to the nearest ₹50/₹100)</li>
+    <li><strong>Delivery:</strong> ₹20–₹50 per order</li>
+    <li><strong>Hotels:</strong> ₹50–₹100 per service</li>
+    <li><strong>Salons:</strong> 10%–15% of the bill</li>
+</ul>
+
+<h2>When to Tip More or Less</h2>
+<p>Consider tipping more for exceptional service, large groups, or during festive seasons. If a service charge is already added, an additional tip is optional but always appreciated.</p>
+
+<h2>Related Calculators</h2>
+<ul>
+    <li><a href="/utility/discount-calculator/">Discount Calculator</a> — Calculate discounts on purchases</li>
+    <li><a href="/utility/bill-split-calculator/">Bill Split Calculator</a> — Split bills with unequal shares</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+    const bill = validateNum("billAmount", "billAmountError", "Please enter a valid bill amount");
+    const tipPct = validateNum("tipPercent", "tipPercentError", "Please enter a valid tip percentage");
+    const people = validateNum("numPeople", "numPeopleError", "Please enter at least 1 person", 1);
+
+    if (bill === null || tipPct === null || people === null) return;
+
+    const tip = bill * (tipPct / 100);
+    const total = bill + tip;
+    const perPerson = total / people;
+    const perPersonTipAmt = tip / people;
+
+    setResult("tipAmount", formatINR(tip));
+    setResult("totalWithTip", formatINR(total));
+    setResult("perPersonShare", formatINR(perPerson));
+    setResult("perPersonTip", formatINR(perPersonTipAmt));
+
+    var _sf = () => { const tp = document.getElementById("tipAmount"); const pp = document.getElementById("perPerson"); return tp && pp ? "Tip: " + tp.textContent + ". Per person: " + pp.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    show("resultsSection");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

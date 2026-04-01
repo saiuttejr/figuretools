@@ -1,0 +1,141 @@
+---
+title: Permutation & Combination Calculator
+metaTitle: Permutation & Combination Calculator - nPr, nCr, Factorial | Free Online Tool
+metaDescription: Calculate permutations (nPr), combinations (nCr), and factorials instantly. Free online calculator for probability and counting problems.
+description: Calculate permutations (nPr), combinations (nCr), and factorials. Solve counting and probability problems with ease.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/permutation-combination-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="nVal">Total Items (n)</label>
+    <input type="number" id="nVal" class="text-input" placeholder="Enter n" min="0" step="1">
+    <span class="error-msg" id="nValError"></span>
+</div>
+<div class="form-group">
+    <label for="rVal">Items Chosen (r)</label>
+    <input type="number" id="rVal" class="text-input" placeholder="Enter r" min="0" step="1">
+    <span class="error-msg" id="rValError"></span>
+</div>
+<div class="form-group">
+    <label for="mode">Calculate</label>
+    <select id="mode" class="select-input">
+        <option value="both">Both nPr and nCr</option>
+        <option value="permutation">Permutation (nPr) only</option>
+        <option value="combination">Combination (nCr) only</option>
+    </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Permutation (nPr)</span>
+        <span class="result-value" id="nPrResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Combination (nCr)</span>
+        <span class="result-value" id="nCrResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">n! (n factorial)</span>
+        <span class="result-value" id="nFactResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">r! (r factorial)</span>
+        <span class="result-value" id="rFactResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">(n−r)! factorial</span>
+        <span class="result-value" id="nrFactResult">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What are Permutations?</h2>
+<p>A <strong>permutation</strong> is an arrangement of items where <strong>order matters</strong>. The number of ways to arrange r items from n items is:</p>
+<div class="formula-box">
+    nPr = n! / (n − r)!
+</div>
+<p>Example: How many ways can 3 people sit in 5 chairs? P(5,3) = 5! / 2! = 60.</p>
+
+<h2>What are Combinations?</h2>
+<p>A <strong>combination</strong> is a selection of items where <strong>order does not matter</strong>. The number of ways to choose r items from n items is:</p>
+<div class="formula-box">
+    nCr = n! / (r! × (n − r)!)
+</div>
+<p>Example: How many ways can you choose 3 fruits from 5? C(5,3) = 10.</p>
+
+<h2>Real-World Applications</h2>
+<p><strong>Permutations:</strong> PIN codes, race finishing orders, seating arrangements.<br>
+<strong>Combinations:</strong> Lottery picks, team selection, menu choices.</p>
+
+<h2>Related Tools</h2>
+<p>For probability calculations, use our <a href="/math/probability-calculator/">Probability Calculator</a>. For data analysis, try the <a href="/math/standard-deviation-calculator/">Standard Deviation Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function factorial(num) {
+    if (num < 0) return NaN;
+    if (num === 0 || num === 1) return 1;
+    if (num > 170) return Infinity;
+    var result = 1;
+    for (var i = 2; i <= num; i++) {
+        result *= i;
+    }
+    return result;
+}
+
+function calculate() {
+    if (!validateNum("nVal") || !validateNum("rVal")) return;
+
+    var n = Math.round(getNum("nVal"));
+    var r = Math.round(getNum("rVal"));
+    var mode = getVal("mode");
+
+    if (n < 0 || r < 0) {
+        document.getElementById("nValError").textContent = "Values must be non-negative integers.";
+        return;
+    }
+    if (r > n) {
+        document.getElementById("rValError").textContent = "r cannot be greater than n.";
+        return;
+    }
+    if (n !== getNum("nVal") || r !== getNum("rVal")) {
+        document.getElementById("nValError").textContent = "Values must be whole numbers.";
+        return;
+    }
+    document.getElementById("nValError").textContent = "";
+    document.getElementById("rValError").textContent = "";
+
+    var nFact = factorial(n);
+    var rFact = factorial(r);
+    var nrFact = factorial(n - r);
+
+    var nPr = nFact / nrFact;
+    var nCr = nFact / (rFact * nrFact);
+
+    setResult("nPrResult", nPr === Infinity ? "Too large" : formatNumber(nPr, 0));
+    setResult("nCrResult", nCr === Infinity ? "Too large" : formatNumber(nCr, 0));
+    setResult("nFactResult", nFact === Infinity ? "Too large" : formatNumber(nFact, 0));
+    setResult("rFactResult", rFact === Infinity ? "Too large" : formatNumber(rFact, 0));
+    setResult("nrFactResult", nrFact === Infinity ? "Too large" : formatNumber(nrFact, 0));
+
+    show("resultsCard");
+    var _sf = () => { const p = document.getElementById("permResult"); const c = document.getElementById("combResult"); return p && c ? "Permutations: " + p.textContent + " | Combinations: " + c.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

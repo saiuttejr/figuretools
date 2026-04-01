@@ -1,0 +1,214 @@
+---
+title: Grade Calculator
+metaTitle: "Grade Calculator: Weighted Grade Average & Letter Grade"
+metaDescription: "Calculate your weighted grade average with up to 6 categories. Get letter grade and GPA equivalent. Free online grade calculator for students."
+description: "Calculate your weighted grade average by entering categories like assignments, midterms, and finals with their weights and scores."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/grade-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<fieldset class="tool-fieldset">
+  <legend>Grade Categories</legend>
+  <div id="categoryRows">
+  <div class="form-group category-row" data-row="1">
+    <label>Category 1</label>
+    <input type="text" id="catName1" placeholder="e.g. Assignments" class="category-name-input">
+    <input type="number" id="catWeight1" min="0" max="100" step="0.1" placeholder="Weight (%)" required>
+    <input type="number" id="catScore1" min="0" max="100" step="0.01" placeholder="Score (%)" required>
+    <span class="error-msg" id="cat1Error"></span>
+  </div>
+  <div class="form-group category-row" data-row="2">
+    <label>Category 2</label>
+    <input type="text" id="catName2" placeholder="e.g. Midterm Exam" class="category-name-input">
+    <input type="number" id="catWeight2" min="0" max="100" step="0.1" placeholder="Weight (%)">
+    <input type="number" id="catScore2" min="0" max="100" step="0.01" placeholder="Score (%)">
+    <span class="error-msg" id="cat2Error"></span>
+  </div>
+  <div class="form-group category-row" data-row="3">
+    <label>Category 3</label>
+    <input type="text" id="catName3" placeholder="e.g. Final Exam" class="category-name-input">
+    <input type="number" id="catWeight3" min="0" max="100" step="0.1" placeholder="Weight (%)">
+    <input type="number" id="catScore3" min="0" max="100" step="0.01" placeholder="Score (%)">
+    <span class="error-msg" id="cat3Error"></span>
+  </div>
+  <div class="form-group category-row" data-row="4" style="display:none;">
+    <label>Category 4</label>
+    <input type="text" id="catName4" placeholder="Category name" class="category-name-input">
+    <input type="number" id="catWeight4" min="0" max="100" step="0.1" placeholder="Weight (%)">
+    <input type="number" id="catScore4" min="0" max="100" step="0.01" placeholder="Score (%)">
+    <span class="error-msg" id="cat4Error"></span>
+  </div>
+  <div class="form-group category-row" data-row="5" style="display:none;">
+    <label>Category 5</label>
+    <input type="text" id="catName5" placeholder="Category name" class="category-name-input">
+    <input type="number" id="catWeight5" min="0" max="100" step="0.1" placeholder="Weight (%)">
+    <input type="number" id="catScore5" min="0" max="100" step="0.01" placeholder="Score (%)">
+    <span class="error-msg" id="cat5Error"></span>
+  </div>
+  <div class="form-group category-row" data-row="6" style="display:none;">
+    <label>Category 6</label>
+    <input type="text" id="catName6" placeholder="Category name" class="category-name-input">
+    <input type="number" id="catWeight6" min="0" max="100" step="0.1" placeholder="Weight (%)">
+    <input type="number" id="catScore6" min="0" max="100" step="0.01" placeholder="Score (%)">
+    <span class="error-msg" id="cat6Error"></span>
+  </div>
+</div>
+
+<button type="button" id="addCategoryBtn" class="btn btn-secondary" style="margin-bottom:1rem;">+ Add Category</button>
+<div class="error-msg" id="weightWarning" style="display:none;"></div>
+</fieldset>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Weighted Average</div>
+    <div class="result-value" id="avgResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Letter Grade</div>
+    <div class="result-value" id="letterGradeResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Grade Points (4.0 Scale)</div>
+    <div class="result-value" id="gpaResult">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>How Weighted Grade Calculation Works</h2>
+  <p>A weighted grade average accounts for the different importance (weight) of each grading category. For example, a final exam worth 40% of your grade carries more weight than homework worth 10%.</p>
+  <div class="formula-box">
+    Weighted Average = Σ (Score × Weight) / Σ Weight
+  </div>
+</section>
+
+<section>
+  <h2>Letter Grade Scale</h2>
+  <p>This calculator uses a standard letter grade mapping:</p>
+  <ul>
+    <li><strong>A+:</strong> 90% and above</li>
+    <li><strong>A:</strong> 85% – 89%</li>
+    <li><strong>A-:</strong> 80% – 84%</li>
+    <li><strong>B+:</strong> 75% – 79%</li>
+    <li><strong>B:</strong> 70% – 74%</li>
+    <li><strong>B-:</strong> 65% – 69%</li>
+    <li><strong>C+:</strong> 60% – 64%</li>
+    <li><strong>C:</strong> 55% – 59%</li>
+    <li><strong>C-:</strong> 50% – 54%</li>
+    <li><strong>D:</strong> 40% – 49%</li>
+    <li><strong>F:</strong> Below 40%</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Tips for Improving Your Grade</h2>
+  <p>Focus on the categories with the highest weight. Even a small improvement on a heavily weighted exam can significantly boost your overall grade. Use the <a href="/education/exam-score-calculator/">Exam Score Calculator</a> to find out what you need on your final exam.</p>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/gpa-calculator/">GPA Calculator</a> — Calculate GPA with multiple subjects</li>
+    <li><a href="/education/exam-score-calculator/">Exam Score Calculator</a> — Find required score on final exam</li>
+    <li><a href="/education/marks-percentage-calculator/">Marks Percentage Calculator</a> — Convert marks to percentage</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  let visibleCategories = 3;
+
+  document.getElementById("addCategoryBtn").addEventListener("click", function() {
+    if (visibleCategories < 6) {
+      visibleCategories++;
+      const row = document.querySelector('[data-row="' + visibleCategories + '"]');
+      if (row) show(row);
+    }
+    if (visibleCategories >= 6) hide(this);
+  });
+
+  function getLetterGrade(pct) {
+    if (pct >= 90) return "A+";
+    if (pct >= 85) return "A";
+    if (pct >= 80) return "A-";
+    if (pct >= 75) return "B+";
+    if (pct >= 70) return "B";
+    if (pct >= 65) return "B-";
+    if (pct >= 60) return "C+";
+    if (pct >= 55) return "C";
+    if (pct >= 50) return "C-";
+    if (pct >= 40) return "D";
+    return "F";
+  }
+
+  function getGPA(pct) {
+    if (pct >= 90) return 4.0;
+    if (pct >= 85) return 4.0;
+    if (pct >= 80) return 3.7;
+    if (pct >= 75) return 3.3;
+    if (pct >= 70) return 3.0;
+    if (pct >= 65) return 2.7;
+    if (pct >= 60) return 2.3;
+    if (pct >= 55) return 2.0;
+    if (pct >= 50) return 1.7;
+    if (pct >= 40) return 1.0;
+    return 0.0;
+  }
+
+  function calculate() {
+    let totalWeightedScore = 0;
+    let totalWeight = 0;
+    let categoriesCounted = 0;
+    const warningEl = document.getElementById("weightWarning");
+    hide(warningEl);
+
+    for (let i = 1; i <= visibleCategories; i++) {
+      const weight = parseFloat(document.getElementById("catWeight" + i).value);
+      const score = parseFloat(document.getElementById("catScore" + i).value);
+
+      if (isNaN(weight) || isNaN(score)) continue;
+      if (weight <= 0) continue;
+
+      if (score < 0 || score > 100) {
+        document.getElementById("cat" + i + "Error").textContent = "Score must be 0-100";
+        return;
+      } else {
+        document.getElementById("cat" + i + "Error").textContent = "";
+      }
+
+      totalWeightedScore += score * weight;
+      totalWeight += weight;
+      categoriesCounted++;
+    }
+
+    if (categoriesCounted === 0) return;
+
+    if (Math.abs(totalWeight - 100) > 0.01) {
+      warningEl.textContent = "Weights sum to " + formatNumber(totalWeight) + "% (not 100%). Results are normalized.";
+      show(warningEl);
+    }
+
+    const avg = totalWeightedScore / totalWeight;
+
+    setResult("avgResult", formatNumber(avg) + "%");
+    setResult("letterGradeResult", getLetterGrade(avg));
+    setResult("gpaResult", formatNumber(getGPA(avg)));
+    var _sf = () => { const r = document.getElementById("overallGrade"); return r ? "Overall grade: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

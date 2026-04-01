@@ -1,0 +1,226 @@
+---
+title: Study Hours Calculator
+metaTitle: "Study Hours Calculator: Plan Your Daily Study Schedule"
+metaDescription: "Plan your study time allocation across subjects based on difficulty and exam weightage. Get a personalized daily study schedule. Free study planner tool."
+description: "Plan your daily study schedule by allocating hours across subjects based on difficulty level and exam weightage for optimal preparation."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/study-hours-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="totalHours">Total Available Study Hours Per Day</label>
+  <input type="number" id="totalHours" min="1" max="24" step="0.25" placeholder="e.g. 6" required>
+  <span class="error-msg" id="totalHoursError"></span>
+</div>
+<div class="form-group">
+  <label for="subjectCount">Number of Subjects</label>
+  <select id="subjectCount" class="select-input">
+    <option value="2">2</option>
+    <option value="3" selected>3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+    <option value="6">6</option>
+  </select>
+</div>
+
+<div id="subjectRows">
+  <div class="form-group subject-row" data-row="1">
+    <label>Subject 1</label>
+    <input type="text" id="subName1" placeholder="Subject name" class="subject-name-input">
+    <select id="difficulty1" class="select-input">
+      <option value="1">Easy</option>
+      <option value="2" selected>Medium</option>
+      <option value="3">Hard</option>
+    </select>
+    <input type="number" id="weightage1" min="0" max="100" step="1" placeholder="Exam Weightage (%)" required>
+  </div>
+  <div class="form-group subject-row" data-row="2">
+    <label>Subject 2</label>
+    <input type="text" id="subName2" placeholder="Subject name" class="subject-name-input">
+    <select id="difficulty2" class="select-input">
+      <option value="1">Easy</option>
+      <option value="2" selected>Medium</option>
+      <option value="3">Hard</option>
+    </select>
+    <input type="number" id="weightage2" min="0" max="100" step="1" placeholder="Exam Weightage (%)">
+  </div>
+  <div class="form-group subject-row" data-row="3">
+    <label>Subject 3</label>
+    <input type="text" id="subName3" placeholder="Subject name" class="subject-name-input">
+    <select id="difficulty3" class="select-input">
+      <option value="1">Easy</option>
+      <option value="2" selected>Medium</option>
+      <option value="3">Hard</option>
+    </select>
+    <input type="number" id="weightage3" min="0" max="100" step="1" placeholder="Exam Weightage (%)">
+  </div>
+  <div class="form-group subject-row" data-row="4" style="display:none;">
+    <label>Subject 4</label>
+    <input type="text" id="subName4" placeholder="Subject name" class="subject-name-input">
+    <select id="difficulty4" class="select-input">
+      <option value="1">Easy</option>
+      <option value="2" selected>Medium</option>
+      <option value="3">Hard</option>
+    </select>
+    <input type="number" id="weightage4" min="0" max="100" step="1" placeholder="Exam Weightage (%)">
+  </div>
+  <div class="form-group subject-row" data-row="5" style="display:none;">
+    <label>Subject 5</label>
+    <input type="text" id="subName5" placeholder="Subject name" class="subject-name-input">
+    <select id="difficulty5" class="select-input">
+      <option value="1">Easy</option>
+      <option value="2" selected>Medium</option>
+      <option value="3">Hard</option>
+    </select>
+    <input type="number" id="weightage5" min="0" max="100" step="1" placeholder="Exam Weightage (%)">
+  </div>
+  <div class="form-group subject-row" data-row="6" style="display:none;">
+    <label>Subject 6</label>
+    <input type="text" id="subName6" placeholder="Subject name" class="subject-name-input">
+    <select id="difficulty6" class="select-input">
+      <option value="1">Easy</option>
+      <option value="2" selected>Medium</option>
+      <option value="3">Hard</option>
+    </select>
+    <input type="number" id="weightage6" min="0" max="100" step="1" placeholder="Exam Weightage (%)">
+  </div>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Total Daily Study Hours</div>
+    <div class="result-value" id="totalResult">-</div>
+  </div>
+</div>
+<div id="scheduleTable" style="margin-top:1rem;"></div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>How Study Hour Allocation Works</h2>
+  <p>This calculator distributes your available study hours across subjects based on two factors: difficulty level and exam weightage. Harder subjects and those with higher exam weightage receive proportionally more time.</p>
+  <div class="formula-box">
+    Composite Weight = Difficulty Weight + (Exam Weightage / 25)<br>
+    Subject Hours = (Composite Weight / Total Weight) × Available Hours<br>
+    (Rounded to nearest 0.25 hour)
+  </div>
+</section>
+
+<section>
+  <h2>Effective Study Strategies</h2>
+  <p><strong>Spaced Repetition:</strong> Instead of cramming, review material at increasing intervals. Study a subject today, review it tomorrow, then after 3 days, then after a week.</p>
+  <p><strong>Active Recall:</strong> Test yourself instead of passively reading. Use flashcards, practice problems, and self-quizzing to strengthen memory.</p>
+  <p><strong>Pomodoro Technique:</strong> Study in focused 25-minute blocks with 5-minute breaks. After 4 blocks, take a longer 15-30 minute break.</p>
+</section>
+
+<section>
+  <h2>Tips for Better Study Planning</h2>
+  <ul>
+    <li>Study difficult subjects when you are most alert (usually morning)</li>
+    <li>Take regular breaks to avoid burnout</li>
+    <li>Mix subject types (e.g., math followed by reading-based subject)</li>
+    <li>Review previous material briefly before starting new topics</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/exam-score-calculator/">Exam Score Calculator</a> — Find required score on final exam</li>
+    <li><a href="/education/grade-calculator/">Grade Calculator</a> — Calculate weighted grade average</li>
+    <li><a href="/education/marks-percentage-calculator/">Marks Percentage Calculator</a> — Convert marks to percentage</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  const subjectCountSelect = document.getElementById("subjectCount");
+
+  function updateSubjectRows() {
+    const count = parseInt(getVal("subjectCount"));
+    for (let i = 1; i <= 6; i++) {
+      const row = document.querySelector('#subjectRows [data-row="' + i + '"]');
+      if (!row) continue;
+      if (i <= count) {
+        show(row);
+      } else {
+        hide(row);
+      }
+    }
+  }
+
+  subjectCountSelect.addEventListener("change", updateSubjectRows);
+  updateSubjectRows();
+
+  function calculate() {
+    const totalHours = getNum("totalHours");
+    if (!validateNum(totalHours, 0.5, 24, "totalHoursError", "Enter hours between 0.5 and 24")) return;
+
+    const count = parseInt(getVal("subjectCount"));
+    const subjects = [];
+    let totalWeight = 0;
+
+    for (let i = 1; i <= count; i++) {
+      const name = document.getElementById("subName" + i).value || ("Subject " + i);
+      const difficulty = parseFloat(document.getElementById("difficulty" + i).value) || 2;
+      const weightage = parseFloat(document.getElementById("weightage" + i).value) || 0;
+
+      const compositeWeight = difficulty + (weightage / 25);
+      totalWeight += compositeWeight;
+      subjects.push({ name: name, difficulty: difficulty, weightage: weightage, compositeWeight: compositeWeight });
+    }
+
+    if (totalWeight === 0) return;
+
+    let allocatedTotal = 0;
+    subjects.forEach(function(s) {
+      let hours = (s.compositeWeight / totalWeight) * totalHours;
+      hours = Math.round(hours * 4) / 4;
+      s.hours = hours;
+      allocatedTotal += hours;
+    });
+
+    setResult("totalResult", formatNumber(allocatedTotal) + " hrs");
+
+    const difficultyLabels = { 1: "Easy", 2: "Medium", 3: "Hard" };
+
+    let html = '<table style="width:100%;border-collapse:collapse;margin-top:0.5rem;">';
+    html += '<thead><tr style="border-bottom:2px solid var(--border);">';
+    html += '<th style="text-align:left;padding:0.5rem;">Subject</th>';
+    html += '<th style="text-align:center;padding:0.5rem;">Difficulty</th>';
+    html += '<th style="text-align:center;padding:0.5rem;">Weightage</th>';
+    html += '<th style="text-align:center;padding:0.5rem;">Hours/Day</th>';
+    html += '</tr></thead><tbody>';
+
+    subjects.forEach(function(s) {
+      html += '<tr style="border-bottom:1px solid var(--border);">';
+      html += '<td style="padding:0.5rem;">' + s.name + '</td>';
+      html += '<td style="text-align:center;padding:0.5rem;">' + difficultyLabels[s.difficulty] + '</td>';
+      html += '<td style="text-align:center;padding:0.5rem;">' + s.weightage + '%</td>';
+      html += '<td style="text-align:center;padding:0.5rem;font-weight:600;">' + formatNumber(s.hours) + '</td>';
+      html += '</tr>';
+    });
+
+    html += '</tbody></table>';
+    document.getElementById("scheduleTable").innerHTML = html;
+
+    var _sf = () => { return "Study plan generated."; };
+
+    setResult("resultSummary", _sf());
+
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

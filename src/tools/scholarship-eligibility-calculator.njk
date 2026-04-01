@@ -1,0 +1,227 @@
+---
+title: Scholarship Eligibility Calculator
+metaTitle: "Scholarship Eligibility Calculator: Check Indian Scholarships You Qualify For"
+metaDescription: "Check your eligibility for Indian scholarships based on marks, income, category, and course. Find NMMS, INSPIRE, Pragati, and more scholarships instantly."
+description: "Check which Indian scholarships you are eligible for based on your marks, family income, category, gender, and course type."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/scholarship-eligibility-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="marks">Marks / Percentage (%)</label>
+  <input type="number" id="marks" min="0" max="100" step="0.01" placeholder="e.g. 82" required>
+  <span class="error-msg" id="marksError"></span>
+</div>
+<div class="form-group">
+  <label for="income">Family Annual Income (₹)</label>
+  <input type="number" id="income" min="0" step="1000" placeholder="e.g. 400000" required>
+  <span class="error-msg" id="incomeError"></span>
+</div>
+<div class="form-group">
+  <label for="category">Category</label>
+  <select id="category" class="select-input">
+    <option value="General">General</option>
+    <option value="OBC">OBC</option>
+    <option value="SC">SC</option>
+    <option value="ST">ST</option>
+    <option value="EWS">EWS</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="gender">Gender</label>
+  <select id="gender" class="select-input">
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+    <option value="Other">Other</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="course">Course Type</label>
+  <select id="course" class="select-input">
+    <option value="Engineering">Engineering</option>
+    <option value="Medical">Medical</option>
+    <option value="Arts/Science">Arts / Science</option>
+    <option value="MBA">MBA</option>
+    <option value="Law">Law</option>
+    <option value="Other">Other</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="state">State</label>
+  <select id="state" class="select-input">
+    <option value="All India">All India</option>
+    <option value="Karnataka">Karnataka</option>
+    <option value="Maharashtra">Maharashtra</option>
+    <option value="Tamil Nadu">Tamil Nadu</option>
+    <option value="Andhra Pradesh">Andhra Pradesh</option>
+    <option value="Uttar Pradesh">Uttar Pradesh</option>
+    <option value="Delhi">Delhi</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Scholarships You Qualify For</div>
+    <div class="result-value" id="countResult">-</div>
+  </div>
+</div>
+<div id="scholarshipList" style="margin-top:1rem;"></div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>About Indian Scholarships</h2>
+  <p>India offers a wide range of scholarships for students across different academic levels, categories, and financial backgrounds. These scholarships are offered by the central government, state governments, and various institutions to support deserving students.</p>
+</section>
+
+<section>
+  <h2>Types of Scholarships</h2>
+  <p><strong>Merit-based:</strong> Awarded based on academic performance. Examples include INSPIRE and Central Sector Scheme.</p>
+  <p><strong>Means-based:</strong> Awarded based on family income. Examples include Post-Matric Scholarship for SC/ST students.</p>
+  <p><strong>Category-specific:</strong> Reserved for specific social categories (SC/ST/OBC/EWS) or genders.</p>
+  <p><strong>Course-specific:</strong> Targeted at students pursuing specific courses like Engineering or Medical.</p>
+</section>
+
+<section>
+  <h2>How to Apply for Scholarships</h2>
+  <p>Most Indian government scholarships can be applied for through the <strong>National Scholarship Portal (NSP)</strong> at scholarships.gov.in. State-specific scholarships may have their own application portals. Always check eligibility criteria and deadlines before applying.</p>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/college-fee-calculator/">College Fee Calculator</a> — Estimate total education cost with inflation</li>
+    <li><a href="/education/marks-percentage-calculator/">Marks Percentage Calculator</a> — Convert marks to percentage</li>
+    <li><a href="/education/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator</a> — Convert CGPA to percentage</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  const scholarships = [
+    {
+      name: "National Merit Scholarship (NMMS)",
+      description: "For meritorious students from economically weaker sections at secondary level.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return m >= 55 && inc <= 350000;
+      }
+    },
+    {
+      name: "Post-Matric Scholarship (SC/ST)",
+      description: "Government scholarship for SC and ST students pursuing post-matriculation education.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return (cat === "SC" || cat === "ST") && inc <= 250000;
+      }
+    },
+    {
+      name: "Central Sector Scheme of Scholarships",
+      description: "For college and university students scoring above 80% in Class 12.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return m >= 80 && inc <= 800000;
+      }
+    },
+    {
+      name: "INSPIRE Scholarship (DST)",
+      description: "For top performers pursuing Natural and Basic Sciences or Engineering.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return m >= 80 && (course === "Engineering" || course === "Arts/Science");
+      }
+    },
+    {
+      name: "Pragati Scholarship (AICTE)",
+      description: "For girl students admitted to AICTE-approved technical degree or diploma programs.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return gen === "Female" && course === "Engineering" && inc <= 800000;
+      }
+    },
+    {
+      name: "Saksham Scholarship (AICTE)",
+      description: "For specially-abled students pursuing technical education in AICTE-approved institutions.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return course === "Engineering" && inc <= 800000;
+      }
+    },
+    {
+      name: "Maulana Azad National Fellowship",
+      description: "For students belonging to minority communities pursuing higher education.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return cat === "OBC" && inc <= 200000;
+      }
+    },
+    {
+      name: "State Merit Scholarship",
+      description: "State-level scholarship for meritorious students across various courses.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return m >= 60;
+      }
+    },
+    {
+      name: "Post-Matric Scholarship for OBC",
+      description: "Central government scholarship for OBC students in post-matriculation courses.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return cat === "OBC" && inc <= 300000;
+      }
+    },
+    {
+      name: "EWS Scholarship Scheme",
+      description: "For Economically Weaker Section students with strong academic record.",
+      criteria: function(m, inc, cat, gen, course, state) {
+        return cat === "EWS" && m >= 50 && inc <= 800000;
+      }
+    }
+  ];
+
+  function calculate() {
+    const marks = getNum("marks");
+    const income = getNum("income");
+    const category = getVal("category");
+    const gender = getVal("gender");
+    const course = getVal("course");
+    const state = getVal("state");
+
+    if (!validateNum(marks, 0, 100, "marksError", "Enter marks between 0 and 100")) return;
+    if (!validateNum(income, 0, 100000000, "incomeError", "Enter a valid income amount")) return;
+
+    const matched = [];
+    scholarships.forEach(function(s) {
+      if (s.criteria(marks, income, category, gender, course, state)) {
+        matched.push(s);
+      }
+    });
+
+    setResult("countResult", matched.length + " scholarship" + (matched.length !== 1 ? "s" : ""));
+
+    const listEl = document.getElementById("scholarshipList");
+    if (matched.length === 0) {
+      listEl.innerHTML = '<p style="text-align:center;color:var(--text-secondary);">No matching scholarships found. Try adjusting your criteria.</p>';
+    } else {
+      let html = "";
+      matched.forEach(function(s) {
+        html += '<div class="result-card" style="margin-bottom:0.75rem;">';
+        html += '<div class="result-label" style="font-weight:600;color:var(--primary);">' + s.name + '</div>';
+        html += '<div class="result-note">' + s.description + '</div>';
+        html += '</div>';
+      });
+      listEl.innerHTML = html;
+    }
+
+    var _sf = () => { return "Eligibility check complete."; };
+
+    setResult("resultSummary", _sf());
+
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

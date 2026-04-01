@@ -1,0 +1,190 @@
+---
+title: "SWP Calculator"
+metaTitle: "SWP Calculator – Systematic Withdrawal Plan | Toolsz"
+metaDescription: "Plan your Systematic Withdrawal Plan (SWP) from mutual funds. Calculate monthly income, remaining corpus and check if your money will last through retirement."
+description: "Plan regular withdrawals from your mutual fund corpus. See how long your money lasts with an SWP and how much you can withdraw monthly."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/swp-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="corpus">Total Corpus</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="corpus" placeholder="e.g. 5000000" min="1">
+  </div>
+  <span class="error-msg" id="corpus-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="monthlyWithdrawal">Monthly Withdrawal</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="monthlyWithdrawal" placeholder="e.g. 30000" min="1">
+  </div>
+  <span class="error-msg" id="monthlyWithdrawal-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="expectedReturn">Expected Annual Return</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="expectedReturn" placeholder="e.g. 8" min="0.1" max="50" step="0.1">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="expectedReturn-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="years">Withdrawal Period (Years)</label>
+  <div class="input-wrapper">
+    <input type="number" id="years" placeholder="e.g. 20" min="1" max="50">
+  </div>
+  <span class="error-msg" id="years-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Total Withdrawn</span>
+    <span class="result-value" id="totalWithdrawn">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Remaining Corpus</span>
+    <span class="result-value" id="remainingCorpus">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Returns Earned</span>
+    <span class="result-value" id="returnsEarned">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Corpus Depleted?</span>
+    <span class="result-value" id="depletionStatus">—</span>
+  </div>
+</div>
+<details style="margin-top:1rem;">
+  <summary style="cursor:pointer;font-weight:600;font-size:0.875rem;color:var(--color-primary);">Year-by-Year Breakdown</summary>
+  <div class="amort-table-wrapper" id="yearTableWrapper"></div>
+</details>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is SWP?</h2>
+<p>A Systematic Withdrawal Plan (SWP) allows you to withdraw a fixed amount regularly from your mutual fund investment. It's the reverse of a <a href="/finance/sip-calculator/">SIP (Systematic Investment Plan)</a>. Your remaining corpus continues to earn returns while you draw a steady income — making SWP ideal for retirement planning, generating monthly income from savings, or structured de-accumulation.</p>
+
+<h2>SWP vs Fixed Deposit for Retirement Income</h2>
+<p>While FDs offer guaranteed returns, SWPs from equity or balanced funds can provide higher returns over the long term. An FD at 7% on ₹50 lakh gives about ₹29,167/month as interest, but the corpus doesn't grow. An SWP from a fund earning 10% allows flexible withdrawals while the remaining corpus keeps growing. Use our <a href="/finance/fd-calculator/">FD Calculator</a> to compare both options.</p>
+
+<h2>Tax Implications of SWP</h2>
+<p>SWP withdrawals from equity funds held over 1 year attract Long-Term Capital Gains (LTCG) tax at 12.5% on gains exceeding ₹1.25 lakh per year. For debt funds, gains are taxed as per your income tax slab. This is often more tax-efficient than FD interest, which is fully taxable. Check your tax liability using our <a href="/finance/income-tax-calculator/">Income Tax Calculator</a>.</p>
+
+<h2>How to Plan Your SWP</h2>
+<p>The key rule: your withdrawal rate should ideally be less than your expected return rate. If your fund earns 10% and you withdraw 6% annually, your corpus still grows. A common guideline is the "4% rule" — withdrawing 4% annually gives your corpus a high chance of lasting 30+ years. Build your corpus first using our <a href="/finance/sip-calculator/">SIP Calculator</a> or <a href="/finance/lumpsum-calculator/">Lumpsum Calculator</a>.</p>
+
+<h2>When Does the Corpus Get Depleted?</h2>
+<p>If your monthly withdrawal exceeds the monthly returns, the corpus shrinks each month. This calculator simulates the process month by month and alerts you if and when your corpus runs out. If it depletes too soon, consider reducing the withdrawal amount, increasing your corpus, or exploring higher-return investment options.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  const v1 = validateNum("corpus", { min: 1, required: true });
+  const v2 = validateNum("monthlyWithdrawal", { min: 1, required: true });
+  const v3 = validateNum("expectedReturn", { min: 0.1, max: 50, required: true });
+  const v4 = validateNum("years", { min: 1, max: 50, required: true });
+  if (!v1 || !v2 || !v3 || !v4) return;
+
+  const corpus = getNum("corpus");
+  const withdrawal = getNum("monthlyWithdrawal");
+  const annualRate = getNum("expectedReturn");
+  const years = getNum("years");
+
+  const monthlyRate = annualRate / 12 / 100;
+  const totalMonths = years * 12;
+
+  let balance = corpus;
+  let totalWithdrawn = 0;
+  let depleted = false;
+  let depletionMonth = 0;
+  const yearData = [];
+
+  for (let m = 1; m <= totalMonths; m++) {
+    balance = balance * (1 + monthlyRate);
+    if (balance <= withdrawal) {
+      totalWithdrawn += balance;
+      balance = 0;
+      depleted = true;
+      depletionMonth = m;
+      if (m % 12 === 0 || m === depletionMonth) {
+        yearData.push({
+          year: Math.ceil(m / 12),
+          withdrawn: totalWithdrawn,
+          balance: 0
+        });
+      }
+      break;
+    }
+    balance -= withdrawal;
+    totalWithdrawn += withdrawal;
+
+    if (m % 12 === 0) {
+      yearData.push({
+        year: m / 12,
+        withdrawn: totalWithdrawn,
+        balance: balance
+      });
+    }
+  }
+
+  if (!depleted && totalMonths % 12 !== 0) {
+    yearData.push({
+      year: years,
+      withdrawn: totalWithdrawn,
+      balance: balance
+    });
+  }
+
+  const returnsEarned = totalWithdrawn + balance - corpus;
+
+  setResult("totalWithdrawn", formatCurrency(totalWithdrawn));
+  setResult("remainingCorpus", formatCurrency(balance));
+  setResult("returnsEarned", formatCurrency(returnsEarned));
+
+  if (depleted) {
+    const yrs = Math.floor(depletionMonth / 12);
+    const mos = depletionMonth % 12;
+    const label = yrs > 0 ? yrs + "y " + mos + "m" : mos + " months";
+    setResult("depletionStatus", "Yes — at " + label);
+    document.getElementById("depletionStatus").style.color = "var(--color-danger, #dc3545)";
+  } else {
+    setResult("depletionStatus", "No ✓");
+    document.getElementById("depletionStatus").style.color = "var(--color-success, #28a745)";
+  }
+
+  let tableHTML = '<table class="amort-table"><thead><tr><th>Year</th><th>Total Withdrawn</th><th>Remaining Balance</th></tr></thead><tbody>';
+  yearData.forEach(function(row) {
+    tableHTML += "<tr><td>" + row.year + "</td><td>" + formatCurrency(row.withdrawn) + "</td><td>" + formatCurrency(row.balance) + "</td></tr>";
+  });
+  tableHTML += "</tbody></table>";
+  document.getElementById("yearTableWrapper").innerHTML = tableHTML;
+
+  var _sf = () => { const rem = document.getElementById("remainingCorpus"); return rem ? "Remaining corpus after withdrawals: " + rem.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

@@ -1,0 +1,183 @@
+---
+title: Time Zone Converter
+metaTitle: "Time Zone Converter – Convert Time Between IST, UTC, EST, PST & More"
+metaDescription: "Convert time between world time zones instantly. Supports IST, UTC, EST, CST, PST, CET, JST, AEST, SGT, GST, BST, and CST China."
+description: "Convert any time from one time zone to another. Supports IST, UTC, EST, PST, CET, JST, AEST, and more with AM/PM display."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/time-zone-converter/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="inputTime">Time</label>
+  <input type="time" id="inputTime" required>
+  <span class="error-msg" id="inputTimeError"></span>
+</div>
+<div class="form-group">
+  <label for="inputDate">Date</label>
+  <input type="date" id="inputDate" required>
+  <span class="error-msg" id="inputDateError"></span>
+</div>
+<div class="form-group">
+  <label for="fromZone">From Time Zone</label>
+  <select id="fromZone" class="select-input">
+    <option value="330">IST (UTC+5:30)</option>
+    <option value="0">UTC (UTC+0)</option>
+    <option value="0">GMT (UTC+0)</option>
+    <option value="-300">EST (UTC-5)</option>
+    <option value="-360">CST US (UTC-6)</option>
+    <option value="-480">PST (UTC-8)</option>
+    <option value="60">CET (UTC+1)</option>
+    <option value="540">JST (UTC+9)</option>
+    <option value="600">AEST (UTC+10)</option>
+    <option value="480">SGT (UTC+8)</option>
+    <option value="240">GST Dubai (UTC+4)</option>
+    <option value="60">BST London (UTC+1)</option>
+    <option value="480">CST China (UTC+8)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="toZone">To Time Zone</label>
+  <select id="toZone" class="select-input">
+    <option value="0">UTC (UTC+0)</option>
+    <option value="330">IST (UTC+5:30)</option>
+    <option value="0">GMT (UTC+0)</option>
+    <option value="-300">EST (UTC-5)</option>
+    <option value="-360">CST US (UTC-6)</option>
+    <option value="-480">PST (UTC-8)</option>
+    <option value="60">CET (UTC+1)</option>
+    <option value="540">JST (UTC+9)</option>
+    <option value="600">AEST (UTC+10)</option>
+    <option value="480">SGT (UTC+8)</option>
+    <option value="240">GST Dubai (UTC+4)</option>
+    <option value="60">BST London (UTC+1)</option>
+    <option value="480">CST China (UTC+8)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Converted Time</div>
+    <div class="result-value" id="convertedTime">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Converted Date</div>
+    <div class="result-value" id="convertedDate">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Time Difference</div>
+    <div class="result-value" id="timeDiff">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Current Time (Source Zone)</div>
+    <div class="result-value" id="currentFrom">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Current Time (Target Zone)</div>
+    <div class="result-value" id="currentTo">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Convert Between Time Zones</h2>
+<p>Time zone conversion involves adjusting a time by the offset difference between two zones. First convert the source time to UTC by subtracting the source offset, then add the target offset to get the target time.</p>
+
+<div class="formula-box">
+  <strong>Converted Time =</strong> Source Time − Source Offset + Target Offset
+</div>
+
+<h2>About Indian Standard Time (IST)</h2>
+<p>IST is UTC+5:30 and is used throughout India. Unlike many countries, India does not observe daylight saving time. IST is 5 hours 30 minutes ahead of UTC, 10 hours 30 minutes ahead of EST, and 13 hours 30 minutes ahead of PST.</p>
+
+<h2>Common Time Zone Conversions</h2>
+<p>Business professionals frequently convert between IST and US time zones (EST, CST, PST) for meetings. Developers often work with UTC timestamps. This converter handles all standard offsets without daylight saving adjustments.</p>
+
+<h2>Related Tools</h2>
+<p>Convert Unix timestamps with the <a href="/datetime/unix-timestamp-converter/">Unix Timestamp Converter</a>. Calculate the span between two dates using the <a href="/datetime/date-difference-calculator/">Date Difference Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  var timeVal = document.getElementById("inputTime").value;
+  var dateVal = document.getElementById("inputDate").value;
+
+  if (!timeVal) { document.getElementById("inputTimeError").textContent = "Please enter a time"; return; }
+  document.getElementById("inputTimeError").textContent = "";
+  if (!dateVal) { document.getElementById("inputDateError").textContent = "Please select a date"; return; }
+  document.getElementById("inputDateError").textContent = "";
+
+  var fromOffset = parseInt(document.getElementById("fromZone").value);
+  var toOffset = parseInt(document.getElementById("toZone").value);
+
+  var parts = timeVal.split(":");
+  var hours = parseInt(parts[0]);
+  var minutes = parseInt(parts[1]);
+
+  var totalMinutes = hours * 60 + minutes;
+  var diffOffset = toOffset - fromOffset;
+  var converted = totalMinutes + diffOffset;
+
+  var dateParts = dateVal.split("-");
+  var baseDate = new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2]));
+  var dayShift = 0;
+
+  if (converted < 0) {
+    converted += 1440;
+    dayShift = -1;
+  } else if (converted >= 1440) {
+    converted -= 1440;
+    dayShift = 1;
+  }
+
+  var convHours = Math.floor(converted / 60);
+  var convMinutes = converted % 60;
+  var ampm = convHours >= 12 ? "PM" : "AM";
+  var displayHour = convHours % 12 || 12;
+
+  baseDate.setDate(baseDate.getDate() + dayShift);
+
+  var monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var convertedDateStr = baseDate.getDate() + " " + monthNames[baseDate.getMonth()] + " " + baseDate.getFullYear();
+
+  var diffHours = Math.floor(Math.abs(diffOffset) / 60);
+  var diffMins = Math.abs(diffOffset) % 60;
+  var sign = diffOffset >= 0 ? "+" : "-";
+  var timeDiffStr = sign + diffHours + "h " + (diffMins > 0 ? diffMins + "m" : "");
+
+  // Current times
+  var now = new Date();
+  var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  var fromNow = new Date(utcMs + fromOffset * 60000);
+  var toNow = new Date(utcMs + toOffset * 60000);
+
+  function fmt12(d) {
+    var h = d.getHours(), m = d.getMinutes();
+    var a = h >= 12 ? "PM" : "AM";
+    return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + a;
+  }
+
+  setResult("convertedTime", displayHour + ":" + (convMinutes < 10 ? "0" : "") + convMinutes + " " + ampm);
+  setResult("convertedDate", convertedDateStr);
+  setResult("timeDiff", timeDiffStr);
+  setResult("currentFrom", fmt12(fromNow));
+  setResult("currentTo", fmt12(toNow));
+
+  show("resultsCard");
+  var _sf = () => { const r = document.getElementById("convertedTime"); return r ? "Converted time: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

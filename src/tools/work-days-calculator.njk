@@ -1,0 +1,161 @@
+---
+title: Work Days Calculator
+metaTitle: "Work Days Calculator – Count Business Days Between Two Dates"
+metaDescription: "Calculate business days between two dates excluding weekends and Indian national holidays. Supports Saturday rules for banks and government."
+description: "Count working days between two dates with options for Saturday schedules and Indian national holiday exclusions."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/work-days-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="startDate">Start Date</label>
+  <input type="date" id="startDate" required>
+  <span class="error-msg" id="startDateError"></span>
+</div>
+<div class="form-group">
+  <label for="endDate">End Date</label>
+  <input type="date" id="endDate" required>
+  <span class="error-msg" id="endDateError"></span>
+</div>
+<div class="form-group">
+  <label for="saturdayRule">Saturday Rule</label>
+  <select id="saturdayRule" class="select-input">
+    <option value="none">No Saturdays (5-day week)</option>
+    <option value="all">All Saturdays (6-day week)</option>
+    <option value="alternate">Alternate Saturdays</option>
+  </select>
+</div>
+<div class="form-group">
+  <label>
+    <input type="checkbox" id="excludeHolidays"> Exclude Indian national holidays
+  </label>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Business Days</div>
+    <div class="result-value" id="businessDays">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Calendar Days</div>
+    <div class="result-value" id="calendarDays">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Weekend Days</div>
+    <div class="result-value" id="weekendDays">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Holidays Excluded</div>
+    <div class="result-value" id="holidaysExcluded">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Business Days Are Counted</h2>
+<p>Business days, also called working days, are weekdays during which normal business operations take place. This calculator lets you choose whether Saturdays count as work days — a common consideration in India where banks and government offices follow different Saturday schedules.</p>
+
+<div class="formula-box">
+  <strong>Business Days =</strong> Calendar Days − Sundays − Excluded Saturdays − Holidays
+</div>
+
+<h2>Saturday Rules in India</h2>
+<p>Indian banks observe a 5-day week with all Saturdays off. Many government offices and schools work on alternate Saturdays (typically the 2nd and 4th Saturdays are off). Private companies vary — some follow a 5-day week while others work all Saturdays. Choose the option that matches your situation.</p>
+
+<h2>Indian National Holidays</h2>
+<p>Three national holidays are gazetted across India: Republic Day (26 January), Independence Day (15 August), and Gandhi Jayanti (2 October). These are excluded when the "Exclude Indian national holidays" option is checked. Your employer may observe additional holidays.</p>
+
+<h2>Related Tools</h2>
+<p>For a simple day count without business-day logic, use the <a href="/datetime/date-difference-calculator/">Date Difference Calculator</a>. To find the ISO week number of a specific date, try the <a href="/datetime/week-number-calculator/">Week Number Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  var startVal = document.getElementById("startDate").value;
+  var endVal = document.getElementById("endDate").value;
+
+  if (!startVal) { document.getElementById("startDateError").textContent = "Please select a start date"; return; }
+  document.getElementById("startDateError").textContent = "";
+  if (!endVal) { document.getElementById("endDateError").textContent = "Please select an end date"; return; }
+  document.getElementById("endDateError").textContent = "";
+
+  var start = new Date(startVal + "T00:00:00");
+  var end = new Date(endVal + "T00:00:00");
+  if (end < start) { var tmp = start; start = end; end = tmp; }
+
+  var satRule = document.getElementById("saturdayRule").value;
+  var exHolidays = document.getElementById("excludeHolidays").checked;
+
+  var holidays = [
+    function(y) { return new Date(y, 0, 26).getTime(); },
+    function(y) { return new Date(y, 7, 15).getTime(); },
+    function(y) { return new Date(y, 9, 2).getTime(); }
+  ];
+
+  var calendarDays = Math.round((end - start) / 86400000);
+  var bizDays = 0;
+  var weekendDays = 0;
+  var holidayCount = 0;
+  var satCount = 0;
+  var cur = new Date(start);
+
+  for (var i = 0; i <= calendarDays; i++) {
+    var dow = cur.getDay();
+    var isWorkDay = true;
+
+    if (dow === 0) {
+      isWorkDay = false;
+      weekendDays++;
+    } else if (dow === 6) {
+      if (satRule === "none") {
+        isWorkDay = false;
+        weekendDays++;
+      } else if (satRule === "alternate") {
+        satCount++;
+        if (satCount % 2 === 0) {
+          isWorkDay = false;
+          weekendDays++;
+        }
+      }
+    }
+
+    if (isWorkDay && exHolidays) {
+      var y = cur.getFullYear();
+      var t = cur.getTime();
+      for (var h = 0; h < holidays.length; h++) {
+        if (holidays[h](y) === t) {
+          isWorkDay = false;
+          holidayCount++;
+          break;
+        }
+      }
+    }
+
+    if (isWorkDay) bizDays++;
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  setResult("businessDays", formatNumber(bizDays, 0));
+  setResult("calendarDays", formatNumber(calendarDays, 0));
+  setResult("weekendDays", formatNumber(weekendDays, 0));
+  setResult("holidaysExcluded", formatNumber(holidayCount, 0));
+
+  show("resultsCard");
+  var _sf = () => { const r = document.getElementById("workDays"); return r ? "Work days: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

@@ -1,0 +1,166 @@
+---
+title: Partnership Profit Split Calculator
+metaTitle: "Partnership Profit Split Calculator – Capital Ratio | Free Online Tool"
+metaDescription: "Split partnership profits by capital contribution ratio. Calculate each partner's share amount and percentage. Free online partnership calculator."
+description: "Split profits among partners based on their capital contributions. Calculate each partner's share amount and percentage for 2 to 4 partners."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/partnership-profit-split-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="totalProfit">Total Profit (₹)</label>
+  <input type="number" id="totalProfit" placeholder="e.g. 500000" min="0" step="any" />
+  <span class="error-msg" id="totalProfitError"></span>
+</div>
+
+<div class="form-group">
+  <label for="numPartners">Number of Partners</label>
+  <select id="numPartners" class="select-input" onchange="togglePartners()">
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+  </select>
+</div>
+
+<h3>Partner Details</h3>
+<div class="form-group" id="p1Group">
+  <label for="p1Name">Partner 1 Name <small>(optional)</small></label>
+  <input type="text" id="p1Name" placeholder="Partner 1" />
+  <label for="p1Capital" style="margin-top:0.5rem;">Partner 1 Capital (₹)</label>
+  <input type="number" id="p1Capital" placeholder="e.g. 200000" min="0" step="any" />
+  <span class="error-msg" id="p1CapitalError"></span>
+</div>
+
+<div class="form-group" id="p2Group">
+  <label for="p2Name">Partner 2 Name <small>(optional)</small></label>
+  <input type="text" id="p2Name" placeholder="Partner 2" />
+  <label for="p2Capital" style="margin-top:0.5rem;">Partner 2 Capital (₹)</label>
+  <input type="number" id="p2Capital" placeholder="e.g. 300000" min="0" step="any" />
+  <span class="error-msg" id="p2CapitalError"></span>
+</div>
+
+<div class="form-group" id="p3Group" style="display:none;">
+  <label for="p3Name">Partner 3 Name <small>(optional)</small></label>
+  <input type="text" id="p3Name" placeholder="Partner 3" />
+  <label for="p3Capital" style="margin-top:0.5rem;">Partner 3 Capital (₹)</label>
+  <input type="number" id="p3Capital" placeholder="e.g. 100000" min="0" step="any" />
+  <span class="error-msg" id="p3CapitalError"></span>
+</div>
+
+<div class="form-group" id="p4Group" style="display:none;">
+  <label for="p4Name">Partner 4 Name <small>(optional)</small></label>
+  <input type="text" id="p4Name" placeholder="Partner 4" />
+  <label for="p4Capital" style="margin-top:0.5rem;">Partner 4 Capital (₹)</label>
+  <input type="number" id="p4Capital" placeholder="e.g. 100000" min="0" step="any" />
+  <span class="error-msg" id="p4CapitalError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid" id="partnerResults">
+  <div class="result-card highlight">
+    <div class="result-label" id="p1Label">Partner 1 Share</div>
+    <div class="result-value" id="p1Share">—</div>
+    <div class="result-note" id="p1Pct"></div>
+  </div>
+  <div class="result-card">
+    <div class="result-label" id="p2Label">Partner 2 Share</div>
+    <div class="result-value" id="p2Share">—</div>
+    <div class="result-note" id="p2Pct"></div>
+  </div>
+  <div class="result-card" id="p3Card" style="display:none;">
+    <div class="result-label" id="p3Label">Partner 3 Share</div>
+    <div class="result-value" id="p3Share">—</div>
+    <div class="result-note" id="p3Pct"></div>
+  </div>
+  <div class="result-card" id="p4Card" style="display:none;">
+    <div class="result-label" id="p4Label">Partner 4 Share</div>
+    <div class="result-value" id="p4Share">—</div>
+    <div class="result-note" id="p4Pct"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Partnership Profit Splitting?</h2>
+<p>In a partnership, profits are typically divided among partners based on their capital contributions. The capital ratio determines each partner's proportional share of the total profit.</p>
+
+<h2>Profit Split Formula</h2>
+<div class="formula-box">
+  <p><strong>Partner's Share</strong> = (Partner's Capital / Total Capital) × Total Profit</p>
+  <p><strong>Share Percentage</strong> = (Partner's Capital / Total Capital) × 100</p>
+</div>
+
+<h2>Partnership Deed</h2>
+<p>A partnership deed is a legal document that outlines the terms of the partnership, including profit-sharing ratios, capital contributions, roles, and responsibilities. Profit-sharing ratios may differ from capital ratios if specified in the deed.</p>
+
+<h2>Other Profit Splitting Methods</h2>
+<p>Besides capital ratio, profits can be split equally, by agreed percentages, or using a combination of salary and remaining profit split. The method should be documented in the partnership deed.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/commission-calculator/">Commission Calculator</a> – Calculate flat and tiered commission</li>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate profit margins</li>
+  <li><a href="/business/roi-calculator/">ROI Calculator</a> – Calculate return on investment</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function togglePartners() {
+    var num = parseInt(getVal("numPartners"));
+    document.getElementById("p3Group").style.display = num >= 3 ? "block" : "none";
+    document.getElementById("p4Group").style.display = num >= 4 ? "block" : "none";
+    document.getElementById("p3Card").style.display = num >= 3 ? "block" : "none";
+    document.getElementById("p4Card").style.display = num >= 4 ? "block" : "none";
+  }
+
+  function calculate() {
+    var totalProfit = getNum("totalProfit");
+    var num = parseInt(getVal("numPartners"));
+
+    if (!validateNum(totalProfit, "totalProfitError", "Total profit is required", true)) return;
+
+    var capitals = [];
+    var names = [];
+    var totalCapital = 0;
+
+    for (var i = 1; i <= num; i++) {
+      var cap = getNum("p" + i + "Capital") || 0;
+      var name = getVal("p" + i + "Name") || "Partner " + i;
+      capitals.push(cap);
+      names.push(name);
+      totalCapital += cap;
+    }
+
+    if (totalCapital <= 0) {
+      document.getElementById("p1CapitalError").textContent = "At least one partner must have capital > 0";
+      return;
+    }
+
+    for (var j = 0; j < num; j++) {
+      var pct = (capitals[j] / totalCapital) * 100;
+      var share = (capitals[j] / totalCapital) * totalProfit;
+      var idx = j + 1;
+
+      document.getElementById("p" + idx + "Label").textContent = names[j] + " Share";
+      setResult("p" + idx + "Share", formatINR(share));
+      document.getElementById("p" + idx + "Pct").textContent = formatNumber(pct, 2) + "%";
+    }
+
+    show("resultsCard");
+    var _sf = () => { return "Profit split calculated."; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

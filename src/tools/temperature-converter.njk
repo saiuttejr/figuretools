@@ -1,0 +1,131 @@
+---
+title: "Temperature Converter"
+metaTitle: "Temperature Converter — Celsius, Fahrenheit, Kelvin | Free Online Tool"
+metaDescription: "Convert between Celsius, Fahrenheit, and Kelvin instantly. Includes body temperature, weather, and cooking temperature references for India."
+description: "Convert temperatures between Celsius (°C), Fahrenheit (°F), and Kelvin (K) with formulas and common reference values."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/temperature-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="tempValue">Temperature Value</label>
+  <input type="number" id="tempValue" step="any" placeholder="e.g. 37" required>
+  <div class="error-message" id="tempValueError"></div>
+</div>
+<div class="form-group">
+  <label for="fromUnit">From Unit</label>
+  <select id="fromUnit">
+    <option value="C">Celsius (°C)</option>
+    <option value="F">Fahrenheit (°F)</option>
+    <option value="K">Kelvin (K)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="toUnit">To Unit</label>
+  <select id="toUnit">
+    <option value="F">Fahrenheit (°F)</option>
+    <option value="C">Celsius (°C)</option>
+    <option value="K">Kelvin (K)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label" id="convLabel">Converted Temperature</div>
+    <div class="result-value" id="convResult">—</div>
+    <div class="result-note" id="convFormula"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Temperature Conversion Works</h2>
+<p>Temperature scales relate to each other through fixed formulas rather than simple multiplication factors:</p>
+<ul>
+  <li><strong>Celsius to Fahrenheit:</strong> °F = (°C × 9/5) + 32</li>
+  <li><strong>Fahrenheit to Celsius:</strong> °C = (°F − 32) × 5/9</li>
+  <li><strong>Celsius to Kelvin:</strong> K = °C + 273.15</li>
+  <li><strong>Kelvin to Celsius:</strong> °C = K − 273.15</li>
+  <li><strong>Fahrenheit to Kelvin:</strong> K = (°F − 32) × 5/9 + 273.15</li>
+  <li><strong>Kelvin to Fahrenheit:</strong> °F = (K − 273.15) × 9/5 + 32</li>
+</ul>
+
+<h2>Common Temperature References in India</h2>
+<table>
+  <thead><tr><th>Context</th><th>°C</th><th>°F</th></tr></thead>
+  <tbody>
+    <tr><td>Normal body temperature</td><td>37</td><td>98.6</td></tr>
+    <tr><td>Mild fever</td><td>38</td><td>100.4</td></tr>
+    <tr><td>Indian summer peak (Delhi)</td><td>45–48</td><td>113–118</td></tr>
+    <tr><td>Pleasant winter (Mumbai)</td><td>18–25</td><td>64–77</td></tr>
+    <tr><td>Freezing point of water</td><td>0</td><td>32</td></tr>
+    <tr><td>Boiling point of water</td><td>100</td><td>212</td></tr>
+    <tr><td>Oil for deep frying (pakoras)</td><td>170–180</td><td>338–356</td></tr>
+    <tr><td>Tandoor oven</td><td>250–480</td><td>480–900</td></tr>
+  </tbody>
+</table>
+
+<h2>When to Use Each Scale</h2>
+<p><strong>Celsius (°C)</strong> is the standard in India for weather, cooking, and medical purposes. <strong>Fahrenheit (°F)</strong> is primarily used in the United States. <strong>Kelvin (K)</strong> is the SI base unit used in science and engineering — it starts at absolute zero (−273.15 °C), meaning there are no negative Kelvin values.</p>
+
+<h2>Related Converters</h2>
+<p>Explore more converters: <a href="/converters/energy-converter/">Energy Converter</a> for heat and energy calculations, or check the <a href="/converters/speed-converter/">Speed Converter</a> for physics-related conversions.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function convertTemp(value, from, to) {
+  if (from === to) return value;
+  let celsius;
+  if (from === "C") celsius = value;
+  else if (from === "F") celsius = (value - 32) * 5 / 9;
+  else celsius = value - 273.15;
+
+  if (to === "C") return celsius;
+  if (to === "F") return (celsius * 9 / 5) + 32;
+  return celsius + 273.15;
+}
+
+function getFormulaText(from, to) {
+  const formulas = {
+    "C-F": "°F = (°C × 9/5) + 32",
+    "C-K": "K = °C + 273.15",
+    "F-C": "°C = (°F − 32) × 5/9",
+    "F-K": "K = (°F − 32) × 5/9 + 273.15",
+    "K-C": "°C = K − 273.15",
+    "K-F": "°F = (K − 273.15) × 9/5 + 32"
+  };
+  return formulas[from + "-" + to] || "";
+}
+
+const unitSymbol = { C: "°C", F: "°F", K: "K" };
+
+function calculate() {
+  if (!validateNum("tempValue", { required: true })) return;
+  const value = getNum("tempValue");
+  const from = getVal("fromUnit");
+  const to = getVal("toUnit");
+  const result = convertTemp(value, from, to);
+  const decimals = Math.abs(result) < 1 ? 4 : 2;
+  setResult("convResult", formatNumber(value, 2) + " " + unitSymbol[from] + " = " + formatNumber(result, decimals) + " " + unitSymbol[to]);
+  setResult("convFormula", from === to ? "Same unit — no conversion needed" : getFormulaText(from, to));
+  var _sf = () => { const r = document.getElementById("convertedValue"); return r ? "Converted temperature: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

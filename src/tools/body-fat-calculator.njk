@@ -1,0 +1,199 @@
+---
+title: Body Fat Calculator
+metaTitle: Body Fat Calculator – US Navy Method | Estimate Body Fat Percentage
+metaDescription: Calculate your body fat percentage using the US Navy method. Find your fat mass, lean mass, and body fat category for men and women.
+description: Estimate your body fat percentage using the US Navy method with simple body measurements.
+icon: ""
+lastUpdated: "2026-03-31"
+category: health
+permalink: /health/body-fat-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="gender">Gender</label>
+  <select id="gender" class="select-input">
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="height">Height</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="height" min="1" max="300" step="0.1" placeholder="e.g. 170" />
+    <span class="unit-right">cm</span>
+  </div>
+  <span class="error-msg" id="heightError"></span>
+</div>
+<div class="form-group">
+  <label for="neck">Neck Circumference</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="neck" min="1" max="100" step="0.1" placeholder="e.g. 38" />
+    <span class="unit-right">cm</span>
+  </div>
+  <span class="error-msg" id="neckError"></span>
+</div>
+<div class="form-group">
+  <label for="waist">Waist Circumference</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="waist" min="1" max="300" step="0.1" placeholder="e.g. 85" />
+    <span class="unit-right">cm</span>
+  </div>
+  <span class="error-msg" id="waistError"></span>
+</div>
+<div class="form-group" id="hipGroup">
+  <label for="hip">Hip Circumference</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="hip" min="1" max="300" step="0.1" placeholder="e.g. 95" />
+    <span class="unit-right">cm</span>
+  </div>
+  <span class="error-msg" id="hipError"></span>
+</div>
+<div class="form-group">
+  <label for="weight">Weight (optional, for mass calc)</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="weight" min="1" max="500" step="0.1" placeholder="e.g. 70" />
+    <span class="unit-right">kg</span>
+  </div>
+  <span class="error-msg" id="weightError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Body Fat Percentage</div>
+    <div class="result-value" id="bfResult">—</div>
+    <div class="result-note">%</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Fat Mass</div>
+    <div class="result-value" id="fatMassResult">—</div>
+    <div class="result-note">kg</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Lean Mass</div>
+    <div class="result-value" id="leanMassResult">—</div>
+    <div class="result-note">kg</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Category</div>
+    <div class="result-value" id="categoryResult">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is Body Fat Percentage?</h2>
+<p>Body fat percentage is the proportion of your total body weight that is made up of fat tissue. It is a more accurate indicator of health and fitness than weight or BMI alone, as it distinguishes between fat and lean mass.</p>
+
+<h2>US Navy Method</h2>
+<p>The US Navy body fat formula uses simple circumference measurements to estimate body fat percentage. It is widely used for its simplicity and reasonable accuracy.</p>
+<div class="formula-box">
+  <p><strong>Male:</strong> BF% = 86.010 × log₁₀(waist − neck) − 70.041 × log₁₀(height) + 36.76</p>
+  <p><strong>Female:</strong> BF% = 163.205 × log₁₀(waist + hip − neck) − 97.684 × log₁₀(height) − 78.387</p>
+  <p>All measurements in centimetres.</p>
+</div>
+
+<h2>Body Fat Categories</h2>
+<p><strong>Men:</strong> Essential Fat 2–5%, Athlete 6–13%, Fitness 14–17%, Average 18–24%, Obese 25%+</p>
+<p><strong>Women:</strong> Essential Fat 10–13%, Athlete 14–20%, Fitness 21–24%, Average 25–31%, Obese 32%+</p>
+
+<h2>Limitations</h2>
+<p>Circumference-based methods are estimates and can be less accurate for very muscular or very lean individuals. For precise measurements, consider DEXA scans or hydrostatic weighing.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/health/bmi-calculator/">BMI Calculator</a> – Calculate your Body Mass Index</li>
+  <li><a href="/health/ideal-weight-calculator/">Ideal Weight Calculator</a> – Find your ideal body weight</li>
+  <li><a href="/health/tdee-calculator/">TDEE Calculator</a> – Total Daily Energy Expenditure</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function toggleHip() {
+    const gender = getVal("gender");
+    if (gender === "female") {
+      show("hipGroup");
+    } else {
+      hide("hipGroup");
+    }
+  }
+
+  function getCategory(bf, gender) {
+    if (gender === "male") {
+      if (bf <= 5) return "Essential Fat";
+      if (bf <= 13) return "Athlete";
+      if (bf <= 17) return "Fitness";
+      if (bf <= 24) return "Average";
+      return "Obese";
+    } else {
+      if (bf <= 13) return "Essential Fat";
+      if (bf <= 20) return "Athlete";
+      if (bf <= 24) return "Fitness";
+      if (bf <= 31) return "Average";
+      return "Obese";
+    }
+  }
+
+  function calculate() {
+    const gender = getVal("gender");
+
+    if (!validateNum("height", 1, 300)) return;
+    if (!validateNum("neck", 1, 100)) return;
+    if (!validateNum("waist", 1, 300)) return;
+    if (gender === "female" && !validateNum("hip", 1, 300)) return;
+
+    const height = getNum("height");
+    const neck = getNum("neck");
+    const waist = getNum("waist");
+    const hip = gender === "female" ? getNum("hip") : 0;
+    const weight = getNum("weight");
+
+    let bf;
+    if (gender === "male") {
+      if (waist <= neck) {
+        alert("Waist must be greater than neck circumference.");
+        return;
+      }
+      bf = 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+    } else {
+      if (waist + hip <= neck) {
+        alert("Waist + hip must be greater than neck circumference.");
+        return;
+      }
+      bf = 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(height) - 78.387;
+    }
+
+    bf = Math.max(bf, 0);
+
+    setResult("bfResult", formatNumber(bf, 1));
+    setResult("categoryResult", getCategory(bf, gender));
+
+    if (weight > 0) {
+      const fatMass = weight * bf / 100;
+      const leanMass = weight - fatMass;
+      setResult("fatMassResult", formatNumber(fatMass, 1));
+      setResult("leanMassResult", formatNumber(leanMass, 1));
+    } else {
+      setResult("fatMassResult", "—");
+      setResult("leanMassResult", "—");
+    }
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("bodyFatResult"); return r ? "Estimated body fat: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("gender").addEventListener("change", toggleHip);
+  toggleHip();
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

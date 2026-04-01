@@ -1,0 +1,172 @@
+---
+title: "SIP Returns Calculator"
+metaTitle: "SIP Calculator — Mutual Fund Returns | figuretools.com"
+metaDescription: "Free SIP calculator with step-up option. Calculate how your monthly SIP investment grows in mutual funds over time. Instant results for Indian investors."
+description: "Calculate mutual fund SIP returns with optional yearly step-up. See how your monthly investment grows over time."
+icon: ""
+lastUpdated: "2026-03-30"
+category: finance
+permalink: /finance/sip-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="monthlyInvestment">Monthly SIP Amount</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="monthlyInvestment" placeholder="e.g. 10000" min="100" step="500">
+  </div>
+  <span class="error-msg" id="monthlyInvestment-error"></span>
+</div>
+<div class="form-group">
+  <label for="expectedReturn">Expected Annual Return</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="expectedReturn" placeholder="e.g. 12" min="1" max="50" step="0.5">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="expectedReturn-error"></span>
+</div>
+<div class="form-group">
+  <label for="years">Investment Period</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="years" placeholder="e.g. 10" min="1" max="50" step="1">
+    <span class="input-unit-right">years</span>
+  </div>
+  <span class="error-msg" id="years-error"></span>
+</div>
+<div class="form-group">
+  <label for="stepUp">Annual Step-Up (optional)</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="stepUp" placeholder="e.g. 10" min="0" max="100" step="1">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="input-hint">Increase SIP amount every year by this percentage</span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Estimated Returns</div>
+    <div class="result-value positive" id="totalReturns">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Value</div>
+    <div class="result-value" id="totalValue">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Invested</div>
+    <div class="result-value" id="totalInvested">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Wealth Gain</div>
+    <div class="result-value positive" id="wealthMultiple">—</div>
+    <div class="result-note">Times your investment</div>
+  </div>
+</div>
+
+<details style="margin-top:1rem;">
+  <summary style="cursor:pointer;font-weight:600;font-size:0.875rem;color:var(--color-primary);">View Year-by-Year Breakdown</summary>
+  <div class="amort-table-wrapper" id="sipTableWrapper"></div>
+</details>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the SIP Calculator</h2>
+<p>Enter your monthly SIP amount, expected annual return rate, and investment period in years. Optionally, add a step-up percentage to simulate increasing your SIP amount every year. Click Calculate to see the total value, returns, and a year-by-year breakdown.</p>
+
+<h2>What is SIP?</h2>
+<p>SIP (Systematic Investment Plan) is a method of investing a fixed amount regularly in mutual funds. It helps build wealth through the power of compounding and rupee cost averaging. Unlike lump-sum investing, SIP reduces the impact of market volatility by spreading your investment over time.</p>
+
+<h2>SIP Formula</h2>
+<div class="formula-box">FV = P × [(1 + r)ⁿ − 1] / r × (1 + r)
+
+Where:
+P = Monthly investment amount
+r = Monthly rate of return (annual return / 12 / 100)
+n = Total months of investment</div>
+
+<h2>What is Step-Up SIP?</h2>
+<p>A step-up SIP increases your monthly investment by a fixed percentage every year. As your income grows (typical increments of 8–15% in India), increasing your SIP proportionally can dramatically boost your final corpus. A ₹10,000 SIP with a 10% annual step-up for 20 years can generate 50–70% more wealth than a flat SIP.</p>
+
+<h2>Expected Returns by Fund Category</h2>
+<p>Past returns are not guaranteed, but historical averages for Indian mutual funds are: Large Cap 10–12%, Mid Cap 12–15%, Small Cap 14–18%, and Index Funds (Nifty 50) 11–13% over 10+ year periods. For conservative projections, use 10–12%. These figures are pre-tax.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calcSIP(monthly, annualReturn, years, stepUpPercent) {
+  const monthlyRate = annualReturn / 12 / 100;
+  const totalMonths = years * 12;
+  let totalInvested = 0;
+  let totalValue = 0;
+  let currentMonthly = monthly;
+  const yearlyData = [];
+
+  for (let y = 1; y <= years; y++) {
+    let yearInvested = 0;
+    let yearStartValue = totalValue;
+    for (let m = 0; m < 12; m++) {
+      totalValue = (totalValue + currentMonthly) * (1 + monthlyRate);
+      totalInvested += currentMonthly;
+      yearInvested += currentMonthly;
+    }
+    yearlyData.push({
+      year: y,
+      sipAmount: Math.round(currentMonthly),
+      invested: Math.round(totalInvested),
+      value: Math.round(totalValue),
+      returns: Math.round(totalValue - totalInvested),
+    });
+    currentMonthly = currentMonthly * (1 + stepUpPercent / 100);
+  }
+
+  return { totalInvested, totalValue, totalReturns: totalValue - totalInvested, yearlyData };
+}
+
+function calculate() {
+  const mOk = validateNum("monthlyInvestment", { min: 100, required: true });
+  const rOk = validateNum("expectedReturn", { min: 1, max: 50, required: true });
+  const yOk = validateNum("years", { min: 1, max: 50, required: true });
+  if (!mOk || !rOk || !yOk) return;
+
+  const monthly = getNum("monthlyInvestment");
+  const returns = getNum("expectedReturn");
+  const years = getNum("years");
+  const stepUpRaw = getNum("stepUp");
+  const stepUp = isNaN(stepUpRaw) ? 0 : stepUpRaw;
+
+  const result = calcSIP(monthly, returns, years, stepUp);
+
+  setResult("totalReturns", formatCurrency(Math.round(result.totalReturns)));
+  setResult("totalValue", formatCurrency(Math.round(result.totalValue)));
+  setResult("totalInvested", formatCurrency(Math.round(result.totalInvested)));
+  const multiple = result.totalInvested > 0 ? (result.totalValue / result.totalInvested).toFixed(1) : "0";
+  setResult("wealthMultiple", multiple + "x");
+
+  // Year-by-year table
+  let html = '<table class="amort-table"><thead><tr><th>Year</th><th>Monthly SIP</th><th>Total Invested</th><th>Value</th><th>Returns</th></tr></thead><tbody>';
+  for (const row of result.yearlyData) {
+    html += '<tr><td>Year ' + row.year + '</td><td>' + formatCurrency(row.sipAmount) + '</td><td>' + formatCurrency(row.invested) + '</td><td>' + formatCurrency(row.value) + '</td><td>' + formatCurrency(row.returns) + '</td></tr>';
+  }
+  html += '</tbody></table>';
+  const wrapper = document.getElementById("sipTableWrapper");
+  if (wrapper) wrapper.innerHTML = html;
+
+  var _sf = () => { const tv = document.getElementById("totalValue"); const inv = document.getElementById("totalInvested"); return tv && inv ? "Your investment of " + inv.textContent + " will grow to " + tv.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

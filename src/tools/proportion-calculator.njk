@@ -1,0 +1,134 @@
+---
+title: Proportion Calculator
+metaTitle: Proportion Calculator - Rule of Three, Cross Multiply | Free Online Tool
+metaDescription: Solve proportions using the Rule of Three. Calculate unknown values in direct and inverse proportions instantly with our free proportion calculator.
+description: "Solve proportions using the Rule of Three for both direct and inverse proportions. Find the unknown value in A : B = C : X."
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/proportion-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="proportionType">Proportion Type</label>
+    <select id="proportionType" class="select-input">
+        <option value="direct">Direct Proportion</option>
+        <option value="inverse">Inverse Proportion</option>
+    </select>
+</div>
+<div class="form-group">
+    <label for="valA">Value A</label>
+    <input type="number" id="valA" class="text-input" placeholder="Enter value A" step="any">
+    <span class="error-msg" id="valAError"></span>
+</div>
+<div class="form-group">
+    <label for="valB">Value B</label>
+    <input type="number" id="valB" class="text-input" placeholder="Enter value B" step="any">
+    <span class="error-msg" id="valBError"></span>
+</div>
+<div class="form-group">
+    <label for="valC">Value C</label>
+    <input type="number" id="valC" class="text-input" placeholder="Enter value C" step="any">
+    <span class="error-msg" id="valCError"></span>
+</div>
+<div class="form-group">
+    <label>Value X</label>
+    <input type="text" class="text-input" value="?" disabled>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">X (Unknown Value)</span>
+        <span class="result-value" id="xResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Full Proportion</span>
+        <span class="result-value" id="proportionDisplay">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Verification</span>
+        <span class="result-value" id="verificationResult">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is the Rule of Three?</h2>
+<p>The <strong>Rule of Three</strong> is a mathematical method for solving proportions. Given three known values, it finds the fourth unknown value by setting up a proportion equation.</p>
+
+<h2>Direct vs Inverse Proportion</h2>
+<p>In a <strong>direct proportion</strong>, as one quantity increases, the other also increases at the same rate. The formula is:</p>
+<div class="formula-box">
+    Direct: X = (B × C) / A<br>
+    A : B = C : X → A × X = B × C
+</div>
+<p>In an <strong>inverse proportion</strong>, as one quantity increases, the other decreases. The formula is:</p>
+<div class="formula-box">
+    Inverse: X = (A × B) / C<br>
+    A × B = C × X
+</div>
+
+<h2>Real-World Examples</h2>
+<p><strong>Direct proportion:</strong> If 5 apples cost ₹100, how much do 8 apples cost? (A=5, B=100, C=8 → X=160)</p>
+<p><strong>Inverse proportion:</strong> If 6 workers finish a job in 10 days, how long would 4 workers take? (A=6, B=10, C=4 → X=15 days)</p>
+
+<h2>Related Tools</h2>
+<p>Explore our <a href="/math/ratio-calculator/">Ratio Calculator</a> for simplifying and dividing ratios, or the <a href="/utility/percentage-calculator/">Percentage Calculator</a> for quick percentage conversions.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+    if (!validateNum("valA") || !validateNum("valB") || !validateNum("valC")) return;
+
+    var a = getNum("valA");
+    var b = getNum("valB");
+    var c = getNum("valC");
+    var type = getVal("proportionType");
+
+    if (a === 0) {
+        document.getElementById("valAError").textContent = "Value A cannot be zero.";
+        return;
+    }
+
+    var x;
+    if (type === "direct") {
+        x = (b * c) / a;
+    } else {
+        if (c === 0) {
+            document.getElementById("valCError").textContent = "Value C cannot be zero for inverse proportion.";
+            return;
+        }
+        x = (a * b) / c;
+    }
+
+    setResult("xResult", formatNumber(x, 4));
+
+    if (type === "direct") {
+        setResult("proportionDisplay", formatNumber(a, 4) + " : " + formatNumber(b, 4) + " = " + formatNumber(c, 4) + " : " + formatNumber(x, 4));
+        var leftRatio = b / a;
+        var rightRatio = x / c;
+        setResult("verificationResult", formatNumber(leftRatio, 6) + " ≈ " + formatNumber(rightRatio, 6) + " ✓");
+    } else {
+        setResult("proportionDisplay", formatNumber(a, 4) + " × " + formatNumber(b, 4) + " = " + formatNumber(c, 4) + " × " + formatNumber(x, 4));
+        var leftProduct = a * b;
+        var rightProduct = c * x;
+        setResult("verificationResult", formatNumber(leftProduct, 4) + " = " + formatNumber(rightProduct, 4) + " ✓");
+    }
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("proportionResult"); return r ? "Result: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

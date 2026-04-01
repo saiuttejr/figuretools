@@ -1,0 +1,240 @@
+---
+title: Marks Percentage Calculator
+metaTitle: "Marks Percentage Calculator: Convert Marks to Percentage Online"
+metaDescription: "Convert marks to percentage for single or multiple subjects. Calculate overall percentage, grade, and division. Free marks to percentage converter."
+description: "Calculate percentage from marks obtained in single or multiple subjects. Get grade division and overall percentage instantly."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/marks-percentage-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="mode">Mode</label>
+  <select id="mode" class="select-input">
+    <option value="single">Single Subject</option>
+    <option value="multiple">Multiple Subjects</option>
+  </select>
+</div>
+
+<div id="singleMode">
+  <div class="form-group">
+    <label for="singleObtained">Marks Obtained</label>
+    <input type="number" id="singleObtained" min="0" step="0.01" placeholder="e.g. 78" required>
+    <span class="error-msg" id="singleObtainedError"></span>
+  </div>
+  <div class="form-group">
+    <label for="singleTotal">Total Marks</label>
+    <input type="number" id="singleTotal" min="1" step="0.01" placeholder="e.g. 100" required>
+    <span class="error-msg" id="singleTotalError"></span>
+  </div>
+</div>
+
+<div id="multipleMode" style="display:none;">
+  <div id="subjectRows">
+    <div class="form-group subject-row" data-row="1">
+      <label>Subject 1</label>
+      <input type="text" id="subName1" placeholder="Subject name (optional)" class="subject-name-input">
+      <input type="number" id="obtained1" min="0" step="0.01" placeholder="Marks Obtained" required>
+      <input type="number" id="total1" min="1" step="0.01" placeholder="Total Marks" required>
+      <span class="error-msg" id="sub1Error"></span>
+    </div>
+    <div class="form-group subject-row" data-row="2">
+      <label>Subject 2</label>
+      <input type="text" id="subName2" placeholder="Subject name (optional)" class="subject-name-input">
+      <input type="number" id="obtained2" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="total2" min="1" step="0.01" placeholder="Total Marks">
+      <span class="error-msg" id="sub2Error"></span>
+    </div>
+    <div class="form-group subject-row" data-row="3">
+      <label>Subject 3</label>
+      <input type="text" id="subName3" placeholder="Subject name (optional)" class="subject-name-input">
+      <input type="number" id="obtained3" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="total3" min="1" step="0.01" placeholder="Total Marks">
+      <span class="error-msg" id="sub3Error"></span>
+    </div>
+    <div class="form-group subject-row" data-row="4">
+      <label>Subject 4</label>
+      <input type="text" id="subName4" placeholder="Subject name (optional)" class="subject-name-input">
+      <input type="number" id="obtained4" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="total4" min="1" step="0.01" placeholder="Total Marks">
+      <span class="error-msg" id="sub4Error"></span>
+    </div>
+    <div class="form-group subject-row" data-row="5" style="display:none;">
+      <label>Subject 5</label>
+      <input type="text" id="subName5" placeholder="Subject name (optional)" class="subject-name-input">
+      <input type="number" id="obtained5" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="total5" min="1" step="0.01" placeholder="Total Marks">
+      <span class="error-msg" id="sub5Error"></span>
+    </div>
+    <div class="form-group subject-row" data-row="6" style="display:none;">
+      <label>Subject 6</label>
+      <input type="text" id="subName6" placeholder="Subject name (optional)" class="subject-name-input">
+      <input type="number" id="obtained6" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="total6" min="1" step="0.01" placeholder="Total Marks">
+      <span class="error-msg" id="sub6Error"></span>
+    </div>
+    <div class="form-group subject-row" data-row="7" style="display:none;">
+      <label>Subject 7</label>
+      <input type="text" id="subName7" placeholder="Subject name (optional)" class="subject-name-input">
+      <input type="number" id="obtained7" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="total7" min="1" step="0.01" placeholder="Total Marks">
+      <span class="error-msg" id="sub7Error"></span>
+    </div>
+    <div class="form-group subject-row" data-row="8" style="display:none;">
+      <label>Subject 8</label>
+      <input type="text" id="subName8" placeholder="Subject name (optional)" class="subject-name-input">
+      <input type="number" id="obtained8" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="total8" min="1" step="0.01" placeholder="Total Marks">
+      <span class="error-msg" id="sub8Error"></span>
+    </div>
+  </div>
+  <button type="button" id="addSubjectBtn" class="btn btn-secondary" style="margin-bottom:1rem;">+ Add Subject</button>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Percentage</div>
+    <div class="result-value" id="percentageResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Marks Obtained</div>
+    <div class="result-value" id="totalObtainedResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Maximum Marks</div>
+    <div class="result-value" id="totalMaxResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Grade / Division</div>
+    <div class="result-value" id="divisionResult">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>How to Calculate Percentage from Marks</h2>
+  <p>Calculating percentage from marks is straightforward. Divide the total marks obtained by the total maximum marks and multiply by 100.</p>
+  <div class="formula-box">
+    Percentage = (Total Marks Obtained / Total Maximum Marks) × 100
+  </div>
+</section>
+
+<section>
+  <h2>Indian Grading Divisions</h2>
+  <p>In the Indian education system, percentage-based divisions are commonly used:</p>
+  <ul>
+    <li><strong>Distinction:</strong> 75% and above</li>
+    <li><strong>First Division:</strong> 60% – 74%</li>
+    <li><strong>Second Division:</strong> 50% – 59%</li>
+    <li><strong>Third Division:</strong> 40% – 49%</li>
+    <li><strong>Fail:</strong> Below 40%</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Single vs Multiple Subject Mode</h2>
+  <p>Use <strong>Single Subject</strong> mode to quickly calculate the percentage for one subject. Use <strong>Multiple Subjects</strong> mode to enter marks for up to 8 subjects and calculate the overall aggregate percentage.</p>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator</a> — Convert CGPA to percentage</li>
+    <li><a href="/education/aggregate-calculator/">Aggregate Calculator</a> — Calculate multi-semester aggregate</li>
+    <li><a href="/education/grade-calculator/">Grade Calculator</a> — Weighted grade average calculator</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  const modeSelect = document.getElementById("mode");
+  const singleMode = document.getElementById("singleMode");
+  const multipleMode = document.getElementById("multipleMode");
+  let visibleSubjects = 4;
+
+  modeSelect.addEventListener("change", function() {
+    if (this.value === "single") {
+      show(singleMode);
+      hide(multipleMode);
+    } else {
+      hide(singleMode);
+      show(multipleMode);
+    }
+  });
+
+  document.getElementById("addSubjectBtn").addEventListener("click", function() {
+    if (visibleSubjects < 8) {
+      visibleSubjects++;
+      const row = document.querySelector('#multipleMode [data-row="' + visibleSubjects + '"]');
+      if (row) show(row);
+    }
+    if (visibleSubjects >= 8) hide(this);
+  });
+
+  function getDivision(pct) {
+    if (pct >= 75) return "Distinction";
+    if (pct >= 60) return "First Division";
+    if (pct >= 50) return "Second Division";
+    if (pct >= 40) return "Third Division";
+    return "Fail";
+  }
+
+  function calculate() {
+    const mode = getVal("mode");
+    let totalObtained = 0;
+    let totalMax = 0;
+
+    if (mode === "single") {
+      const obtained = getNum("singleObtained");
+      const total = getNum("singleTotal");
+      if (!validateNum(obtained, 0, 100000, "singleObtainedError", "Enter valid marks")) return;
+      if (!validateNum(total, 1, 100000, "singleTotalError", "Enter valid total marks")) return;
+      if (obtained > total) {
+        document.getElementById("singleObtainedError").textContent = "Obtained marks cannot exceed total";
+        return;
+      }
+      totalObtained = obtained;
+      totalMax = total;
+    } else {
+      for (let i = 1; i <= visibleSubjects; i++) {
+        const obt = parseFloat(document.getElementById("obtained" + i).value);
+        const tot = parseFloat(document.getElementById("total" + i).value);
+        if (isNaN(obt) || isNaN(tot)) continue;
+        if (tot <= 0) continue;
+        if (obt > tot) {
+          document.getElementById("sub" + i + "Error").textContent = "Obtained > Total";
+          return;
+        } else {
+          document.getElementById("sub" + i + "Error").textContent = "";
+        }
+        totalObtained += obt;
+        totalMax += tot;
+      }
+    }
+
+    if (totalMax === 0) return;
+
+    const percentage = (totalObtained / totalMax) * 100;
+
+    setResult("percentageResult", formatNumber(percentage) + "%");
+    setResult("totalObtainedResult", formatNumber(totalObtained));
+    setResult("totalMaxResult", formatNumber(totalMax));
+    setResult("divisionResult", getDivision(percentage));
+    var _sf = () => { const r = document.getElementById("percentResult"); return r ? "Your percentage: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

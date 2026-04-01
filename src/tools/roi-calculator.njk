@@ -1,0 +1,121 @@
+---
+title: ROI Calculator
+metaTitle: "ROI Calculator – Return on Investment | Free Online Tool"
+metaDescription: "Calculate return on investment (ROI), total gain or loss, and annualised ROI. Free online ROI calculator with simple and annualised formulas."
+description: "Calculate simple and annualised return on investment. Determine total gain or loss and ROI percentage from your initial investment and final value."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/roi-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="initialInvestment">Initial Investment (₹)</label>
+  <input type="number" id="initialInvestment" placeholder="e.g. 100000" min="0" step="any" />
+  <span class="error-msg" id="initialInvestmentError"></span>
+</div>
+
+<div class="form-group">
+  <label for="finalValue">Final Value (₹)</label>
+  <input type="number" id="finalValue" placeholder="e.g. 150000" min="0" step="any" />
+  <span class="error-msg" id="finalValueError"></span>
+</div>
+
+<div class="form-group">
+  <label for="timePeriod">Time Period (Years) <small>(optional, for annualised ROI)</small></label>
+  <input type="number" id="timePeriod" placeholder="e.g. 3" min="0" step="any" />
+  <span class="error-msg" id="timePeriodError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">ROI</div>
+    <div class="result-value" id="roi">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Gain / Loss</div>
+    <div class="result-value" id="gainLoss">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Annualised ROI</div>
+    <div class="result-value" id="annualisedRoi">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Status</div>
+    <div class="result-value" id="status">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is ROI?</h2>
+<p>Return on Investment (ROI) is a performance metric used to evaluate the efficiency of an investment. It measures the percentage gain or loss relative to the initial investment cost.</p>
+
+<h2>ROI Formulas</h2>
+<div class="formula-box">
+  <p><strong>ROI</strong> = ((Final Value − Initial Investment) / Initial Investment) × 100</p>
+  <p><strong>Annualised ROI</strong> = ((Final Value / Initial Investment)<sup>1/years</sup> − 1) × 100</p>
+</div>
+
+<h2>Simple vs Annualised ROI</h2>
+<p>Simple ROI gives the total percentage return over the entire holding period. Annualised ROI normalises the return to a per-year basis, making it easier to compare investments held for different durations.</p>
+
+<h2>When to Use ROI</h2>
+<p>Use ROI to compare the profitability of different investments, evaluate business projects, or measure the effectiveness of marketing campaigns. It's simple but powerful for quick investment comparisons.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/finance/cagr-calculator/">CAGR Calculator</a> – Compound annual growth rate</li>
+  <li><a href="/business/break-even-calculator/">Break-Even Calculator</a> – Find your break-even point</li>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate profit margins</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    var initial = getNum("initialInvestment");
+    var finalVal = getNum("finalValue");
+    var years = getNum("timePeriod");
+
+    if (!validateNum(initial, "initialInvestmentError", "Initial investment is required")) return;
+    if (initial === 0) { document.getElementById("initialInvestmentError").textContent = "Investment cannot be zero"; return; }
+    if (!validateNum(finalVal, "finalValueError", "Final value is required", true)) return;
+
+    var gainLoss = finalVal - initial;
+    var roiPct = (gainLoss / initial) * 100;
+
+    var annualisedRoi = "—";
+    if (years && years > 0) {
+      var ar = (Math.pow(finalVal / initial, 1 / years) - 1) * 100;
+      annualisedRoi = formatNumber(ar, 2) + "%";
+    }
+
+    var isGain = gainLoss >= 0;
+    var statusEl = document.getElementById("status");
+    var gainLossEl = document.getElementById("gainLoss");
+
+    setResult("roi", formatNumber(roiPct, 2) + "%");
+    setResult("gainLoss", formatINR(Math.abs(gainLoss)));
+    gainLossEl.textContent = (isGain ? "+" : "−") + " " + formatINR(Math.abs(gainLoss));
+    gainLossEl.className = "result-value " + (isGain ? "positive" : "negative");
+    setResult("annualisedRoi", annualisedRoi);
+    statusEl.textContent = isGain ? "Gain" : "Loss";
+    statusEl.className = "result-value " + (isGain ? "positive" : "negative");
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("roiResult"); return r ? "Return on investment: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

@@ -1,0 +1,150 @@
+---
+title: Average Calculator
+metaTitle: Average Calculator - Mean, Median, Mode | Free Online Tool
+metaDescription: Calculate mean, median, and mode of any set of numbers. Get count, sum, range, min, and max values instantly with our free average calculator.
+description: Calculate mean, median, and mode of a set of numbers along with count, sum, range, min, and max.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/average-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="numbers">Enter Numbers</label>
+    <textarea id="numbers" class="text-input" rows="4" placeholder="Enter numbers separated by commas or spaces, e.g. 10, 20, 30, 40"></textarea>
+    <span class="error-msg" id="numbersError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Mean (Average)</span>
+        <span class="result-value" id="meanResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Median</span>
+        <span class="result-value" id="medianResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Mode</span>
+        <span class="result-value" id="modeResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Count</span>
+        <span class="result-value" id="countResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Sum</span>
+        <span class="result-value" id="sumResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Range</span>
+        <span class="result-value" id="rangeResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Minimum</span>
+        <span class="result-value" id="minResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Maximum</span>
+        <span class="result-value" id="maxResult">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is Average (Mean)?</h2>
+<p>The <strong>arithmetic mean</strong> is the most common type of average. It is calculated by adding all values and dividing by the number of values.</p>
+<div class="formula-box">
+    Mean = (Sum of all values) / (Number of values)<br>
+    Mean = (x₁ + x₂ + ... + xₙ) / n
+</div>
+
+<h2>What is Median?</h2>
+<p>The <strong>median</strong> is the middle value when numbers are sorted in ascending order. If the count is even, the median is the average of the two middle values. The median is less affected by extreme values (outliers) than the mean.</p>
+
+<h2>What is Mode?</h2>
+<p>The <strong>mode</strong> is the value that appears most frequently in a data set. A data set can have no mode, one mode (unimodal), or multiple modes (multimodal).</p>
+
+<h2>When to Use Each Measure</h2>
+<p><strong>Mean</strong> is best for symmetric distributions without outliers. <strong>Median</strong> is preferred for skewed data or when outliers are present (e.g., income data). <strong>Mode</strong> is useful for categorical data or identifying the most common value.</p>
+
+<h2>Related Tools</h2>
+<p>For more statistical analysis, try our <a href="/math/standard-deviation-calculator/">Standard Deviation Calculator</a> to measure data spread, or the <a href="/math/percentage-calculator/">Percentage Calculator</a> for quick percentage computations.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+    var raw = document.getElementById("numbers").value.trim();
+    if (!raw) {
+        document.getElementById("numbersError").textContent = "Please enter at least two numbers.";
+        return;
+    }
+    document.getElementById("numbersError").textContent = "";
+
+    var nums = raw.split(/[\s,]+/).map(function(s) { return s.trim(); }).filter(function(s) { return s !== "" && !isNaN(Number(s)); }).map(Number);
+
+    if (nums.length < 2) {
+        document.getElementById("numbersError").textContent = "Please enter at least 2 valid numbers.";
+        return;
+    }
+
+    nums.sort(function(a, b) { return a - b; });
+
+    var n = nums.length;
+    var sum = nums.reduce(function(a, b) { return a + b; }, 0);
+    var mean = sum / n;
+
+    var median;
+    if (n % 2 === 0) {
+        median = (nums[n / 2 - 1] + nums[n / 2]) / 2;
+    } else {
+        median = nums[Math.floor(n / 2)];
+    }
+
+    var freq = {};
+    var maxFreq = 0;
+    nums.forEach(function(v) {
+        freq[v] = (freq[v] || 0) + 1;
+        if (freq[v] > maxFreq) maxFreq = freq[v];
+    });
+    var modes = [];
+    for (var key in freq) {
+        if (freq[key] === maxFreq) modes.push(Number(key));
+    }
+    var modeStr;
+    if (maxFreq === 1) {
+        modeStr = "No mode";
+    } else {
+        modeStr = modes.map(function(m) { return formatNumber(m, 4); }).join(", ");
+    }
+
+    var min = nums[0];
+    var max = nums[n - 1];
+    var range = max - min;
+
+    setResult("meanResult", formatNumber(mean, 4));
+    setResult("medianResult", formatNumber(median, 4));
+    setResult("modeResult", modeStr);
+    setResult("countResult", n);
+    setResult("sumResult", formatNumber(sum, 4));
+    setResult("rangeResult", formatNumber(range, 4));
+    setResult("minResult", formatNumber(min, 4));
+    setResult("maxResult", formatNumber(max, 4));
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("meanResult"); return r ? "Mean: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

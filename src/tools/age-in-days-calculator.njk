@@ -1,0 +1,132 @@
+---
+title: Age in Days Calculator
+metaTitle: "Age in Days Calculator – Find Your Exact Age in Days, Hours & Minutes"
+metaDescription: "Discover your exact age in days, hours, minutes, and seconds. Find your next day-count milestone and percentage of the year lived."
+description: "Find your exact age in days, hours, minutes, and seconds. Discover your next day-count milestone and percentage of the current year lived."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/age-in-days-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="dob">Date of Birth</label>
+  <input type="date" id="dob" required>
+  <span class="error-msg" id="dobError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Days Old</div>
+    <div class="result-value" id="daysOld">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Hours Old</div>
+    <div class="result-value" id="hoursOld">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Minutes Old</div>
+    <div class="result-value" id="minutesOld">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Seconds Old</div>
+    <div class="result-value" id="secondsOld">-</div>
+    <div class="result-note">At time of calculation</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Next Milestone</div>
+    <div class="result-value" id="nextMilestone">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Year Progress</div>
+    <div class="result-value" id="yearProgress">-</div>
+    <div class="result-note">% of current year lived</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Your Age in Days</h2>
+<p>This calculator shows your exact age broken down into days, hours, minutes, and seconds from the moment you click calculate. It uses the current date and time for maximum accuracy.</p>
+
+<div class="formula-box">
+  <strong>Days Old =</strong> (Now − Date of Birth) / 86,400,000<br>
+  <strong>Hours =</strong> Days × 24<br>
+  <strong>Minutes =</strong> Hours × 60<br>
+  <strong>Next Milestone Date =</strong> DOB + (Milestone Days × 86,400,000)
+</div>
+
+<h2>Day-Count Milestones</h2>
+<p>Many people celebrate day-count milestones like their 10,000th day alive (around age 27). Other popular milestones include 1,000 days, 5,000 days, 15,000 days, 20,000 days, and 25,000 days. The calculator tells you when your next milestone falls.</p>
+
+<h2>Fun Facts</h2>
+<p>The average human lifespan is about 27,375 days (75 years). If you are 30 years old, you have lived roughly 10,950 days. Each year adds about 365.25 days accounting for leap years.</p>
+
+<h2>Related Tools</h2>
+<p>Get your age in years, months, and days with the <a href="/utility/age-calculator/">Age Calculator</a>. Calculate the span between any two dates with the <a href="/datetime/date-difference-calculator/">Date Difference Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  var dobVal = document.getElementById("dob").value;
+  if (!dobVal) { document.getElementById("dobError").textContent = "Please enter your date of birth"; return; }
+  document.getElementById("dobError").textContent = "";
+
+  var dob = new Date(dobVal + "T00:00:00");
+  var now = new Date();
+
+  if (dob > now) { document.getElementById("dobError").textContent = "Date of birth cannot be in the future"; return; }
+  document.getElementById("dobError").textContent = "";
+
+  var diffMs = now - dob;
+  var totalDays = Math.floor(diffMs / 86400000);
+  var totalHours = Math.floor(diffMs / 3600000);
+  var totalMinutes = Math.floor(diffMs / 60000);
+  var totalSeconds = Math.floor(diffMs / 1000);
+
+  // Next milestone
+  var milestones = [1000, 5000, 10000, 15000, 20000, 25000, 30000];
+  var nextMilestone = null;
+  var milestoneDate = null;
+  for (var i = 0; i < milestones.length; i++) {
+    if (milestones[i] > totalDays) {
+      nextMilestone = milestones[i];
+      milestoneDate = new Date(dob.getTime() + milestones[i] * 86400000);
+      break;
+    }
+  }
+
+  var monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var milestoneStr = nextMilestone
+    ? formatNumber(nextMilestone, 0) + "th day on " + milestoneDate.getDate() + " " + monthNames[milestoneDate.getMonth()] + " " + milestoneDate.getFullYear()
+    : "All milestones passed!";
+
+  // Year progress
+  var startOfYear = new Date(now.getFullYear(), 0, 1);
+  var endOfYear = new Date(now.getFullYear() + 1, 0, 1);
+  var yearProgress = ((now - startOfYear) / (endOfYear - startOfYear)) * 100;
+
+  setResult("daysOld", formatNumber(totalDays, 0));
+  setResult("hoursOld", formatNumber(totalHours, 0));
+  setResult("minutesOld", formatNumber(totalMinutes, 0));
+  setResult("secondsOld", formatNumber(totalSeconds, 0));
+  setResult("nextMilestone", milestoneStr);
+  setResult("yearProgress", formatNumber(yearProgress, 1) + "%");
+
+  show("resultsCard");
+  var _sf = () => { const r = document.getElementById("ageInDays"); return r ? "You are " + r.textContent + " old." : ""; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

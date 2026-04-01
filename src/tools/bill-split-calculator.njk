@@ -1,0 +1,197 @@
+---
+title: Bill Split Calculator
+metaTitle: "Bill Split Calculator - Split Bills Equally or Custom | Toolsz"
+metaDescription: "Split bills equally or with custom amounts per person. Handles 2-6 people with validation. Perfect for group dinners, trips, and shared expenses."
+description: "Split bills equally or with custom per-person amounts. Supports 2-6 people with automatic validation."
+icon: ""
+lastUpdated: "2026-03-31"
+category: utility
+permalink: /utility/bill-split-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="totalBill">Total Bill (₹)</label>
+    <input type="number" id="totalBill" min="0" step="0.01" placeholder="Enter total bill amount" required>
+    <span class="error-msg" id="totalBillError"></span>
+</div>
+
+<div class="form-group">
+    <label for="numPeople">Number of People</label>
+    <select id="numPeople" class="select-input" onchange="updatePeopleFields()">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="splitMode">Split Mode</label>
+    <select id="splitMode" class="select-input" onchange="toggleSplitMode()">
+        <option value="equal">Equal Split</option>
+        <option value="custom">Custom Split</option>
+    </select>
+</div>
+
+<div id="customFieldsGroup" style="display: none;">
+    <div class="form-group" id="person1Group">
+        <label for="personName1">Person 1</label>
+        <input type="text" id="personName1" placeholder="Name" value="Person 1" style="margin-bottom:4px;">
+        <input type="number" id="personAmt1" min="0" step="0.01" placeholder="Amount (₹)">
+    </div>
+    <div class="form-group" id="person2Group">
+        <label for="personName2">Person 2</label>
+        <input type="text" id="personName2" placeholder="Name" value="Person 2" style="margin-bottom:4px;">
+        <input type="number" id="personAmt2" min="0" step="0.01" placeholder="Amount (₹)">
+    </div>
+    <div class="form-group" id="person3Group" style="display: none;">
+        <label for="personName3">Person 3</label>
+        <input type="text" id="personName3" placeholder="Name" value="Person 3" style="margin-bottom:4px;">
+        <input type="number" id="personAmt3" min="0" step="0.01" placeholder="Amount (₹)">
+    </div>
+    <div class="form-group" id="person4Group" style="display: none;">
+        <label for="personName4">Person 4</label>
+        <input type="text" id="personName4" placeholder="Name" value="Person 4" style="margin-bottom:4px;">
+        <input type="number" id="personAmt4" min="0" step="0.01" placeholder="Amount (₹)">
+    </div>
+    <div class="form-group" id="person5Group" style="display: none;">
+        <label for="personName5">Person 5</label>
+        <input type="text" id="personName5" placeholder="Name" value="Person 5" style="margin-bottom:4px;">
+        <input type="number" id="personAmt5" min="0" step="0.01" placeholder="Amount (₹)">
+    </div>
+    <div class="form-group" id="person6Group" style="display: none;">
+        <label for="personName6">Person 6</label>
+        <input type="text" id="personName6" placeholder="Name" value="Person 6" style="margin-bottom:4px;">
+        <input type="number" id="personAmt6" min="0" step="0.01" placeholder="Amount (₹)">
+    </div>
+    <span class="error-msg" id="customSplitError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <div class="result-label">Per Person (Equal)</div>
+        <div class="result-value" id="equalShare">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Total Bill</div>
+        <div class="result-value" id="totalDisplay">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Split Status</div>
+        <div class="result-value" id="splitStatus">-</div>
+    </div>
+</div>
+<div id="customResults" style="display: none; margin-top: 16px;">
+    <div class="result-grid" id="customResultCards"></div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Split a Bill</h2>
+<p>This calculator supports two modes: equal split and custom split. Equal split divides the total evenly. Custom split lets each person specify their share.</p>
+
+<div class="formula-box">
+    <p><strong>Equal Split: Per Person = Total Bill ÷ Number of People</strong></p>
+    <p><strong>Custom Split: Validate that all shares add up to the total</strong></p>
+</div>
+
+<h2>Equal vs Custom Splitting</h2>
+<p>Equal splitting works best when everyone ordered similar items. Custom splitting is fairer when orders vary significantly — each person pays only for what they consumed.</p>
+
+<h2>Bill Splitting Etiquette</h2>
+<ul>
+    <li>Discuss the splitting method before ordering</li>
+    <li>The person who suggested the outing may offer to cover the tip</li>
+    <li>For birthdays, it's common for others to split the birthday person's share</li>
+    <li>Use UPI or digital payments for easy, exact transfers</li>
+</ul>
+
+<h2>Related Calculators</h2>
+<ul>
+    <li><a href="/utility/tip-calculator/">Tip Calculator</a> — Calculate tip and split with tip included</li>
+    <li><a href="/utility/percentage-calculator/">Percentage Calculator</a> — Calculate percentages quickly</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function toggleSplitMode() {
+    const mode = getVal("splitMode");
+    document.getElementById("customFieldsGroup").style.display = mode === "custom" ? "block" : "none";
+    updatePeopleFields();
+}
+
+function updatePeopleFields() {
+    const count = parseInt(getVal("numPeople"));
+    for (let i = 1; i <= 6; i++) {
+        const grp = document.getElementById("person" + i + "Group");
+        if (grp) grp.style.display = i <= count ? "block" : "none";
+    }
+}
+
+function calculate() {
+    const total = validateNum("totalBill", "totalBillError", "Please enter a valid bill amount");
+    if (total === null) return;
+
+    const count = parseInt(getVal("numPeople"));
+    const mode = getVal("splitMode");
+
+    setResult("totalDisplay", formatINR(total));
+
+    if (mode === "equal") {
+        const share = total / count;
+        setResult("equalShare", formatINR(share));
+        setResult("splitStatus", "Even split among " + count);
+        document.getElementById("customResults").style.display = "none";
+    } else {
+        let sum = 0;
+        const shares = [];
+        for (let i = 1; i <= count; i++) {
+            const name = document.getElementById("personName" + i).value || ("Person " + i);
+            const amt = parseFloat(document.getElementById("personAmt" + i).value) || 0;
+            shares.push({ name, amt });
+            sum += amt;
+        }
+
+        const diff = total - sum;
+        setResult("equalShare", formatINR(total / count));
+
+        if (Math.abs(diff) < 0.01) {
+            setResult("splitStatus", "Splits match the total");
+            document.getElementById("customSplitError").textContent = "";
+        } else if (diff > 0) {
+            setResult("splitStatus", formatINR(diff) + " remaining");
+            document.getElementById("customSplitError").textContent = formatINR(diff) + " is still unassigned.";
+        } else {
+            setResult("splitStatus", formatINR(Math.abs(diff)) + " excess");
+            document.getElementById("customSplitError").textContent = "Shares exceed total by " + formatINR(Math.abs(diff));
+        }
+
+        let cardsHTML = "";
+        for (const s of shares) {
+            cardsHTML += '<div class="result-card"><div class="result-label">' + s.name + '</div><div class="result-value">' + formatINR(s.amt) + '</div></div>';
+        }
+        document.getElementById("customResultCards").innerHTML = cardsHTML;
+        document.getElementById("customResults").style.display = "block";
+    }
+
+    var _sf = () => { const r = document.getElementById("perPersonShare"); return r ? "Each person pays: " + r.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    show("resultsSection");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+updatePeopleFields();
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

@@ -1,0 +1,182 @@
+---
+title: "EPF Maturity Calculator"
+metaTitle: "EPF Calculator — Maturity & Interest | figuretools.com"
+metaDescription: "Free EPF maturity calculator. Estimate your Provident Fund balance at retirement with year-wise interest compounding and employer contribution included."
+description: "Calculate your EPF maturity amount with year-wise compounding. Uses current EPF interest rate with employer contribution."
+icon: ""
+lastUpdated: "2026-03-30"
+category: finance
+permalink: /finance/epf-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="basicSalary">Monthly Basic Salary + DA</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="basicSalary" placeholder="e.g. 30000" min="1000" step="500">
+  </div>
+  <span class="error-msg" id="basicSalary-error"></span>
+</div>
+<div class="form-group">
+  <label for="currentBalance">Current EPF Balance</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="currentBalance" placeholder="e.g. 200000" min="0" step="1000">
+  </div>
+  <span class="error-msg" id="currentBalance-error"></span>
+</div>
+<div class="form-group">
+  <label for="yearsToRetirement">Years to Retirement</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="yearsToRetirement" placeholder="e.g. 25" min="1" max="50" step="1">
+    <span class="input-unit-right">years</span>
+  </div>
+  <span class="error-msg" id="yearsToRetirement-error"></span>
+</div>
+<div class="form-group">
+  <label for="annualIncrement">Expected Annual Increment</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="annualIncrement" placeholder="e.g. 5" min="0" max="30" step="1">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="input-hint">Average annual salary increment</span>
+</div>
+<div class="form-group">
+  <label for="epfRate">EPF Interest Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="epfRate" placeholder="8.25" min="1" max="15" step="0.05" value="8.25">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="input-hint">Current EPFO rate: 8.25% (FY 2024-25)</span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Estimated Maturity Amount</div>
+    <div class="result-value" id="maturityAmount">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Contributions</div>
+    <div class="result-value" id="totalContributions">—</div>
+    <div class="result-note">Employee + Employer</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Interest Earned</div>
+    <div class="result-value positive" id="totalInterest">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Wealth Multiplier</div>
+    <div class="result-value" id="wealthMultiplier">—</div>
+  </div>
+</div>
+
+<details style="margin-top:1rem;">
+  <summary style="cursor:pointer;font-weight:600;font-size:0.875rem;color:var(--color-primary);">View Year-by-Year Breakdown</summary>
+  <div class="amort-table-wrapper" id="epfTableWrapper"></div>
+</details>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the EPF Calculator</h2>
+<p>Enter your monthly basic salary, current EPF balance, years until retirement, expected annual increment, and the EPF interest rate. The calculator computes your estimated maturity amount using year-wise compounding with monthly contributions from both employee and employer.</p>
+
+<h2>How EPF Works</h2>
+<p>Under the EPF scheme, both the employee and employer contribute 12% of the basic salary + DA to the provident fund each month. However, from the employer's 12%, 8.33% goes to EPS (Employees' Pension Scheme, capped at ₹15,000 basic) and only 3.67% goes to EPF. The employee's full 12% goes to EPF. Interest is compounded annually on the accumulated balance.</p>
+
+<h2>EPF Contribution Breakdown</h2>
+<div class="formula-box">Employee contribution = 12% of Basic + DA (goes to EPF)
+Employer EPF contribution = 3.67% of Basic + DA (goes to EPF)
+Employer EPS contribution = 8.33% of Basic + DA (goes to EPS, capped at ₹15,000)
+Total monthly EPF deposit = Employee (12%) + Employer EPF (3.67%) = 15.67% of Basic</div>
+
+<h2>EPF Interest Rate History</h2>
+<p>The EPFO declares an interest rate annually. Recent rates: FY 2024-25: 8.25%, FY 2023-24: 8.25%, FY 2022-23: 8.15%, FY 2021-22: 8.10%. The rate has remained between 8–9% for over a decade, making EPF one of the safest high-return instruments for salaried employees in India.</p>
+
+<h2>Tax Benefits of EPF</h2>
+<p>Employee contributions to EPF qualify for deduction under Section 80C of the Income Tax Act (up to ₹1,50,000). Interest earned and the maturity amount are tax-free if the employee has completed 5 or more years of continuous service. EPF is an EEE (Exempt-Exempt-Exempt) investment.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+document.getElementById("calculateBtn").addEventListener("click", () => {
+  const bOk = validateNum("basicSalary", { min: 1000, required: true });
+  const cOk = validateNum("currentBalance", { min: 0, required: true });
+  const yOk = validateNum("yearsToRetirement", { min: 1, max: 50, required: true });
+  if (!bOk || !cOk || !yOk) return;
+
+  const basicSalary = getNum("basicSalary");
+  const currentBalance = getNum("currentBalance");
+  const years = getNum("yearsToRetirement");
+  const incrementRaw = getNum("annualIncrement");
+  const increment = isNaN(incrementRaw) ? 0 : incrementRaw;
+  const epfRateRaw = getNum("epfRate");
+  const epfRate = isNaN(epfRateRaw) ? 8.25 : epfRateRaw;
+
+  const epsCapBasic = 15000;
+  let balance = currentBalance;
+  let totalContributions = 0;
+  let currentBasic = basicSalary;
+  const yearlyData = [];
+
+  for (let y = 1; y <= years; y++) {
+    let yearContrib = 0;
+    for (let m = 0; m < 12; m++) {
+      const employeeContrib = currentBasic * 0.12;
+      // Employer: 12% total, but 8.33% of min(basic, 15000) goes to EPS, rest to EPF
+      const epsContrib = Math.min(currentBasic, 15000) * 0.0833;
+      const employerEPF = (currentBasic * 0.12) - epsContrib;
+      const monthly = employeeContrib + employerEPF;
+      yearContrib += monthly;
+      balance += monthly;
+    }
+    // Annual interest compounding
+    const interest = balance * epfRate / 100;
+    balance += interest;
+    totalContributions += yearContrib;
+
+    yearlyData.push({
+      year: y,
+      basic: Math.round(currentBasic),
+      contribution: Math.round(yearContrib),
+      interest: Math.round(interest),
+      balance: Math.round(balance),
+    });
+
+    currentBasic = currentBasic * (1 + increment / 100);
+  }
+
+  const totalInterest = balance - currentBalance - totalContributions;
+  const multiplier = totalContributions > 0 ? (balance / (totalContributions + currentBalance)).toFixed(1) : "—";
+
+  setResult("maturityAmount", formatCurrency(Math.round(balance)));
+  setResult("totalContributions", formatCurrency(Math.round(totalContributions)));
+  setResult("totalInterest", formatCurrency(Math.round(totalInterest)));
+  setResult("wealthMultiplier", multiplier + "x");
+
+  // Year table
+  let html = '<table class="amort-table"><thead><tr><th>Year</th><th>Monthly Basic</th><th>Year\'s Contribution</th><th>Interest</th><th>Balance</th></tr></thead><tbody>';
+  for (const row of yearlyData) {
+    html += '<tr><td>Year ' + row.year + '</td><td>' + formatCurrency(row.basic) + '</td><td>' + formatCurrency(row.contribution) + '</td><td>' + formatCurrency(row.interest) + '</td><td>' + formatCurrency(row.balance) + '</td></tr>';
+  }
+  html += '</tbody></table>';
+  const wrapper = document.getElementById("epfTableWrapper");
+  if (wrapper) wrapper.innerHTML = html;
+
+  var _sf = () => { const mat = document.getElementById("maturityAmount"); return mat ? "Your EPF corpus at retirement: " + mat.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+});
+
+if (restoreFromURL("calcForm")) {
+  document.getElementById("calculateBtn").click();
+}
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

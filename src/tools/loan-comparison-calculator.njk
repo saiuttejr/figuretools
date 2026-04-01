@@ -1,0 +1,233 @@
+---
+title: "Loan Comparison Calculator"
+metaTitle: "Loan Comparison Calculator – Compare Up to 3 Loans | Toolsz"
+metaDescription: "Compare up to 3 loan offers side by side. See EMI, total interest and total cost for each loan to pick the best deal for your budget."
+description: "Compare up to 3 loan offers side by side. Instantly see which loan costs you the least in terms of EMI, total interest and total payout."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/loan-comparison-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<fieldset style="border:1px solid var(--color-border);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+  <legend style="font-weight:700;font-size:1rem;padding:0 0.5rem;">Loan A</legend>
+  <div class="form-group">
+    <label for="principalA">Loan Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="principalA" placeholder="e.g. 3000000" min="1">
+    </div>
+    <span class="error-msg" id="principalA-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="rateA">Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rateA" placeholder="e.g. 8.5" min="0.1" max="50" step="0.1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <span class="error-msg" id="rateA-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="tenureA">Tenure (Months)</label>
+    <div class="input-wrapper">
+      <input type="number" id="tenureA" placeholder="e.g. 240" min="1" max="480">
+    </div>
+    <span class="error-msg" id="tenureA-error"></span>
+  </div>
+</fieldset>
+
+<fieldset style="border:1px solid var(--color-border);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+  <legend style="font-weight:700;font-size:1rem;padding:0 0.5rem;">Loan B</legend>
+  <div class="form-group">
+    <label for="principalB">Loan Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="principalB" placeholder="e.g. 3000000" min="1">
+    </div>
+    <span class="error-msg" id="principalB-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="rateB">Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rateB" placeholder="e.g. 9.0" min="0.1" max="50" step="0.1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <span class="error-msg" id="rateB-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="tenureB">Tenure (Months)</label>
+    <div class="input-wrapper">
+      <input type="number" id="tenureB" placeholder="e.g. 240" min="1" max="480">
+    </div>
+    <span class="error-msg" id="tenureB-error"></span>
+  </div>
+</fieldset>
+
+<fieldset style="border:1px solid var(--color-border);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+  <legend style="font-weight:700;font-size:1rem;padding:0 0.5rem;">Loan C (Optional)</legend>
+  <div class="form-group">
+    <label for="principalC">Loan Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="principalC" placeholder="e.g. 3000000" min="1">
+    </div>
+    <span class="error-msg" id="principalC-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="rateC">Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rateC" placeholder="e.g. 8.75" min="0.1" max="50" step="0.1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <span class="error-msg" id="rateC-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="tenureC">Tenure (Months)</label>
+    <div class="input-wrapper">
+      <input type="number" id="tenureC" placeholder="e.g. 180" min="1" max="480">
+    </div>
+    <span class="error-msg" id="tenureC-error"></span>
+  </div>
+</fieldset>
+{% endblock %}
+
+{% block toolResults %}
+<div class="amort-table-wrapper" id="comparisonTableWrapper" style="margin-top:0;">
+  <table class="amort-table" id="comparisonTable">
+    <thead>
+      <tr>
+        <th>Parameter</th>
+        <th>Loan A</th>
+        <th>Loan B</th>
+        <th id="loanCHeader" style="display:none;">Loan C</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>EMI</td><td id="emiA">—</td><td id="emiB">—</td><td id="emiC" style="display:none;">—</td></tr>
+      <tr><td>Total Interest</td><td id="interestA">—</td><td id="interestB">—</td><td id="interestC" style="display:none;">—</td></tr>
+      <tr><td>Total Payment</td><td id="totalA">—</td><td id="totalB">—</td><td id="totalC" style="display:none;">—</td></tr>
+      <tr style="font-weight:700;"><td>Verdict</td><td id="verdictA">—</td><td id="verdictB">—</td><td id="verdictC" style="display:none;">—</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="result-note" id="savingsNote" style="margin-top:1rem;font-size:0.9rem;color:var(--color-text-muted);"></p>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Compare Loan Offers</h2>
+<p>When shopping for a home loan or personal loan, you'll often receive multiple offers from different banks with varying interest rates and tenures. The cheapest loan isn't always the one with the lowest EMI — a longer tenure reduces EMI but increases total interest paid. This calculator helps you compare the total cost of each loan offer side by side.</p>
+
+<h2>Factors Beyond Interest Rate</h2>
+<p>While this calculator focuses on EMI and total interest, also consider: processing fees (0.5-2% of loan amount), prepayment/foreclosure charges, whether the rate is fixed or floating, the lender's customer service reputation, and any tie-up discounts you may have through your employer or salary account. Even a 0.25% rate difference can save lakhs over a 20-year home loan.</p>
+
+<h2>Understanding EMI Components</h2>
+<p>Each EMI has two components: principal repayment and interest payment. In the early years, most of your EMI goes toward interest. As the loan matures, more goes toward principal. This is why prepaying early makes a huge difference. Use our <a href="/finance/emi-calculator/">EMI Calculator</a> for a detailed amortisation schedule of any single loan.</p>
+
+<h2>Tips for Getting the Best Loan Deal</h2>
+<p>Maintain a strong CIBIL score (750+), compare offers from at least 3-4 lenders, negotiate the rate using competing offers, consider balance transfer if your existing rate is high, and check your <a href="/finance/home-loan-eligibility-calculator/">Home Loan Eligibility</a> before applying. A good credit profile can get you rates 0.5-1% lower than published rates.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calcEMI(P, annualRate, months) {
+  var r = annualRate / 12 / 100;
+  if (r === 0) return P / months;
+  return P * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+}
+
+function calculate() {
+  var v1 = validateNum("principalA", { min: 1, required: true });
+  var v2 = validateNum("rateA", { min: 0.1, max: 50, required: true });
+  var v3 = validateNum("tenureA", { min: 1, max: 480, required: true });
+  var v4 = validateNum("principalB", { min: 1, required: true });
+  var v5 = validateNum("rateB", { min: 0.1, max: 50, required: true });
+  var v6 = validateNum("tenureB", { min: 1, max: 480, required: true });
+  if (!v1 || !v2 || !v3 || !v4 || !v5 || !v6) return;
+
+  var loans = [];
+
+  var pA = getNum("principalA"), rA = getNum("rateA"), tA = getNum("tenureA");
+  var emiA = calcEMI(pA, rA, tA);
+  var totalA = emiA * tA;
+  var intA = totalA - pA;
+  loans.push({ label: "A", emi: emiA, interest: intA, total: totalA });
+
+  var pB = getNum("principalB"), rB = getNum("rateB"), tB = getNum("tenureB");
+  var emiB = calcEMI(pB, rB, tB);
+  var totalB = emiB * tB;
+  var intB = totalB - pB;
+  loans.push({ label: "B", emi: emiB, interest: intB, total: totalB });
+
+  var hasC = document.getElementById("principalC").value !== "" &&
+             document.getElementById("rateC").value !== "" &&
+             document.getElementById("tenureC").value !== "";
+
+  if (hasC) {
+    var vc1 = validateNum("principalC", { min: 1, required: true });
+    var vc2 = validateNum("rateC", { min: 0.1, max: 50, required: true });
+    var vc3 = validateNum("tenureC", { min: 1, max: 480, required: true });
+    if (!vc1 || !vc2 || !vc3) return;
+
+    var pC = getNum("principalC"), rC = getNum("rateC"), tC = getNum("tenureC");
+    var emiC = calcEMI(pC, rC, tC);
+    var totalC = emiC * tC;
+    var intC = totalC - pC;
+    loans.push({ label: "C", emi: emiC, interest: intC, total: totalC });
+  }
+
+  setResult("emiA", formatCurrency(loans[0].emi));
+  setResult("interestA", formatCurrency(loans[0].interest));
+  setResult("totalA", formatCurrency(loans[0].total));
+
+  setResult("emiB", formatCurrency(loans[1].emi));
+  setResult("interestB", formatCurrency(loans[1].interest));
+  setResult("totalB", formatCurrency(loans[1].total));
+
+  var cCells = document.querySelectorAll("#loanCHeader, #emiC, #interestC, #totalC, #verdictC");
+  if (hasC) {
+    cCells.forEach(function(el) { el.style.display = ""; });
+    setResult("emiC", formatCurrency(loans[2].emi));
+    setResult("interestC", formatCurrency(loans[2].interest));
+    setResult("totalC", formatCurrency(loans[2].total));
+  } else {
+    cCells.forEach(function(el) { el.style.display = "none"; });
+  }
+
+  var minTotal = Math.min.apply(null, loans.map(function(l) { return l.total; }));
+  var maxTotal = Math.max.apply(null, loans.map(function(l) { return l.total; }));
+  var bestLabel = "";
+  loans.forEach(function(l) {
+    var cellId = "verdict" + l.label;
+    if (l.total === minTotal) {
+      setResult(cellId, "✓ Best Deal");
+      document.getElementById(cellId).style.color = "var(--color-success, #28a745)";
+      bestLabel = "Loan " + l.label;
+    } else {
+      var extra = l.total - minTotal;
+      setResult(cellId, "+" + formatCurrency(extra));
+      document.getElementById(cellId).style.color = "var(--color-danger, #dc3545)";
+    }
+  });
+
+  var savings = maxTotal - minTotal;
+  document.getElementById("savingsNote").textContent =
+    bestLabel + " saves you " + formatCurrency(savings) + " compared to the most expensive option.";
+
+  var _sf = () => { return "Loan comparison results updated."; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

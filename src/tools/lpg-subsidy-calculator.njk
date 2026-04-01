@@ -1,0 +1,156 @@
+---
+title: LPG Subsidy Calculator
+metaTitle: "LPG Subsidy Calculator - Cylinder Price & Subsidy Checker | Toolsz"
+metaDescription: "Check LPG cylinder market price, subsidised price, subsidy per cylinder, and annual savings. Supports 14.2 kg, 19 kg commercial, and 5 kg FTL cylinders."
+description: "Check LPG cylinder prices, subsidy amounts, and annual cost for domestic, commercial, and FTL cylinders across major Indian cities."
+icon: ""
+lastUpdated: "2026-03-31"
+category: utility
+permalink: /utility/lpg-subsidy-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="cylinderType">Cylinder Type</label>
+    <select id="cylinderType" class="select-input">
+        <option value="domestic">14.2 kg Domestic</option>
+        <option value="commercial">19 kg Commercial</option>
+        <option value="ftl">5 kg FTL</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="citySelect">City</label>
+    <select id="citySelect" class="select-input">
+        <option value="delhi">Delhi</option>
+        <option value="mumbai">Mumbai</option>
+        <option value="kolkata">Kolkata</option>
+        <option value="chennai">Chennai</option>
+        <option value="bangalore">Bangalore</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="cylindersPerYear">Cylinders per Year</label>
+    <input type="number" id="cylindersPerYear" min="1" max="24" step="1" value="12" placeholder="Number of cylinders" required>
+    <span class="error-msg" id="cylindersPerYearError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <div class="result-label">Market Price</div>
+        <div class="result-value" id="marketPrice">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Subsidised Price</div>
+        <div class="result-value" id="subsidisedPrice">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Subsidy per Cylinder</div>
+        <div class="result-value" id="subsidyPerCylinder">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Annual Cost</div>
+        <div class="result-value" id="annualCost">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Annual Savings</div>
+        <div class="result-value" id="annualSavings">₹0</div>
+        <div class="result-note">via subsidy</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How LPG Subsidy Works</h2>
+<p>Under the DBTL (Direct Benefit Transfer of LPG) or PAHAL scheme, eligible consumers buy LPG at the market price and receive the subsidy directly in their linked bank account. This ensures transparent delivery of subsidies.</p>
+
+<div class="formula-box">
+    <p><strong>Subsidy = Market Price − Subsidised Price</strong></p>
+    <p><strong>Annual Cost = Subsidised Price × Cylinders per Year</strong></p>
+    <p><strong>Annual Savings = Subsidy × Cylinders per Year</strong></p>
+</div>
+
+<h2>Pradhan Mantri Ujjwala Yojana</h2>
+<p>Launched in 2016, the Ujjwala Yojana provides free LPG connections to women from BPL households. Over 10 crore connections have been provided, helping families switch from biomass to clean cooking fuel.</p>
+
+<h2>LPG Cylinder Types</h2>
+<ul>
+    <li><strong>14.2 kg Domestic:</strong> Standard household cylinder, eligible for subsidy</li>
+    <li><strong>19 kg Commercial:</strong> For hotels, restaurants, and commercial use — no subsidy</li>
+    <li><strong>5 kg FTL (Free Trade LPG):</strong> Portable cylinder for small use — no subsidy</li>
+</ul>
+
+<h2>Disclaimer</h2>
+<p>LPG prices shown are approximate and based on 2025-26 data. Prices are revised monthly by oil marketing companies and vary by city. Subsidy amounts depend on government policies and eligibility. Please check your LPG distributor or the MyLPG portal for the latest prices.</p>
+
+<h2>Related Calculators</h2>
+<ul>
+    <li><a href="/utility/electricity-bill-calculator/">Electricity Bill Calculator</a> — Estimate your monthly electricity bill</li>
+    <li><a href="/utility/fuel-cost-calculator/">Fuel Cost Calculator</a> — Calculate trip fuel costs</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+const lpgPrices = {
+    domestic: {
+        delhi:     { market: 903, subsidy: 300 },
+        mumbai:    { market: 903, subsidy: 300 },
+        kolkata:   { market: 930, subsidy: 300 },
+        chennai:   { market: 919, subsidy: 300 },
+        bangalore: { market: 920, subsidy: 300 }
+    },
+    commercial: {
+        delhi:     { market: 1850, subsidy: 0 },
+        mumbai:    { market: 1830, subsidy: 0 },
+        kolkata:   { market: 1910, subsidy: 0 },
+        chennai:   { market: 1870, subsidy: 0 },
+        bangalore: { market: 1860, subsidy: 0 }
+    },
+    ftl: {
+        delhi:     { market: 480, subsidy: 0 },
+        mumbai:    { market: 500, subsidy: 0 },
+        kolkata:   { market: 490, subsidy: 0 },
+        chennai:   { market: 495, subsidy: 0 },
+        bangalore: { market: 485, subsidy: 0 }
+    }
+};
+
+function calculate() {
+    const cylPerYear = validateNum("cylindersPerYear", "cylindersPerYearError", "Enter a valid number of cylinders", 1);
+    if (cylPerYear === null) return;
+
+    const cylType = getVal("cylinderType");
+    const city = getVal("citySelect");
+
+    const data = lpgPrices[cylType][city];
+    const marketPrice = data.market;
+    const subsidy = data.subsidy;
+    const subsidisedPrice = marketPrice - subsidy;
+    const annualCost = subsidisedPrice * cylPerYear;
+    const annualSavings = subsidy * cylPerYear;
+
+    setResult("marketPrice", formatINR(marketPrice));
+    setResult("subsidisedPrice", subsidy > 0 ? formatINR(subsidisedPrice) : "N/A (no subsidy)");
+    setResult("subsidyPerCylinder", subsidy > 0 ? formatINR(subsidy) : "₹0");
+    setResult("annualCost", formatINR(annualCost));
+    setResult("annualSavings", subsidy > 0 ? formatINR(annualSavings) : "₹0");
+
+    var _sf = () => { const r = document.getElementById("annualSaving"); return r ? "Annual saving with subsidy: " + r.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    show("resultsSection");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

@@ -1,0 +1,157 @@
+---
+title: Working Capital Calculator
+metaTitle: "Working Capital Calculator – Current & Quick Ratio | Free Online Tool"
+metaDescription: "Calculate working capital, current ratio, and quick ratio from your assets and liabilities. Free online working capital calculator for business analysis."
+description: "Calculate working capital, current ratio, and quick ratio from current assets and current liabilities. Assess your business liquidity and financial health."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/working-capital-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<h3>Current Assets</h3>
+<div class="form-group">
+  <label for="cash">Cash &amp; Cash Equivalents (₹)</label>
+  <input type="number" id="cash" placeholder="e.g. 200000" min="0" step="any" />
+  <span class="error-msg" id="cashError"></span>
+</div>
+
+<div class="form-group">
+  <label for="receivables">Accounts Receivable (₹)</label>
+  <input type="number" id="receivables" placeholder="e.g. 150000" min="0" step="any" />
+  <span class="error-msg" id="receivablesError"></span>
+</div>
+
+<div class="form-group">
+  <label for="inventory">Inventory (₹)</label>
+  <input type="number" id="inventory" placeholder="e.g. 100000" min="0" step="any" />
+  <span class="error-msg" id="inventoryError"></span>
+</div>
+
+<div class="form-group">
+  <label for="otherAssets">Other Current Assets (₹)</label>
+  <input type="number" id="otherAssets" placeholder="e.g. 50000" min="0" step="any" />
+  <span class="error-msg" id="otherAssetsError"></span>
+</div>
+
+<h3>Current Liabilities</h3>
+<div class="form-group">
+  <label for="payables">Accounts Payable (₹)</label>
+  <input type="number" id="payables" placeholder="e.g. 120000" min="0" step="any" />
+  <span class="error-msg" id="payablesError"></span>
+</div>
+
+<div class="form-group">
+  <label for="shortTermDebt">Short-Term Debt (₹)</label>
+  <input type="number" id="shortTermDebt" placeholder="e.g. 80000" min="0" step="any" />
+  <span class="error-msg" id="shortTermDebtError"></span>
+</div>
+
+<div class="form-group">
+  <label for="otherLiabilities">Other Current Liabilities (₹)</label>
+  <input type="number" id="otherLiabilities" placeholder="e.g. 30000" min="0" step="any" />
+  <span class="error-msg" id="otherLiabilitiesError"></span>
+</div>
+
+<h3>Optional</h3>
+<div class="form-group">
+  <label for="revenue">Annual Revenue (₹) <small>(for WC % of revenue)</small></label>
+  <input type="number" id="revenue" placeholder="e.g. 2000000" min="0" step="any" />
+  <span class="error-msg" id="revenueError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Working Capital</div>
+    <div class="result-value" id="workingCapital">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Current Ratio</div>
+    <div class="result-value" id="currentRatio">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Quick Ratio</div>
+    <div class="result-value" id="quickRatio">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">WC as % of Revenue</div>
+    <div class="result-value" id="wcPercent">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Working Capital?</h2>
+<p>Working capital is the difference between a company's current assets and current liabilities. It measures a company's short-term financial health and its ability to cover day-to-day operations.</p>
+
+<h2>Working Capital Formulas</h2>
+<div class="formula-box">
+  <p><strong>Working Capital</strong> = Total Current Assets − Total Current Liabilities</p>
+  <p><strong>Current Ratio</strong> = Total Current Assets / Total Current Liabilities</p>
+  <p><strong>Quick Ratio</strong> = (Current Assets − Inventory) / Current Liabilities</p>
+</div>
+
+<h2>Healthy Ratios</h2>
+<p>A current ratio between 1.5 and 3.0 is generally considered healthy. A quick ratio above 1.0 indicates good short-term liquidity without relying on inventory sales. Ratios below 1.0 may signal liquidity risk.</p>
+
+<h2>Managing Working Capital</h2>
+<p>Effective working capital management involves optimising receivables collection, managing inventory levels, and negotiating favourable payment terms with suppliers. Excess working capital ties up cash, while insufficient working capital can lead to operational difficulties.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate profit margins</li>
+  <li><a href="/business/break-even-calculator/">Break-Even Calculator</a> – Find your break-even point</li>
+  <li><a href="/business/operating-margin-calculator/">Operating Margin Calculator</a> – Calculate EBIT margin</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    var cash = getNum("cash") || 0;
+    var receivables = getNum("receivables") || 0;
+    var inventory = getNum("inventory") || 0;
+    var otherAssets = getNum("otherAssets") || 0;
+
+    var payables = getNum("payables") || 0;
+    var shortTermDebt = getNum("shortTermDebt") || 0;
+    var otherLiabilities = getNum("otherLiabilities") || 0;
+
+    var revenue = getNum("revenue") || 0;
+
+    var totalAssets = cash + receivables + inventory + otherAssets;
+    var totalLiabilities = payables + shortTermDebt + otherLiabilities;
+
+    if (totalAssets === 0 && totalLiabilities === 0) {
+      return;
+    }
+
+    var wc = totalAssets - totalLiabilities;
+    var currentRatio = totalLiabilities > 0 ? totalAssets / totalLiabilities : 0;
+    var quickRatio = totalLiabilities > 0 ? (totalAssets - inventory) / totalLiabilities : 0;
+    var wcPercent = revenue > 0 ? (wc / revenue) * 100 : 0;
+
+    var wcEl = document.getElementById("workingCapital");
+    setResult("workingCapital", formatINR(wc));
+    wcEl.className = "result-value " + (wc >= 0 ? "positive" : "negative");
+
+    setResult("currentRatio", formatNumber(currentRatio, 2));
+    setResult("quickRatio", formatNumber(quickRatio, 2));
+    setResult("wcPercent", revenue > 0 ? formatNumber(wcPercent, 2) + "%" : "—");
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("wcResult"); return r ? "Working capital: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+---
+title: "Discount Calculator"
+metaTitle: "Discount Calculator — Price After Discount | figuretools.com"
+metaDescription: "Free discount calculator. Enter original price and discount percentage to find final price and total savings. Perfect for online shopping and sales."
+description: "Calculate the final price after discount and see how much you save. Perfect for online shopping and festive sales."
+icon: ""
+lastUpdated: "2026-03-30"
+category: utility
+permalink: /utility/discount-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="originalPrice">Original Price</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="originalPrice" placeholder="e.g. 2999" min="0" step="any">
+  </div>
+  <span class="error-msg" id="originalPrice-error"></span>
+</div>
+<div class="form-group">
+  <label for="discountPercent">Discount Percentage</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="discountPercent" placeholder="e.g. 20" min="0" max="100" step="any">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="discountPercent-error"></span>
+</div>
+<div class="form-group">
+  <label for="secondDiscount">Additional Discount (optional)</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="secondDiscount" placeholder="e.g. 10" min="0" max="100" step="any">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="input-hint">For stacked discounts (e.g. 20% + 10% off)</span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Final Price</div>
+    <div class="result-value" id="finalPrice">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">You Save</div>
+    <div class="result-value positive" id="savings">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Effective Discount</div>
+    <div class="result-value" id="effectiveDiscount">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Discount Amount</div>
+    <div class="result-value" id="discountAmount">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the Discount Calculator</h2>
+<p>Enter the original price of the product and the discount percentage. Click Calculate to see the final price you pay and the amount you save. You can also enter a second, stacked discount — useful during flash sales where multiple offers apply.</p>
+
+<h2>How is Discount Calculated?</h2>
+<div class="formula-box">
+Discount Amount = Original Price × (Discount % / 100)
+Final Price = Original Price − Discount Amount
+</div>
+<p>For stacked discounts (e.g. 20% + 10%), the second discount applies to the already-reduced price, not the original. So a 20% + 10% discount on ₹1,000 gives ₹720, not ₹700.</p>
+
+<h2>Useful During Indian Festival Sales</h2>
+<p>During Flipkart Big Billion Days, Amazon Great Indian Festival, and Diwali sales, sellers often stack discounts — a base discount plus a bank card offer. This calculator shows you the true effective discount and final price, so you know exactly what you are paying. Use it before checkout to compare deals across platforms.</p>
+
+<h2>Stacked vs Flat Discounts</h2>
+<p>A "flat 30% off" gives a better deal than "20% + 10% off" on the same product. The stacked version gives 28% effective discount, not 30%. Always check the effective discount percentage shown by this tool.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  const pOk = validateNum("originalPrice", { min: 0, required: true });
+  const dOk = validateNum("discountPercent", { min: 0, max: 100, required: true });
+  if (!pOk || !dOk) return;
+
+  const price = getNum("originalPrice");
+  const disc1 = getNum("discountPercent");
+  const disc2Raw = getNum("secondDiscount");
+  const disc2 = isNaN(disc2Raw) ? 0 : disc2Raw;
+
+  let afterFirst = price * (1 - disc1 / 100);
+  let finalPrice = afterFirst * (1 - disc2 / 100);
+  let totalSavings = price - finalPrice;
+  let effectiveDisc = price > 0 ? (totalSavings / price) * 100 : 0;
+
+  setResult("finalPrice", formatCurrency(Math.round(finalPrice)));
+  setResult("savings", formatCurrency(Math.round(totalSavings)));
+  setResult("effectiveDiscount", formatNumber(effectiveDisc, 1) + "%");
+  setResult("discountAmount", formatCurrency(Math.round(totalSavings)));
+
+  var _sf = () => { const saved = document.getElementById("savedAmount"); const final = document.getElementById("finalPrice"); return saved && final ? "You save " + saved.textContent + ". Pay only " + final.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

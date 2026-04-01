@@ -1,0 +1,198 @@
+---
+title: Payback Period Calculator
+metaTitle: "Payback Period Calculator – Equal & Unequal Cash Flows | Free Online Tool"
+metaDescription: "Calculate simple payback period for investments with equal or unequal annual cash flows. Free online payback period calculator with ROI at payback."
+description: "Calculate the payback period for your investment with equal or unequal annual cash flows. Determine how long it takes to recover your initial investment."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/payback-period-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="initialInvestment">Initial Investment (₹)</label>
+  <input type="number" id="initialInvestment" placeholder="e.g. 500000" min="0" step="any" />
+  <span class="error-msg" id="initialInvestmentError"></span>
+</div>
+
+<div class="form-group">
+  <label for="mode">Cash Flow Type</label>
+  <select id="mode" class="select-input" onchange="toggleCashFlowMode()">
+    <option value="equal">Equal Annual Cash Flows</option>
+    <option value="unequal">Unequal Cash Flows</option>
+  </select>
+</div>
+
+<div class="form-group" id="equalGroup">
+  <label for="annualCashFlow">Annual Cash Flow (₹)</label>
+  <input type="number" id="annualCashFlow" placeholder="e.g. 100000" min="0" step="any" />
+  <span class="error-msg" id="annualCashFlowError"></span>
+</div>
+
+<div id="unequalGroup" style="display:none;">
+  <div class="form-group">
+    <label for="cf1">Year 1 Cash Flow (₹)</label>
+    <input type="number" id="cf1" placeholder="e.g. 80000" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf2">Year 2 Cash Flow (₹)</label>
+    <input type="number" id="cf2" placeholder="e.g. 90000" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf3">Year 3 Cash Flow (₹)</label>
+    <input type="number" id="cf3" placeholder="e.g. 100000" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf4">Year 4 Cash Flow (₹)</label>
+    <input type="number" id="cf4" placeholder="e.g. 110000" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf5">Year 5 Cash Flow (₹)</label>
+    <input type="number" id="cf5" placeholder="e.g. 120000" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf6">Year 6 Cash Flow (₹)</label>
+    <input type="number" id="cf6" placeholder="0" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf7">Year 7 Cash Flow (₹)</label>
+    <input type="number" id="cf7" placeholder="0" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf8">Year 8 Cash Flow (₹)</label>
+    <input type="number" id="cf8" placeholder="0" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf9">Year 9 Cash Flow (₹)</label>
+    <input type="number" id="cf9" placeholder="0" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="cf10">Year 10 Cash Flow (₹)</label>
+    <input type="number" id="cf10" placeholder="0" min="0" step="any" />
+  </div>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Payback Period</div>
+    <div class="result-value" id="paybackPeriod">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Cash Flows</div>
+    <div class="result-value" id="totalCashFlows">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">ROI at Payback</div>
+    <div class="result-value" id="roiAtPayback">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is the Payback Period?</h2>
+<p>The payback period is the time it takes for an investment to generate enough cash flows to recover the initial investment cost. It is one of the simplest methods to evaluate capital investment decisions.</p>
+
+<h2>Payback Period Formulas</h2>
+<div class="formula-box">
+  <p><strong>Equal Cash Flows:</strong> Payback Period = Initial Investment / Annual Cash Flow</p>
+  <p><strong>Unequal Cash Flows:</strong> Cumulate annual cash flows until total ≥ investment.</p>
+  <p>Payback = Last full year before recovery + (Remaining amount / Next year's cash flow)</p>
+</div>
+
+<h2>Limitations of Payback Period</h2>
+<p>The payback period ignores the time value of money and cash flows received after the payback point. It should be used alongside other metrics like NPV and IRR for a complete investment analysis.</p>
+
+<h2>When to Use Payback Period</h2>
+<p>It's most useful for quick screening of projects, comparing projects with similar risk profiles, and situations where liquidity is a primary concern.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/roi-calculator/">ROI Calculator</a> – Calculate return on investment</li>
+  <li><a href="/business/break-even-calculator/">Break-Even Calculator</a> – Find your break-even point</li>
+  <li><a href="/business/depreciation-calculator/">Depreciation Calculator</a> – Calculate asset depreciation</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function toggleCashFlowMode() {
+    var mode = getVal("mode");
+    document.getElementById("equalGroup").style.display = mode === "equal" ? "block" : "none";
+    document.getElementById("unequalGroup").style.display = mode === "unequal" ? "block" : "none";
+  }
+
+  function calculate() {
+    var investment = getNum("initialInvestment");
+    var mode = getVal("mode");
+
+    if (!validateNum(investment, "initialInvestmentError", "Initial investment is required")) return;
+    if (investment <= 0) { document.getElementById("initialInvestmentError").textContent = "Investment must be greater than zero"; return; }
+
+    var payback, totalCF;
+
+    if (mode === "equal") {
+      var annualCF = getNum("annualCashFlow");
+      if (!validateNum(annualCF, "annualCashFlowError", "Annual cash flow is required")) return;
+      if (annualCF <= 0) { document.getElementById("annualCashFlowError").textContent = "Cash flow must be greater than zero"; return; }
+
+      payback = investment / annualCF;
+      totalCF = annualCF * Math.ceil(payback);
+    } else {
+      var cashFlows = [];
+      for (var i = 1; i <= 10; i++) {
+        var cf = getNum("cf" + i) || 0;
+        if (cf > 0) cashFlows.push(cf);
+        else if (cashFlows.length > 0 || i <= 1) cashFlows.push(0);
+        else break;
+      }
+
+      if (cashFlows.length === 0 || cashFlows.every(function(v) { return v === 0; })) {
+        setResult("paybackPeriod", "No cash flows entered");
+        show("resultsCard");
+        return;
+      }
+
+      var cumulative = 0;
+      payback = null;
+      for (var j = 0; j < cashFlows.length; j++) {
+        cumulative += cashFlows[j];
+        if (cumulative >= investment) {
+          var excess = cumulative - investment;
+          payback = j + 1 - (cashFlows[j] > 0 ? excess / cashFlows[j] : 0);
+          break;
+        }
+      }
+
+      totalCF = cumulative;
+      if (payback === null) {
+        setResult("paybackPeriod", "Not recovered within " + cashFlows.length + " years");
+        setResult("totalCashFlows", formatINR(totalCF));
+        setResult("roiAtPayback", "—");
+        show("resultsCard");
+        var _sf = () => { const r = document.getElementById("paybackResult"); return r ? "Payback period: " + r.textContent + "." : ""; };
+        setResult("resultSummary", _sf());
+        scrollToResults();
+        return;
+      }
+    }
+
+    var roiAtPayback = ((totalCF - investment) / investment) * 100;
+
+    setResult("paybackPeriod", formatNumber(payback, 2) + " years");
+    setResult("totalCashFlows", formatINR(totalCF));
+    setResult("roiAtPayback", formatNumber(roiAtPayback, 2) + "%");
+
+    show("resultsCard");
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

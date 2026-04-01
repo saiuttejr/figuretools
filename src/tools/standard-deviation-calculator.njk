@@ -1,0 +1,131 @@
+---
+title: Standard Deviation Calculator
+metaTitle: Standard Deviation Calculator - SD, Variance, Mean | Free Online Tool
+metaDescription: Calculate population and sample standard deviation, variance, mean, sum, count, and range. Free online statistics calculator for data analysis.
+description: Calculate population and sample standard deviation, variance, mean, count, sum, and range for any dataset.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/standard-deviation-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="numbers">Enter Numbers</label>
+    <textarea id="numbers" class="text-input" rows="4" placeholder="Enter numbers separated by commas or spaces"></textarea>
+    <span class="error-msg" id="numbersError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Population Standard Deviation (σ)</span>
+        <span class="result-value" id="popSDResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Sample Standard Deviation (s)</span>
+        <span class="result-value" id="sampleSDResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Population Variance (σ²)</span>
+        <span class="result-value" id="popVarResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Sample Variance (s²)</span>
+        <span class="result-value" id="sampleVarResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Mean</span>
+        <span class="result-value" id="meanResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Count</span>
+        <span class="result-value" id="countResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Sum</span>
+        <span class="result-value" id="sumResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Range</span>
+        <span class="result-value" id="rangeResult">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is Standard Deviation?</h2>
+<p><strong>Standard deviation</strong> measures the amount of variation or dispersion in a set of values. A low standard deviation means data points are close to the mean, while a high standard deviation indicates data is spread out.</p>
+
+<h2>Population vs Sample Standard Deviation</h2>
+<p>Use <strong>population SD (σ)</strong> when you have data for the entire population. Use <strong>sample SD (s)</strong> when working with a sample from a larger population.</p>
+<div class="formula-box">
+    Population Variance: σ² = Σ(xᵢ − μ)² / N<br>
+    Sample Variance: s² = Σ(xᵢ − x̄)² / (N − 1)<br>
+    Standard Deviation = √Variance
+</div>
+<p>The sample variance divides by (N − 1) instead of N to correct for bias — this is known as <strong>Bessel's correction</strong>.</p>
+
+<h2>Interpreting Standard Deviation</h2>
+<p>In a normal distribution, approximately 68% of values fall within ±1 SD of the mean, 95% within ±2 SD, and 99.7% within ±3 SD. This is known as the <strong>68-95-99.7 rule</strong>.</p>
+
+<h2>Related Tools</h2>
+<p>For basic averages, use our <a href="/math/average-calculator/">Average Calculator</a>. For counting arrangements, try the <a href="/math/permutation-combination-calculator/">Permutation & Combination Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+    var raw = document.getElementById("numbers").value.trim();
+    if (!raw) {
+        document.getElementById("numbersError").textContent = "Please enter at least two numbers.";
+        return;
+    }
+    document.getElementById("numbersError").textContent = "";
+
+    var nums = raw.split(/[\s,]+/).map(function(s) { return s.trim(); }).filter(function(s) { return s !== "" && !isNaN(Number(s)); }).map(Number);
+
+    if (nums.length < 2) {
+        document.getElementById("numbersError").textContent = "Please enter at least 2 valid numbers.";
+        return;
+    }
+
+    var n = nums.length;
+    var sum = nums.reduce(function(a, b) { return a + b; }, 0);
+    var mean = sum / n;
+
+    var sumSqDiff = nums.reduce(function(acc, val) {
+        return acc + Math.pow(val - mean, 2);
+    }, 0);
+
+    var popVar = sumSqDiff / n;
+    var sampleVar = sumSqDiff / (n - 1);
+    var popSD = Math.sqrt(popVar);
+    var sampleSD = Math.sqrt(sampleVar);
+
+    nums.sort(function(a, b) { return a - b; });
+    var range = nums[n - 1] - nums[0];
+
+    setResult("popSDResult", formatNumber(popSD, 6));
+    setResult("sampleSDResult", formatNumber(sampleSD, 6));
+    setResult("popVarResult", formatNumber(popVar, 6));
+    setResult("sampleVarResult", formatNumber(sampleVar, 6));
+    setResult("meanResult", formatNumber(mean, 6));
+    setResult("countResult", n);
+    setResult("sumResult", formatNumber(sum, 4));
+    setResult("rangeResult", formatNumber(range, 4));
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("sdResult"); return r ? "Standard deviation: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

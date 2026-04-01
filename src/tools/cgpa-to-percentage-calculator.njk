@@ -1,0 +1,190 @@
+---
+title: CGPA to Percentage Calculator
+metaTitle: "CGPA to Percentage Calculator: CBSE, VTU, Anna University & More"
+metaDescription: "Convert CGPA to percentage for CBSE, VTU, Anna University, Mumbai University with official formulas. Free online CGPA to percentage converter."
+description: "Convert your CGPA to percentage instantly using official university formulas for CBSE, VTU, Anna University, Mumbai University, and custom scales."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/cgpa-to-percentage-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="cgpa">CGPA</label>
+  <input type="number" id="cgpa" min="0" max="10" step="0.01" placeholder="e.g. 8.5" required>
+  <span class="error-msg" id="cgpaError"></span>
+</div>
+<div class="form-group">
+  <label for="board">Board / University</label>
+  <select id="board" class="select-input">
+    <option value="CBSE">CBSE</option>
+    <option value="VTU">VTU</option>
+    <option value="Anna">Anna University</option>
+    <option value="Mumbai">Mumbai University</option>
+    <option value="Custom">Custom</option>
+  </select>
+</div>
+<div class="form-group" id="customMultiplierGroup" style="display:none;">
+  <label for="customMultiplier">Custom Multiplier</label>
+  <input type="number" id="customMultiplier" min="0.1" step="0.01" placeholder="e.g. 9.5">
+  <span class="error-msg" id="customMultiplierError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Percentage</div>
+    <div class="result-value" id="percentageResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Formula Used</div>
+    <div class="result-value" id="formulaResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Grade Equivalent</div>
+    <div class="result-value" id="gradeResult">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>How to Convert CGPA to Percentage</h2>
+  <p>CGPA (Cumulative Grade Point Average) is a grading system used by many Indian universities and boards. Converting CGPA to percentage depends on the specific formula prescribed by each board or university. Our calculator supports the most popular Indian boards and universities.</p>
+</section>
+
+<section>
+  <h2>CGPA to Percentage Formulas by Board</h2>
+
+  <div class="formula-box">
+    <strong>CBSE:</strong> Percentage = CGPA × 9.5
+  </div>
+  <p>The Central Board of Secondary Education (CBSE) uses a standard multiplier of 9.5 to convert CGPA to percentage. This is the most widely known formula in India.</p>
+
+  <div class="formula-box">
+    <strong>VTU:</strong> Percentage = CGPA × 10 − 7.5
+  </div>
+  <p>Visvesvaraya Technological University (VTU) uses a linear conversion formula where the percentage is derived by multiplying CGPA by 10 and subtracting 7.5.</p>
+
+  <div class="formula-box">
+    <strong>Anna University:</strong> Percentage = CGPA × 10
+  </div>
+  <p>Anna University follows a straightforward conversion: simply multiply your CGPA by 10 to get the equivalent percentage.</p>
+
+  <div class="formula-box">
+    <strong>Mumbai University:</strong> Percentage ≈ CGPA × 8.8 + 2
+  </div>
+  <p>Mumbai University uses an approximate conversion formula. This is an estimated conversion and may vary slightly across different departments.</p>
+</section>
+
+<section>
+  <h2>Grade Equivalent Table</h2>
+  <p>Based on your converted percentage, you can determine the equivalent letter grade:</p>
+  <ul>
+    <li><strong>A+:</strong> 90% and above — Outstanding</li>
+    <li><strong>A:</strong> 80% – 89% — Excellent</li>
+    <li><strong>B+:</strong> 70% – 79% — Very Good</li>
+    <li><strong>B:</strong> 60% – 69% — Good</li>
+    <li><strong>C:</strong> 50% – 59% — Average</li>
+    <li><strong>D:</strong> 40% – 49% — Below Average</li>
+    <li><strong>F:</strong> Below 40% — Fail</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Frequently Asked Questions</h2>
+  <p><strong>Is the CGPA to percentage formula the same for all universities?</strong><br>
+  No, each university or board has its own prescribed formula. Always verify with your institution's official guidelines.</p>
+  <p><strong>Can I use this for SGPA conversion?</strong><br>
+  This calculator is designed for CGPA. SGPA (Semester GPA) can be converted similarly, but the result would represent a single semester's percentage rather than the cumulative one.</p>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/percentage-to-cgpa-calculator/">Percentage to CGPA Calculator</a> — Reverse conversion from percentage to CGPA</li>
+    <li><a href="/education/gpa-calculator/">GPA Calculator</a> — Calculate GPA on 4.0 or 10.0 scale</li>
+    <li><a href="/education/marks-percentage-calculator/">Marks Percentage Calculator</a> — Convert marks to percentage</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  const boardSelect = document.getElementById("board");
+  const customGroup = document.getElementById("customMultiplierGroup");
+
+  boardSelect.addEventListener("change", function() {
+    if (this.value === "Custom") {
+      show(customGroup);
+    } else {
+      hide(customGroup);
+    }
+  });
+
+  function getGrade(percentage) {
+    if (percentage >= 90) return "A+ (Outstanding)";
+    if (percentage >= 80) return "A (Excellent)";
+    if (percentage >= 70) return "B+ (Very Good)";
+    if (percentage >= 60) return "B (Good)";
+    if (percentage >= 50) return "C (Average)";
+    if (percentage >= 40) return "D (Below Average)";
+    return "F (Fail)";
+  }
+
+  function calculate() {
+    const cgpa = getNum("cgpa");
+    const board = getVal("board");
+
+    if (!validateNum(cgpa, 0, 10, "cgpaError", "CGPA must be between 0 and 10")) return;
+
+    if (board === "Custom") {
+      const multiplier = getNum("customMultiplier");
+      if (!validateNum(multiplier, 0.1, 100, "customMultiplierError", "Enter a valid multiplier")) return;
+    }
+
+    let percentage, formula;
+
+    switch (board) {
+      case "CBSE":
+        percentage = cgpa * 9.5;
+        formula = "CGPA × 9.5";
+        break;
+      case "VTU":
+        percentage = cgpa * 10 - 7.5;
+        formula = "CGPA × 10 − 7.5";
+        break;
+      case "Anna":
+        percentage = cgpa * 10;
+        formula = "CGPA × 10";
+        break;
+      case "Mumbai":
+        percentage = cgpa * 8.8 + 2;
+        formula = "CGPA × 8.8 + 2 (approx)";
+        break;
+      case "Custom":
+        const multiplier = getNum("customMultiplier");
+        percentage = cgpa * multiplier;
+        formula = "CGPA × " + multiplier;
+        break;
+    }
+
+    percentage = Math.max(0, Math.min(100, percentage));
+
+    setResult("percentageResult", formatNumber(percentage) + "%");
+    setResult("formulaResult", formula);
+    setResult("gradeResult", getGrade(percentage));
+    var _sf = () => { const r = document.getElementById("percentResult"); return r ? "Equivalent percentage: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

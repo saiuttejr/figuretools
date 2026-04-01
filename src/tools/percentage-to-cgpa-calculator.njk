@@ -1,0 +1,182 @@
+---
+title: Percentage to CGPA Calculator
+metaTitle: "Percentage to CGPA Calculator: Convert for CBSE, VTU, Anna & More"
+metaDescription: "Convert percentage to CGPA for CBSE, VTU, Anna University, Mumbai University. Free reverse CGPA converter with official formulas."
+description: "Convert your percentage to CGPA instantly using official reverse formulas for CBSE, VTU, Anna University, Mumbai University, and custom scales."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/percentage-to-cgpa-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="percentage">Percentage (%)</label>
+  <input type="number" id="percentage" min="0" max="100" step="0.01" placeholder="e.g. 85" required>
+  <span class="error-msg" id="percentageError"></span>
+</div>
+<div class="form-group">
+  <label for="board">Board / University</label>
+  <select id="board" class="select-input">
+    <option value="CBSE">CBSE</option>
+    <option value="VTU">VTU</option>
+    <option value="Anna">Anna University</option>
+    <option value="Mumbai">Mumbai University</option>
+    <option value="Custom">Custom</option>
+  </select>
+</div>
+<div class="form-group" id="customDivisorGroup" style="display:none;">
+  <label for="customDivisor">Custom Divisor</label>
+  <input type="number" id="customDivisor" min="0.1" step="0.01" placeholder="e.g. 9.5">
+  <span class="error-msg" id="customDivisorError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">CGPA</div>
+    <div class="result-value" id="cgpaResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Formula Used</div>
+    <div class="result-value" id="formulaResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Grade</div>
+    <div class="result-value" id="gradeResult">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>How to Convert Percentage to CGPA</h2>
+  <p>Converting percentage back to CGPA is useful when you need to report your grades in the CGPA format. The conversion uses the inverse of the formula prescribed by each board or university.</p>
+</section>
+
+<section>
+  <h2>Percentage to CGPA Formulas</h2>
+
+  <div class="formula-box">
+    <strong>CBSE:</strong> CGPA = Percentage / 9.5
+  </div>
+  <p>For CBSE students, simply divide your percentage by 9.5 to get the equivalent CGPA.</p>
+
+  <div class="formula-box">
+    <strong>VTU:</strong> CGPA = (Percentage + 7.5) / 10
+  </div>
+  <p>VTU's reverse formula adds 7.5 to your percentage and divides by 10.</p>
+
+  <div class="formula-box">
+    <strong>Anna University:</strong> CGPA = Percentage / 10
+  </div>
+  <p>Anna University uses a simple division by 10 for the reverse conversion.</p>
+
+  <div class="formula-box">
+    <strong>Mumbai University:</strong> CGPA ≈ (Percentage − 2) / 8.8
+  </div>
+  <p>Mumbai University's approximate reverse formula subtracts 2 from the percentage and divides by 8.8.</p>
+</section>
+
+<section>
+  <h2>When Do You Need This Conversion?</h2>
+  <p>Many students need to convert their percentage to CGPA when:</p>
+  <ul>
+    <li>Applying to universities that require CGPA format</li>
+    <li>Filling out competitive exam applications</li>
+    <li>Comparing grades across different grading systems</li>
+    <li>International university applications requiring GPA/CGPA</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator</a> — Forward conversion from CGPA to percentage</li>
+    <li><a href="/education/marks-percentage-calculator/">Marks Percentage Calculator</a> — Convert marks to percentage</li>
+    <li><a href="/education/gpa-calculator/">GPA Calculator</a> — Calculate GPA on 4.0 or 10.0 scale</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  const boardSelect = document.getElementById("board");
+  const customGroup = document.getElementById("customDivisorGroup");
+
+  boardSelect.addEventListener("change", function() {
+    if (this.value === "Custom") {
+      show(customGroup);
+    } else {
+      hide(customGroup);
+    }
+  });
+
+  function getGrade(cgpa, scale) {
+    if (scale === 10) {
+      if (cgpa >= 9) return "A+ (Outstanding)";
+      if (cgpa >= 8) return "A (Excellent)";
+      if (cgpa >= 7) return "B+ (Very Good)";
+      if (cgpa >= 6) return "B (Good)";
+      if (cgpa >= 5) return "C (Average)";
+      if (cgpa >= 4) return "D (Below Average)";
+      return "F (Fail)";
+    }
+    return "-";
+  }
+
+  function calculate() {
+    const percentage = getNum("percentage");
+    const board = getVal("board");
+
+    if (!validateNum(percentage, 0, 100, "percentageError", "Percentage must be between 0 and 100")) return;
+
+    if (board === "Custom") {
+      const divisor = getNum("customDivisor");
+      if (!validateNum(divisor, 0.1, 100, "customDivisorError", "Enter a valid divisor")) return;
+    }
+
+    let cgpa, formula;
+
+    switch (board) {
+      case "CBSE":
+        cgpa = percentage / 9.5;
+        formula = "Percentage / 9.5";
+        break;
+      case "VTU":
+        cgpa = (percentage + 7.5) / 10;
+        formula = "(Percentage + 7.5) / 10";
+        break;
+      case "Anna":
+        cgpa = percentage / 10;
+        formula = "Percentage / 10";
+        break;
+      case "Mumbai":
+        cgpa = (percentage - 2) / 8.8;
+        formula = "(Percentage − 2) / 8.8 (approx)";
+        break;
+      case "Custom":
+        const divisor = getNum("customDivisor");
+        cgpa = percentage / divisor;
+        formula = "Percentage / " + divisor;
+        break;
+    }
+
+    cgpa = Math.max(0, Math.min(10, cgpa));
+
+    setResult("cgpaResult", formatNumber(cgpa));
+    setResult("formulaResult", formula);
+    setResult("gradeResult", getGrade(cgpa, 10));
+    var _sf = () => { const r = document.getElementById("cgpaResult"); return r ? "Equivalent CGPA: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{# Reusable category page grid — expects: categoryId, tools, categories #}
+{% set cat = categories | findCategory(categoryId) %}
+{% set catTools = tools | byCategory(categoryId) %}
+
+<div class="cat-hero">
+  <span class="category-label">{{ cat.tagline }}</span>
+  <h1>{{ cat.label }}</h1>
+  <p>{{ cat.description }} <strong>{{ catTools | length }}</strong> tools available.</p>
+</div>
+
+{% if cat.longDescription %}
+<p class="category-intro">{{ cat.longDescription }}</p>
+{% endif %}
+
+{% if cat.subcategories and cat.subcategories | length > 0 %}
+  {% for sub in cat.subcategories %}
+    {% set subTools = [] %}
+    {% for tool in catTools %}
+      {% if tool.subcategory == sub %}
+        {% set subTools = (subTools.push(tool), subTools) %}
+      {% endif %}
+    {% endfor %}
+    {% if subTools | length > 0 %}
+    <section class="cat-subcategory" id="{{ sub | lower | replace(' ', '-') | replace('&', 'and') }}">
+      <h2 class="cat-subcategory-title">{{ sub }}</h2>
+      <div class="cat-grid">
+        {% for tool in subTools %}
+        <a href="/{{ tool.category }}/{{ tool.slug }}/" class="cat-card">
+          <h3>{{ tool.shortTitle or tool.title }}</h3>
+          <p>{{ tool.description | truncate(100) }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  {% endfor %}
+{% else %}
+  <div class="cat-grid">
+    {% for tool in catTools %}
+    <a href="/{{ tool.category }}/{{ tool.slug }}/" class="cat-card">
+      <h3>{{ tool.shortTitle or tool.title }}</h3>
+      <p>{{ tool.description | truncate(100) }}</p>
+    </a>
+    {% endfor %}
+  </div>
+{% endif %}

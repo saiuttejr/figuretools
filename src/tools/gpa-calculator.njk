@@ -1,0 +1,243 @@
+---
+title: GPA Calculator
+metaTitle: "GPA Calculator: Calculate GPA on 4.0 and 10.0 Scale"
+metaDescription: "Calculate your GPA on 4.0 or 10.0 scale with multiple subjects and credits. Free online GPA calculator for college and university students."
+description: "Calculate your GPA on 4.0 or 10.0 scale by entering grades and credits for each subject. Supports up to 8 subjects with automatic credit-weighted calculation."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/gpa-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<fieldset class="tool-fieldset">
+  <legend>Scale</legend>
+  <div class="form-group">
+    <label for="scale">Grading Scale</label>
+    <select id="scale" class="select-input">
+      <option value="4">4.0 Scale</option>
+      <option value="10">10.0 Scale</option>
+    </select>
+  </div>
+</fieldset>
+
+<fieldset class="tool-fieldset">
+  <legend>Subjects</legend>
+  <div id="subjectRows">
+  <div class="form-group subject-row" data-row="1">
+    <label>Subject 1</label>
+    <input type="text" id="subName1" placeholder="Subject name (optional)" class="subject-name-input">
+    <select id="grade1" class="select-input grade-select"></select>
+    <input type="number" id="credits1" min="1" max="20" step="1" placeholder="Credits" required>
+    <span class="error-msg" id="credits1Error"></span>
+  </div>
+  <div class="form-group subject-row" data-row="2">
+    <label>Subject 2</label>
+    <input type="text" id="subName2" placeholder="Subject name (optional)" class="subject-name-input">
+    <select id="grade2" class="select-input grade-select"></select>
+    <input type="number" id="credits2" min="1" max="20" step="1" placeholder="Credits" required>
+    <span class="error-msg" id="credits2Error"></span>
+  </div>
+  <div class="form-group subject-row" data-row="3">
+    <label>Subject 3</label>
+    <input type="text" id="subName3" placeholder="Subject name (optional)" class="subject-name-input">
+    <select id="grade3" class="select-input grade-select"></select>
+    <input type="number" id="credits3" min="1" max="20" step="1" placeholder="Credits" required>
+    <span class="error-msg" id="credits3Error"></span>
+  </div>
+  <div class="form-group subject-row" data-row="4">
+    <label>Subject 4</label>
+    <input type="text" id="subName4" placeholder="Subject name (optional)" class="subject-name-input">
+    <select id="grade4" class="select-input grade-select"></select>
+    <input type="number" id="credits4" min="1" max="20" step="1" placeholder="Credits" required>
+    <span class="error-msg" id="credits4Error"></span>
+  </div>
+  <div class="form-group subject-row" data-row="5" style="display:none;">
+    <label>Subject 5</label>
+    <input type="text" id="subName5" placeholder="Subject name (optional)" class="subject-name-input">
+    <select id="grade5" class="select-input grade-select"></select>
+    <input type="number" id="credits5" min="1" max="20" step="1" placeholder="Credits">
+    <span class="error-msg" id="credits5Error"></span>
+  </div>
+  <div class="form-group subject-row" data-row="6" style="display:none;">
+    <label>Subject 6</label>
+    <input type="text" id="subName6" placeholder="Subject name (optional)" class="subject-name-input">
+    <select id="grade6" class="select-input grade-select"></select>
+    <input type="number" id="credits6" min="1" max="20" step="1" placeholder="Credits">
+    <span class="error-msg" id="credits6Error"></span>
+  </div>
+  <div class="form-group subject-row" data-row="7" style="display:none;">
+    <label>Subject 7</label>
+    <input type="text" id="subName7" placeholder="Subject name (optional)" class="subject-name-input">
+    <select id="grade7" class="select-input grade-select"></select>
+    <input type="number" id="credits7" min="1" max="20" step="1" placeholder="Credits">
+    <span class="error-msg" id="credits7Error"></span>
+  </div>
+  <div class="form-group subject-row" data-row="8" style="display:none;">
+    <label>Subject 8</label>
+    <input type="text" id="subName8" placeholder="Subject name (optional)" class="subject-name-input">
+    <select id="grade8" class="select-input grade-select"></select>
+    <input type="number" id="credits8" min="1" max="20" step="1" placeholder="Credits">
+    <span class="error-msg" id="credits8Error"></span>
+  </div>
+</div>
+
+<button type="button" id="addSubjectBtn" class="btn btn-secondary" style="margin-bottom:1rem;">+ Add Subject</button>
+</fieldset>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">GPA</div>
+    <div class="result-value" id="gpaResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Credits</div>
+    <div class="result-value" id="totalCreditsResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Grade Points</div>
+    <div class="result-value" id="totalGradePointsResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Subjects Counted</div>
+    <div class="result-value" id="subjectsCountResult">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>How to Calculate GPA</h2>
+  <p>GPA (Grade Point Average) is calculated by dividing the total grade points earned by the total credits attempted. Each subject's grade point is multiplied by its credit hours to get quality points.</p>
+  <div class="formula-box">
+    GPA = Σ (Grade Point × Credits) / Σ Credits
+  </div>
+</section>
+
+<section>
+  <h2>4.0 Scale vs 10.0 Scale</h2>
+  <p>The <strong>4.0 scale</strong> is commonly used in the United States, Canada, and many international universities. The <strong>10.0 scale</strong> is widely used in Indian universities and follows the AICTE/UGC grading system.</p>
+  <p>On the 4.0 scale, an A or A+ is worth 4.0 points, while on the 10.0 scale, an O (Outstanding) grade is worth 10 points.</p>
+</section>
+
+<section>
+  <h2>Grade Point Values</h2>
+  <p><strong>4.0 Scale:</strong> A+ = 4.0, A = 4.0, A- = 3.7, B+ = 3.3, B = 3.0, B- = 2.7, C+ = 2.3, C = 2.0, C- = 1.7, D = 1.0, F = 0.0</p>
+  <p><strong>10.0 Scale:</strong> O = 10, A+ = 9, A = 8, B+ = 7, B = 6, C = 5, P = 4, F = 0</p>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator</a> — Convert CGPA to percentage</li>
+    <li><a href="/education/grade-calculator/">Grade Calculator</a> — Calculate weighted grade average</li>
+    <li><a href="/education/marks-percentage-calculator/">Marks Percentage Calculator</a> — Convert marks to percentage</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  const grades4 = [
+    { label: "A+ (4.0)", value: 4.0 },
+    { label: "A (4.0)", value: 4.0 },
+    { label: "A- (3.7)", value: 3.7 },
+    { label: "B+ (3.3)", value: 3.3 },
+    { label: "B (3.0)", value: 3.0 },
+    { label: "B- (2.7)", value: 2.7 },
+    { label: "C+ (2.3)", value: 2.3 },
+    { label: "C (2.0)", value: 2.0 },
+    { label: "C- (1.7)", value: 1.7 },
+    { label: "D (1.0)", value: 1.0 },
+    { label: "F (0.0)", value: 0.0 }
+  ];
+
+  const grades10 = [
+    { label: "O (10)", value: 10 },
+    { label: "A+ (9)", value: 9 },
+    { label: "A (8)", value: 8 },
+    { label: "B+ (7)", value: 7 },
+    { label: "B (6)", value: 6 },
+    { label: "C (5)", value: 5 },
+    { label: "P (4)", value: 4 },
+    { label: "F (0)", value: 0 }
+  ];
+
+  let visibleSubjects = 4;
+
+  function populateGrades() {
+    const scale = getVal("scale");
+    const gradeList = scale === "4" ? grades4 : grades10;
+    const selects = document.querySelectorAll(".grade-select");
+    selects.forEach(function(sel) {
+      const currentVal = sel.value;
+      sel.innerHTML = "";
+      gradeList.forEach(function(g) {
+        const opt = document.createElement("option");
+        opt.value = g.value;
+        opt.textContent = g.label;
+        sel.appendChild(opt);
+      });
+    });
+  }
+
+  populateGrades();
+
+  document.getElementById("scale").addEventListener("change", populateGrades);
+
+  document.getElementById("addSubjectBtn").addEventListener("click", function() {
+    if (visibleSubjects < 8) {
+      visibleSubjects++;
+      const row = document.querySelector('[data-row="' + visibleSubjects + '"]');
+      if (row) show(row);
+    }
+    if (visibleSubjects >= 8) hide(this);
+  });
+
+  function calculate() {
+    let totalGradePoints = 0;
+    let totalCredits = 0;
+    let subjectsCounted = 0;
+
+    for (let i = 1; i <= visibleSubjects; i++) {
+      const creditsEl = document.getElementById("credits" + i);
+      const gradeEl = document.getElementById("grade" + i);
+      if (!creditsEl || !gradeEl) continue;
+
+      const credits = parseFloat(creditsEl.value);
+      if (isNaN(credits) || credits <= 0) continue;
+
+      const gradePoint = parseFloat(gradeEl.value);
+      totalGradePoints += gradePoint * credits;
+      totalCredits += credits;
+      subjectsCounted++;
+    }
+
+    if (subjectsCounted === 0) {
+      setResult("gpaResult", "-");
+      setResult("totalCreditsResult", "-");
+      setResult("totalGradePointsResult", "-");
+      setResult("subjectsCountResult", "-");
+      return;
+    }
+
+    const gpa = totalGradePoints / totalCredits;
+
+    setResult("gpaResult", formatNumber(gpa));
+    setResult("totalCreditsResult", totalCredits);
+    setResult("totalGradePointsResult", formatNumber(totalGradePoints));
+    setResult("subjectsCountResult", subjectsCounted);
+    var _sf = () => { const r = document.getElementById("gpaResult"); return r ? "Your GPA: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

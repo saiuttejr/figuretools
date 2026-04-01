@@ -1,0 +1,147 @@
+---
+title: Date Formatter
+metaTitle: "Date Formatter – Convert Date to Multiple Formats Instantly"
+metaDescription: "Convert any date into 10+ formats including Indian, ISO, US, European, RFC 2822, and relative formats. Free online date format converter."
+description: "Display any date in multiple formats at once — Indian, ISO 8601, US, European, full text, relative, and RFC 2822."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/date-formatter/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="inputDate">Select Date</label>
+  <input type="date" id="inputDate" required>
+  <span class="error-msg" id="inputDateError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">DD/MM/YYYY (Indian)</div>
+    <div class="result-value" id="fmtIndian1">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">DD-MM-YYYY</div>
+    <div class="result-value" id="fmtIndian2">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">DD MMM YYYY</div>
+    <div class="result-value" id="fmtIndian3">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">DD MMMM YYYY</div>
+    <div class="result-value" id="fmtIndian4">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">ISO 8601 (YYYY-MM-DD)</div>
+    <div class="result-value" id="fmtISO">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">MM/DD/YYYY (US)</div>
+    <div class="result-value" id="fmtUS1">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">MMMM DD, YYYY (US Long)</div>
+    <div class="result-value" id="fmtUS2">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">DD.MM.YYYY (European)</div>
+    <div class="result-value" id="fmtEU">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Full (Day, DD Month YYYY)</div>
+    <div class="result-value" id="fmtFull">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Relative</div>
+    <div class="result-value" id="fmtRelative">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">RFC 2822</div>
+    <div class="result-value" id="fmtRFC">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Why Date Formats Matter</h2>
+<p>Different countries and systems use different date formats. India and the UK use DD/MM/YYYY, the US uses MM/DD/YYYY, and international standards use ISO 8601 (YYYY-MM-DD). Confusion between formats can cause errors in documents, software, and communication.</p>
+
+<div class="formula-box">
+  <strong>ISO 8601:</strong> YYYY-MM-DD (unambiguous, machine-friendly)<br>
+  <strong>Indian Standard:</strong> DD/MM/YYYY<br>
+  <strong>US Standard:</strong> MM/DD/YYYY
+</div>
+
+<h2>About ISO 8601</h2>
+<p>ISO 8601 is the international standard for date and time representation. It uses the format YYYY-MM-DD, which sorts correctly as text and eliminates ambiguity. It is widely used in databases, APIs, and international communication.</p>
+
+<h2>RFC 2822 Format</h2>
+<p>RFC 2822 defines the date format used in email headers and HTTP headers. It looks like "Mon, 15 Jan 2025 00:00:00 +0530" and includes the day of the week and timezone offset.</p>
+
+<h2>Related Tools</h2>
+<p>Find the day of the week for any date with the <a href="/datetime/date-to-day-converter/">Date to Day Converter</a>. Convert Unix timestamps using the <a href="/datetime/unix-timestamp-converter/">Unix Timestamp Converter</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  var dateVal = document.getElementById("inputDate").value;
+  if (!dateVal) { document.getElementById("inputDateError").textContent = "Please select a date"; return; }
+  document.getElementById("inputDateError").textContent = "";
+
+  var d = new Date(dateVal + "T00:00:00");
+  var dd = d.getDate();
+  var mm = d.getMonth();
+  var yyyy = d.getFullYear();
+  var dow = d.getDay();
+
+  var pad = function(n) { return n < 10 ? "0" + n : "" + n; };
+
+  var monthShort = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var monthLong = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var dayShort = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+  setResult("fmtIndian1", pad(dd) + "/" + pad(mm + 1) + "/" + yyyy);
+  setResult("fmtIndian2", pad(dd) + "-" + pad(mm + 1) + "-" + yyyy);
+  setResult("fmtIndian3", pad(dd) + " " + monthShort[mm] + " " + yyyy);
+  setResult("fmtIndian4", pad(dd) + " " + monthLong[mm] + " " + yyyy);
+  setResult("fmtISO", yyyy + "-" + pad(mm + 1) + "-" + pad(dd));
+  setResult("fmtUS1", pad(mm + 1) + "/" + pad(dd) + "/" + yyyy);
+  setResult("fmtUS2", monthLong[mm] + " " + pad(dd) + ", " + yyyy);
+  setResult("fmtEU", pad(dd) + "." + pad(mm + 1) + "." + yyyy);
+  setResult("fmtFull", dayNames[dow] + ", " + dd + " " + monthLong[mm] + " " + yyyy);
+
+  // Relative
+  var now = new Date();
+  now.setHours(0,0,0,0);
+  var diffDays = Math.round((d - now) / 86400000);
+  var relStr;
+  if (diffDays === 0) relStr = "Today";
+  else if (diffDays === 1) relStr = "Tomorrow";
+  else if (diffDays === -1) relStr = "Yesterday";
+  else if (diffDays > 1) relStr = "In " + diffDays + " days";
+  else relStr = Math.abs(diffDays) + " days ago";
+  setResult("fmtRelative", relStr);
+
+  // RFC 2822
+  var rfc = dayShort[dow] + ", " + pad(dd) + " " + monthShort[mm] + " " + yyyy + " 00:00:00 +0530";
+  setResult("fmtRFC", rfc);
+
+  show("resultsCard");
+  var _sf = () => { return "Date formatted."; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

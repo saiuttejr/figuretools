@@ -1,0 +1,115 @@
+---
+title: "Gratuity Calculator"
+metaTitle: "Gratuity Calculator – Calculate Gratuity Amount & Tax Online"
+metaDescription: "Free gratuity calculator for Indian employees. Estimate gratuity amount, tax-exempt portion and taxable gratuity based on last drawn salary and years of service."
+description: "Calculate gratuity amount, tax-exempt portion and taxable gratuity based on your last drawn basic salary and years of service under the Payment of Gratuity Act."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/gratuity-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="lastBasic">Last Drawn Basic + DA (Monthly)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="lastBasic" placeholder="e.g. 50000" min="1" step="500">
+  </div>
+  <span class="error-msg" id="lastBasic-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="yearsOfService">Years of Service</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="yearsOfService" placeholder="e.g. 10" min="5" max="50" step="1">
+    <span class="input-unit-right">yrs</span>
+  </div>
+  <span class="error-msg" id="yearsOfService-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Gratuity Amount</span>
+    <span class="result-value" id="gratuityAmount">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Tax Exempt Amount</span>
+    <span class="result-value" id="exemptAmount">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Taxable Amount</span>
+    <span class="result-value" id="taxableAmount">—</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the Gratuity Calculator</h2>
+<p>Enter your last drawn monthly basic salary (including Dearness Allowance) and your total years of service. The calculator will compute your gratuity, show the tax-exempt portion and the taxable amount.</p>
+
+<h2>What Is Gratuity?</h2>
+<p>Gratuity is a lump sum payment made by an employer to an employee as a token of appreciation for services rendered. Under the Payment of Gratuity Act, 1972, it is mandatory for establishments with 10 or more employees. You become eligible after completing 5 years of continuous service (4 years and 240 days is sometimes considered).</p>
+
+<h2>Gratuity Formula</h2>
+<p>For employees covered under the Payment of Gratuity Act:</p>
+<p><strong>Gratuity = (Last Drawn Basic + DA) × 15 × Years of Service ÷ 26</strong></p>
+<ul>
+  <li><strong>15</strong> represents 15 days' wages for each year of service.</li>
+  <li><strong>26</strong> represents the working days in a month (excluding 4 Sundays).</li>
+  <li>Service of more than 6 months in the last year is rounded up to the next full year.</li>
+</ul>
+
+<h2>Tax Treatment of Gratuity</h2>
+<ul>
+  <li><strong>Government employees:</strong> Gratuity is fully exempt from tax.</li>
+  <li><strong>Private employees (covered under Act):</strong> Exempt up to the least of — (a) actual gratuity received, (b) ₹20,00,000, or (c) 15 days' salary × years of service.</li>
+  <li>Any amount exceeding the exemption limit is taxable as "Income from Salary".</li>
+</ul>
+
+<h2>Tips & Related Calculators</h2>
+<ul>
+  <li>Gratuity is separate from your <a href="/finance/epf-calculator/">EPF balance</a> — you receive both at retirement or resignation.</li>
+  <li>Use the <a href="/finance/salary-calculator/">Salary Calculator</a> to understand your full CTC breakdown.</li>
+  <li>Plan your retirement corpus with the <a href="/finance/nps-calculator/">NPS Calculator</a>.</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("lastBasic", { min: 1, required: true })) return;
+  if (!validateNum("yearsOfService", { min: 5, max: 50, required: true })) return;
+
+  const basic = getNum("lastBasic");
+  const years = getNum("yearsOfService");
+
+  const gratuity = (basic * 15 * years) / 26;
+  const formulaExempt = (basic * 15 * years) / 26;
+  const maxExempt = 2000000;
+  const exempt = Math.min(gratuity, maxExempt, formulaExempt);
+  const taxable = Math.max(0, gratuity - exempt);
+
+  setResult("gratuityAmount", formatCurrency(Math.round(gratuity)));
+  setResult("exemptAmount", formatCurrency(Math.round(exempt)));
+  setResult("taxableAmount", formatCurrency(Math.round(taxable)));
+
+  var _sf = () => { const g = document.getElementById("gratuityAmount"); return g ? "Gratuity payable: " + g.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

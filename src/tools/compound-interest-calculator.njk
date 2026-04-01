@@ -1,0 +1,186 @@
+---
+title: "Compound Interest Calculator"
+metaTitle: "Compound Interest Calculator – Calculate CI with Compounding"
+metaDescription: "Free compound interest calculator to compute CI, total amount and equivalent simple interest with yearly, half-yearly, quarterly or monthly compounding."
+description: "Calculate compound interest, total amount and compare with equivalent simple interest using different compounding frequencies."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/compound-interest-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="principal">Principal Amount</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="principal" placeholder="e.g. 100000" min="1" step="1">
+  </div>
+  <span class="error-msg" id="principal-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="rate">Annual Interest Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="rate" placeholder="e.g. 8" min="0.01" max="100" step="0.01">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="rate-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="time">Time Period (Years)</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="time" placeholder="e.g. 5" min="0.1" max="50" step="0.1">
+    <span class="input-unit-right">yrs</span>
+  </div>
+  <span class="error-msg" id="time-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="compounding">Compounding Frequency</label>
+  <select id="compounding">
+    <option value="1">Yearly</option>
+    <option value="2">Half-Yearly</option>
+    <option value="4" selected>Quarterly</option>
+    <option value="12">Monthly</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Compound Interest</span>
+    <span class="result-value" id="compoundInterest">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Amount</span>
+    <span class="result-value" id="totalAmount">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Equivalent Simple Interest</span>
+    <span class="result-value" id="equivalentSI">—</span>
+  </div>
+</div>
+
+<details class="amort-table">
+  <summary>Year-by-Year Growth</summary>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Year</th><th>Opening</th><th>Interest</th><th>Closing</th></tr>
+      </thead>
+      <tbody id="breakdownTable"></tbody>
+    </table>
+  </div>
+</details>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the Compound Interest Calculator</h2>
+<p>Enter your principal amount, annual interest rate, time period in years and choose the compounding frequency. Click <strong>Calculate</strong> to see the compound interest, total maturity amount and how it compares to simple interest.</p>
+
+<h2>What Is Compound Interest?</h2>
+<p>Compound Interest (CI) is interest calculated on the initial principal <em>and</em> on the accumulated interest from previous periods. Albert Einstein allegedly called it "the eighth wonder of the world." The more frequently interest is compounded, the higher the returns.</p>
+
+<h2>Compound Interest Formula</h2>
+<p><strong>A = P × (1 + r/n)<sup>n×t</sup></strong></p>
+<p><strong>CI = A − P</strong></p>
+<ul>
+  <li><strong>P</strong> — Principal amount</li>
+  <li><strong>r</strong> — Annual interest rate (decimal)</li>
+  <li><strong>n</strong> — Number of times compounded per year</li>
+  <li><strong>t</strong> — Time in years</li>
+</ul>
+
+<h2>The Power of Compounding — Example</h2>
+<p>₹1,00,000 invested at 10% for 20 years:</p>
+<ul>
+  <li><strong><a href="/finance/simple-interest-calculator/">Simple Interest</a>:</strong> ₹2,00,000 (₹1L interest)</li>
+  <li><strong>Compound (Yearly):</strong> ₹6,72,750 (₹5.73L interest)</li>
+  <li><strong>Compound (Monthly):</strong> ₹7,32,807 (₹6.33L interest)</li>
+</ul>
+<p>Monthly compounding earns ₹60,057 more than yearly compounding over the same period!</p>
+
+<h2>CI vs SI — When to Use Which</h2>
+<ul>
+  <li><strong>Compound Interest</strong> applies to most bank deposits (<a href="/finance/fd-calculator/">FDs</a>, <a href="/finance/rd-calculator/">RDs</a>), <a href="/finance/sip-calculator/">mutual fund SIPs</a>, and <a href="/finance/ppf-calculator/">PPF</a>.</li>
+  <li><strong>Simple Interest</strong> is used in some short-term loans and flat-rate EMI schemes.</li>
+  <li>For loan EMIs on reducing balance, use our <a href="/finance/emi-calculator/">EMI Calculator</a>.</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("principal", { min: 1, required: true })) return;
+  if (!validateNum("rate", { min: 0.01, max: 100, required: true })) return;
+  if (!validateNum("time", { min: 0.1, max: 50, required: true })) return;
+
+  const P = getNum("principal");
+  const R = getNum("rate");
+  const T = getNum("time");
+  const n = parseInt(getVal("compounding"));
+
+  const r = R / 100;
+  const amount = P * Math.pow(1 + r / n, n * T);
+  const ci = amount - P;
+  const si = (P * R * T) / 100;
+
+  setResult("compoundInterest", formatCurrency(Math.round(ci)));
+  setResult("totalAmount", formatCurrency(Math.round(amount)));
+  setResult("equivalentSI", formatCurrency(Math.round(si)));
+
+  const fullYears = Math.floor(T);
+  const rows = [];
+  let balance = P;
+
+  for (let y = 1; y <= fullYears; y++) {
+    const opening = balance;
+    const closing = opening * Math.pow(1 + r / n, n);
+    const interest = closing - opening;
+    rows.push({
+      year: y,
+      opening: Math.round(opening),
+      interest: Math.round(interest),
+      closing: Math.round(closing)
+    });
+    balance = closing;
+  }
+
+  if (T > fullYears) {
+    const fractional = T - fullYears;
+    const opening = balance;
+    const closing = opening * Math.pow(1 + r / n, n * fractional);
+    const interest = closing - opening;
+    rows.push({
+      year: fullYears + 1,
+      opening: Math.round(opening),
+      interest: Math.round(interest),
+      closing: Math.round(closing)
+    });
+  }
+
+  const tbody = document.getElementById("breakdownTable");
+  tbody.innerHTML = rows.map(function(r) {
+    return "<tr><td>" + r.year + "</td><td>" + formatCurrency(r.opening) + "</td><td>" + formatCurrency(r.interest) + "</td><td>" + formatCurrency(r.closing) + "</td></tr>";
+  }).join("");
+
+  var _sf = () => { const ci = document.getElementById("interestAmount"); const total = document.getElementById("totalAmount"); return ci && total ? "Interest earned: " + ci.textContent + ". Total amount: " + total.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

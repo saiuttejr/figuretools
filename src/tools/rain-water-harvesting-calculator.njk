@@ -1,0 +1,146 @@
+---
+title: Rain Water Harvesting Calculator
+metaTitle: "Rain Water Harvesting Calculator - Roof Collection & Tank Sizing | Toolsz"
+metaDescription: "Calculate rainwater harvesting potential from your roof area. Estimate annual harvest, recommended tank size, and percentage of daily water demand met."
+description: "Estimate rainwater collection potential, recommended tank size, and days of water supply from your roof area and local rainfall."
+icon: ""
+lastUpdated: "2026-03-31"
+category: utility
+permalink: /utility/rain-water-harvesting-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="roofArea">Roof Area (sq metres)</label>
+    <input type="number" id="roofArea" min="0" step="0.1" placeholder="Enter roof area in sq m" required>
+    <span class="error-msg" id="roofAreaError"></span>
+</div>
+
+<div class="form-group">
+    <label for="annualRainfall">Annual Rainfall (mm)</label>
+    <input type="number" id="annualRainfall" min="0" step="1" placeholder="Enter annual rainfall in mm" required>
+    <div class="quick-pick-buttons" style="margin-top: 6px;">
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('annualRainfall').value=800; calculate();">Delhi 800</button>
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('annualRainfall').value=900; calculate();">Bangalore 900</button>
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('annualRainfall').value=1400; calculate();">Chennai 1400</button>
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('annualRainfall').value=1600; calculate();">Kolkata 1600</button>
+        <button type="button" class="quick-pick-btn" onclick="document.getElementById('annualRainfall').value=2200; calculate();">Mumbai 2200</button>
+    </div>
+    <span class="error-msg" id="annualRainfallError"></span>
+</div>
+
+<div class="form-group">
+    <label for="runoffCoeff">Roof Surface Type</label>
+    <select id="runoffCoeff" class="select-input">
+        <option value="0.9">Metal Sheet (0.9)</option>
+        <option value="0.8" selected>Concrete / Tiles (0.8)</option>
+        <option value="0.6">Thatched (0.6)</option>
+        <option value="0.5">Earth / Mud (0.5)</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="dailyDemand">Daily Water Demand (litres/day)</label>
+    <input type="number" id="dailyDemand" min="1" step="1" value="150" placeholder="e.g. 150 for family of 4" required>
+    <span class="error-msg" id="dailyDemandError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <div class="result-label">Annual Harvest</div>
+        <div class="result-value" id="annualHarvest">0 litres</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Monthly Average</div>
+        <div class="result-value" id="monthlyAvg">0 litres</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Recommended Tank Size</div>
+        <div class="result-value" id="tankSize">0 litres</div>
+        <div class="result-note">~1 month storage</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Days of Supply</div>
+        <div class="result-value" id="daysSupply">0 days</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Demand Met</div>
+        <div class="result-value" id="demandMet">0%</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Rainwater Harvesting Works</h2>
+<p>Rainwater harvesting collects rainfall from rooftops and stores it for later use. The amount of water collected depends on your roof area, local rainfall, and the runoff coefficient of your roof surface.</p>
+
+<div class="formula-box">
+    <p><strong>Annual Harvest (litres) = Roof Area (m²) × Annual Rainfall (mm) × Runoff Coefficient</strong></p>
+    <p>Note: 1 mm of rain on 1 m² = 1 litre of water</p>
+    <p><strong>Monthly Average = Annual Harvest ÷ 12</strong></p>
+    <p><strong>Tank Size = Monthly Average × 1</strong> (1 month storage)</p>
+    <p><strong>Days of Supply = Annual Harvest ÷ Daily Demand</strong></p>
+    <p><strong>% Demand Met = min(100, (Annual Harvest ÷ (Daily Demand × 365)) × 100)</strong></p>
+</div>
+
+<h2>Runoff Coefficients</h2>
+<p>The runoff coefficient indicates how much rainfall is effectively collected. Smooth, hard surfaces like metal sheets collect more water (90%), while porous surfaces like thatch or earth absorb more and collect less.</p>
+
+<h2>Rainwater Harvesting in India</h2>
+<p>Rainwater harvesting is mandatory in many Indian states including Tamil Nadu, Karnataka, Rajasthan, and Delhi for buildings above a certain size. It helps recharge groundwater, reduces water bills, and provides a sustainable water source during dry months.</p>
+
+<h2>Benefits of Rainwater Harvesting</h2>
+<ul>
+    <li>Reduces dependence on municipal water supply</li>
+    <li>Recharges groundwater table</li>
+    <li>Reduces water bills significantly</li>
+    <li>Provides soft, chemical-free water for gardening</li>
+    <li>Helps prevent urban flooding by reducing runoff</li>
+</ul>
+
+<h2>Related Calculators</h2>
+<ul>
+    <li><a href="/converters/area-converter/">Area Converter</a> — Convert between sq metres, sq feet</li>
+    <li><a href="/converters/volume-converter/">Volume Converter</a> — Convert litres, gallons, cubic metres</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+    const roof = validateNum("roofArea", "roofAreaError", "Please enter a valid roof area");
+    const rainfall = validateNum("annualRainfall", "annualRainfallError", "Please enter valid annual rainfall");
+    const demand = validateNum("dailyDemand", "dailyDemandError", "Please enter valid daily demand", 1);
+
+    if (roof === null || rainfall === null || demand === null) return;
+
+    const coeff = parseFloat(getVal("runoffCoeff"));
+    const annual = roof * rainfall * coeff;
+    const monthly = annual / 12;
+    const tank = monthly;
+    const daysSupply = annual / demand;
+    const pctMet = Math.min(100, (annual / (demand * 365)) * 100);
+
+    setResult("annualHarvest", formatNumber(annual, 0) + " litres");
+    setResult("monthlyAvg", formatNumber(monthly, 0) + " litres");
+    setResult("tankSize", formatNumber(tank, 0) + " litres");
+    setResult("daysSupply", formatNumber(daysSupply, 0) + " days");
+    setResult("demandMet", formatNumber(pctMet, 1) + "%");
+
+    var _sf = () => { const r = document.getElementById("annualHarvest"); return r ? "Annual rainwater harvest: " + r.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    show("resultsSection");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

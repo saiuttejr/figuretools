@@ -1,0 +1,110 @@
+---
+title: "All Tools"
+metaTitle: "All Calculators & Tools — figuretools.com"
+metaDescription: "Browse all free online calculators and tools on figuretools.com — finance, health, utility, math, business, education, converters, and more."
+permalink: /tools/
+---
+{% extends "base.njk" %}
+{% block head %}
+<link rel="stylesheet" href="/css/directory.css">
+{% endblock %}
+
+{% block seoSchema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "All Tools",
+  "numberOfItems": {{ tools | length }},
+  "itemListElement": [
+    {% for tool in tools %}
+    {
+      "@type": "ListItem",
+      "position": {{ loop.index }},
+      "name": "{{ tool.title }}",
+      "url": "{{ site.siteUrl }}/{{ tool.category }}/{{ tool.slug }}/"
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% set populated = tools | populatedCategories(categories) %}
+
+<div class="directory-hero">
+  <h1>All Tools</h1>
+  <p>Browse all <strong>{{ tools | length }}</strong> free calculators and tools.</p>
+</div>
+
+<div class="directory-controls">
+  <div class="directory-filters" id="directoryFilters">
+    <button class="filter-pill active" data-filter="all">All</button>
+    {% for cat in populated %}
+    <button class="filter-pill" data-filter="{{ cat.id }}">{{ cat.shortLabel }}</button>
+    {% endfor %}
+  </div>
+  <div class="directory-search">
+    <input type="text" id="directorySearch" placeholder="Filter tools..." autocomplete="off">
+  </div>
+</div>
+
+{% for cat in populated %}
+<section class="directory-section" data-category="{{ cat.id }}">
+  <h2 class="directory-section-title">{{ cat.label }} <span class="directory-count">{{ tools | byCategory(cat.id) | length }}</span></h2>
+  <div class="cat-grid">
+    {% for tool in tools | byCategory(cat.id) %}
+    <a href="/{{ tool.category }}/{{ tool.slug }}/" class="cat-card" data-title="{{ tool.title | lower }}" data-keywords="{{ (tool.keywords or []) | join(' ') | lower }}">
+      <h3>{{ tool.shortTitle or tool.title }}</h3>
+      <p>{{ tool.description | truncate(100) }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  var filters = document.querySelectorAll('.filter-pill');
+  var sections = document.querySelectorAll('.directory-section');
+  var searchInput = document.getElementById('directorySearch');
+  var cards = document.querySelectorAll('.directory-section .cat-card');
+
+  /* Category filter pills */
+  filters.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filters.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var f = btn.getAttribute('data-filter');
+      sections.forEach(function(s){
+        s.style.display = (f === 'all' || s.getAttribute('data-category') === f) ? '' : 'none';
+      });
+    });
+  });
+
+  /* Text search filter */
+  if(searchInput){
+    searchInput.addEventListener('input', function(){
+      var q = this.value.trim().toLowerCase();
+      cards.forEach(function(card){
+        var title = card.getAttribute('data-title') || '';
+        var kw = card.getAttribute('data-keywords') || '';
+        card.style.display = (!q || title.includes(q) || kw.includes(q)) ? '' : 'none';
+      });
+    });
+
+    /* Pre-fill from URL query */
+    var params = new URLSearchParams(window.location.search);
+    var qParam = params.get('q');
+    if(qParam){
+      searchInput.value = qParam;
+      searchInput.dispatchEvent(new Event('input'));
+    }
+  }
+})();
+</script>
+{% endblock %}

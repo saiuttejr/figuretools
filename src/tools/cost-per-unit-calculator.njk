@@ -1,0 +1,131 @@
+---
+title: Cost per Unit Calculator
+metaTitle: "Cost per Unit Calculator – Unit Economics | Free Online Tool"
+metaDescription: "Calculate total cost per unit, fixed cost per unit, and profit per unit. Free online unit economics calculator for business analysis."
+description: "Calculate cost per unit, fixed cost per unit, total cost, and profit per unit. Understand your unit economics and pricing strategy."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/cost-per-unit-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="fixedCosts">Total Fixed Costs (₹)</label>
+  <input type="number" id="fixedCosts" placeholder="e.g. 200000" min="0" step="any" />
+  <span class="error-msg" id="fixedCostsError"></span>
+</div>
+
+<div class="form-group">
+  <label for="variableCost">Variable Cost per Unit (₹)</label>
+  <input type="number" id="variableCost" placeholder="e.g. 50" min="0" step="any" />
+  <span class="error-msg" id="variableCostError"></span>
+</div>
+
+<div class="form-group">
+  <label for="totalUnits">Total Units Produced</label>
+  <input type="number" id="totalUnits" placeholder="e.g. 5000" min="1" step="1" />
+  <span class="error-msg" id="totalUnitsError"></span>
+</div>
+
+<div class="form-group">
+  <label for="sellingPrice">Selling Price per Unit (₹) <small>(optional, for profit)</small></label>
+  <input type="number" id="sellingPrice" placeholder="e.g. 120" min="0" step="any" />
+  <span class="error-msg" id="sellingPriceError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Total Cost per Unit</div>
+    <div class="result-value" id="costPerUnit">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Fixed Cost per Unit</div>
+    <div class="result-value" id="fixedCostPerUnit">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Cost</div>
+    <div class="result-value" id="totalCost">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Profit per Unit</div>
+    <div class="result-value" id="profitPerUnit">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Profit</div>
+    <div class="result-value" id="totalProfit">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Cost per Unit?</h2>
+<p>Cost per unit is the total expense incurred to produce, store, and sell one unit of a product. It includes both fixed costs (spread across all units) and variable costs (incurred per unit).</p>
+
+<h2>Cost per Unit Formulas</h2>
+<div class="formula-box">
+  <p><strong>Cost per Unit</strong> = (Total Fixed Costs / Total Units) + Variable Cost per Unit</p>
+  <p><strong>Total Cost</strong> = Total Fixed Costs + (Variable Cost per Unit × Total Units)</p>
+  <p><strong>Profit per Unit</strong> = Selling Price − Cost per Unit</p>
+</div>
+
+<h2>Economies of Scale</h2>
+<p>As production volume increases, the fixed cost per unit decreases, reducing the total cost per unit. This is known as economies of scale. Understanding this relationship helps in pricing decisions and production planning.</p>
+
+<h2>Using Unit Economics</h2>
+<p>Unit economics helps businesses understand profitability at the individual product level. It's essential for startups to validate their business model and for established businesses to optimise product mix and pricing.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/break-even-calculator/">Break-Even Calculator</a> – Find your break-even point</li>
+  <li><a href="/business/markup-calculator/">Markup Calculator</a> – Calculate markup and selling price</li>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate profit margins</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    var fixedCosts = getNum("fixedCosts");
+    var variableCost = getNum("variableCost");
+    var totalUnits = getNum("totalUnits");
+    var sellingPrice = getNum("sellingPrice");
+
+    if (!validateNum(fixedCosts, "fixedCostsError", "Fixed costs are required", true)) return;
+    if (!validateNum(variableCost, "variableCostError", "Variable cost is required", true)) return;
+    if (!validateNum(totalUnits, "totalUnitsError", "Total units are required")) return;
+    if (totalUnits <= 0) { document.getElementById("totalUnitsError").textContent = "Units must be greater than zero"; return; }
+
+    var fixedPerUnit = fixedCosts / totalUnits;
+    var costPerUnit = fixedPerUnit + variableCost;
+    var totalCost = fixedCosts + (variableCost * totalUnits);
+
+    setResult("costPerUnit", formatINR(costPerUnit));
+    setResult("fixedCostPerUnit", formatINR(fixedPerUnit));
+    setResult("totalCost", formatINR(totalCost));
+
+    if (sellingPrice > 0) {
+      var profitPerUnit = sellingPrice - costPerUnit;
+      var totalProfit = profitPerUnit * totalUnits;
+      setResult("profitPerUnit", formatINR(profitPerUnit));
+      setResult("totalProfit", formatINR(totalProfit));
+    } else {
+      setResult("profitPerUnit", "—");
+      setResult("totalProfit", "—");
+    }
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("costPerUnit"); return r ? "Cost per unit: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

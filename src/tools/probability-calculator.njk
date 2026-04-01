@@ -1,0 +1,221 @@
+---
+title: Probability Calculator
+metaTitle: Probability Calculator - Single, Combined & Complementary Events | Free Online Tool
+metaDescription: Calculate probability for single events, combined AND/OR events, and complementary events. Get results as decimal, percentage, odds, and fractions.
+description: Calculate probability for single events, combined AND/OR events, and complementary events. Results shown as decimal, percentage, odds, and fraction.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/probability-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="probMode">Mode</label>
+    <select id="probMode" class="select-input">
+        <option value="single">Single Event</option>
+        <option value="and">Combined Events (AND)</option>
+        <option value="or">Combined Events (OR)</option>
+        <option value="complement">Complementary Event</option>
+    </select>
+</div>
+
+<div id="singleInputs">
+    <div class="form-group">
+        <label for="favorable">Favorable Outcomes</label>
+        <input type="number" id="favorable" class="text-input" placeholder="e.g. 1" min="0" step="1">
+        <span class="error-msg" id="favorableError"></span>
+    </div>
+    <div class="form-group">
+        <label for="total">Total Outcomes</label>
+        <input type="number" id="total" class="text-input" placeholder="e.g. 6" min="1" step="1">
+        <span class="error-msg" id="totalError"></span>
+    </div>
+</div>
+
+<div id="andInputs" style="display:none;">
+    <div class="form-group">
+        <label for="probA_and">Probability of A (0 to 1)</label>
+        <input type="number" id="probA_and" class="text-input" placeholder="e.g. 0.5" min="0" max="1" step="any">
+        <span class="error-msg" id="probA_andError"></span>
+    </div>
+    <div class="form-group">
+        <label for="probB_and">Probability of B (0 to 1)</label>
+        <input type="number" id="probB_and" class="text-input" placeholder="e.g. 0.3" min="0" max="1" step="any">
+        <span class="error-msg" id="probB_andError"></span>
+    </div>
+</div>
+
+<div id="orInputs" style="display:none;">
+    <div class="form-group">
+        <label for="probA_or">Probability of A (0 to 1)</label>
+        <input type="number" id="probA_or" class="text-input" placeholder="e.g. 0.5" min="0" max="1" step="any">
+        <span class="error-msg" id="probA_orError"></span>
+    </div>
+    <div class="form-group">
+        <label for="probB_or">Probability of B (0 to 1)</label>
+        <input type="number" id="probB_or" class="text-input" placeholder="e.g. 0.3" min="0" max="1" step="any">
+        <span class="error-msg" id="probB_orError"></span>
+    </div>
+    <div class="form-group">
+        <label for="mutuallyExclusive">Are events mutually exclusive?</label>
+        <select id="mutuallyExclusive" class="select-input">
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+        </select>
+    </div>
+</div>
+
+<div id="complementInputs" style="display:none;">
+    <div class="form-group">
+        <label for="probComp">Probability (0 to 1)</label>
+        <input type="number" id="probComp" class="text-input" placeholder="e.g. 0.7" min="0" max="1" step="any">
+        <span class="error-msg" id="probCompError"></span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Probability (Decimal)</span>
+        <span class="result-value" id="probDecimal">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Probability (%)</span>
+        <span class="result-value" id="probPercent">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Odds</span>
+        <span class="result-value" id="probOdds">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Fraction</span>
+        <span class="result-value" id="probFraction">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is Probability?</h2>
+<p><strong>Probability</strong> measures the likelihood of an event occurring. It is a value between 0 (impossible) and 1 (certain).</p>
+<div class="formula-box">
+    P(Event) = Favorable Outcomes / Total Outcomes
+</div>
+
+<h2>Combined Events</h2>
+<p><strong>AND (Intersection):</strong> The probability that both events occur. For independent events:</p>
+<div class="formula-box">
+    P(A ∩ B) = P(A) × P(B)
+</div>
+<p><strong>OR (Union):</strong> The probability that at least one event occurs:</p>
+<div class="formula-box">
+    Mutually Exclusive: P(A ∪ B) = P(A) + P(B)<br>
+    Not Exclusive: P(A ∪ B) = P(A) + P(B) − P(A) × P(B)
+</div>
+
+<h2>Complementary Probability</h2>
+<p>The complement of an event A is the probability that A does <em>not</em> occur:</p>
+<div class="formula-box">
+    P(A') = 1 − P(A)
+</div>
+
+<h2>Related Tools</h2>
+<p>For counting arrangements, use our <a href="/math/permutation-combination-calculator/">Permutation & Combination Calculator</a>. For statistical analysis, try the <a href="/math/standard-deviation-calculator/">Standard Deviation Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function toggleMode() {
+    var mode = getVal("probMode");
+    document.getElementById("singleInputs").style.display = mode === "single" ? "" : "none";
+    document.getElementById("andInputs").style.display = mode === "and" ? "" : "none";
+    document.getElementById("orInputs").style.display = mode === "or" ? "" : "none";
+    document.getElementById("complementInputs").style.display = mode === "complement" ? "" : "none";
+}
+document.getElementById("probMode").addEventListener("change", toggleMode);
+toggleMode();
+
+function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { var t = b; b = a % b; a = t; }
+    return a;
+}
+
+function toFraction(decimal) {
+    if (decimal === 0) return "0";
+    if (decimal === 1) return "1";
+    var precision = 1000000;
+    var num = Math.round(decimal * precision);
+    var den = precision;
+    var g = gcd(num, den);
+    return (num / g) + "/" + (den / g);
+}
+
+function toOdds(p) {
+    if (p <= 0) return "0 (Impossible)";
+    if (p >= 1) return "1 in 1 (Certain)";
+    var ratio = Math.round(1 / p);
+    return "1 in " + ratio;
+}
+
+function displayResults(p) {
+    setResult("probDecimal", formatNumber(p, 6));
+    setResult("probPercent", formatNumber(p * 100, 4) + "%");
+    setResult("probOdds", toOdds(p));
+    setResult("probFraction", toFraction(p));
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("probResult"); return r ? "Probability: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+function calculate() {
+    var mode = getVal("probMode");
+    var p;
+
+    if (mode === "single") {
+        if (!validateNum("favorable") || !validateNum("total")) return;
+        var fav = getNum("favorable");
+        var tot = getNum("total");
+        if (tot === 0) { document.getElementById("totalError").textContent = "Total cannot be zero."; return; }
+        if (fav < 0) { document.getElementById("favorableError").textContent = "Favorable outcomes cannot be negative."; return; }
+        if (fav > tot) { document.getElementById("favorableError").textContent = "Favorable cannot exceed total."; return; }
+        p = fav / tot;
+    } else if (mode === "and") {
+        if (!validateNum("probA_and") || !validateNum("probB_and")) return;
+        var pA = getNum("probA_and");
+        var pB = getNum("probB_and");
+        if (pA < 0 || pA > 1) { document.getElementById("probA_andError").textContent = "Must be between 0 and 1."; return; }
+        if (pB < 0 || pB > 1) { document.getElementById("probB_andError").textContent = "Must be between 0 and 1."; return; }
+        p = pA * pB;
+    } else if (mode === "or") {
+        if (!validateNum("probA_or") || !validateNum("probB_or")) return;
+        var pAo = getNum("probA_or");
+        var pBo = getNum("probB_or");
+        if (pAo < 0 || pAo > 1) { document.getElementById("probA_orError").textContent = "Must be between 0 and 1."; return; }
+        if (pBo < 0 || pBo > 1) { document.getElementById("probB_orError").textContent = "Must be between 0 and 1."; return; }
+        var exclusive = getVal("mutuallyExclusive");
+        if (exclusive === "yes") {
+            p = pAo + pBo;
+            if (p > 1) p = 1;
+        } else {
+            p = pAo + pBo - pAo * pBo;
+        }
+    } else {
+        if (!validateNum("probComp")) return;
+        var pc = getNum("probComp");
+        if (pc < 0 || pc > 1) { document.getElementById("probCompError").textContent = "Must be between 0 and 1."; return; }
+        p = 1 - pc;
+    }
+
+    displayResults(p);
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

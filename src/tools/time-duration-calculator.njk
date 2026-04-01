@@ -1,0 +1,118 @@
+---
+title: Time Duration Calculator
+metaTitle: "Time Duration Calculator – Find Duration Between Two Times"
+metaDescription: "Calculate the exact duration between two times in hours, minutes, and seconds. Handles overnight shifts crossing midnight."
+description: "Find the exact time difference between two clock times in hours, minutes, total hours (decimal), and total seconds."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/time-duration-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="startTime">Start Time</label>
+  <input type="time" id="startTime" required>
+  <span class="error-msg" id="startTimeError"></span>
+</div>
+<div class="form-group">
+  <label for="endTime">End Time</label>
+  <input type="time" id="endTime" required>
+  <span class="error-msg" id="endTimeError"></span>
+</div>
+<div class="form-group">
+  <label>
+    <input type="checkbox" id="crossesMidnight"> Crosses midnight (overnight shift)
+  </label>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Duration</div>
+    <div class="result-value" id="duration">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Hours (Decimal)</div>
+    <div class="result-value" id="totalHoursDecimal">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Minutes</div>
+    <div class="result-value" id="totalMinutes">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Seconds</div>
+    <div class="result-value" id="totalSeconds">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Calculate Time Duration</h2>
+<p>The time duration calculator finds the difference between two clock times. It converts both times to minutes from midnight, subtracts, and converts back. If the end time is earlier than the start time and "crosses midnight" is checked, 24 hours are added automatically.</p>
+
+<div class="formula-box">
+  <strong>Duration (minutes) =</strong> End Minutes − Start Minutes<br>
+  <strong>If overnight:</strong> Duration = (End Minutes + 1440) − Start Minutes<br>
+  <strong>Decimal Hours =</strong> Total Minutes / 60
+</div>
+
+<h2>Use Cases</h2>
+<p>This tool is perfect for calculating shift durations, meeting lengths, travel times, and overtime hours. The decimal hours output is especially useful for timesheet and payroll calculations where 8 hours 30 minutes is entered as 8.50.</p>
+
+<h2>Overnight Shifts</h2>
+<p>Many workers — security guards, nurses, call centre agents — work shifts that cross midnight. Check the "Crosses midnight" option for these cases. The calculator will also auto-detect when end time is earlier than start time.</p>
+
+<h2>Related Tools</h2>
+<p>Convert between time zones with the <a href="/datetime/time-zone-converter/">Time Zone Converter</a>. Count business days between dates using the <a href="/datetime/work-days-calculator/">Work Days Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  var startVal = document.getElementById("startTime").value;
+  var endVal = document.getElementById("endTime").value;
+
+  if (!startVal) { document.getElementById("startTimeError").textContent = "Please enter a start time"; return; }
+  document.getElementById("startTimeError").textContent = "";
+  if (!endVal) { document.getElementById("endTimeError").textContent = "Please enter an end time"; return; }
+  document.getElementById("endTimeError").textContent = "";
+
+  var sParts = startVal.split(":");
+  var eParts = endVal.split(":");
+  var startMin = parseInt(sParts[0]) * 60 + parseInt(sParts[1]);
+  var endMin = parseInt(eParts[0]) * 60 + parseInt(eParts[1]);
+
+  var crossesMidnight = document.getElementById("crossesMidnight").checked;
+  var diff = endMin - startMin;
+
+  if (diff < 0 || crossesMidnight) {
+    if (diff < 0) diff += 1440;
+  }
+
+  var hours = Math.floor(diff / 60);
+  var minutes = diff % 60;
+
+  var parts = [];
+  if (hours > 0) parts.push(hours + (hours === 1 ? " hour" : " hours"));
+  if (minutes > 0 || parts.length === 0) parts.push(minutes + (minutes === 1 ? " minute" : " minutes"));
+
+  setResult("duration", parts.join(", "));
+  setResult("totalHoursDecimal", formatNumber(diff / 60, 2));
+  setResult("totalMinutes", formatNumber(diff, 0));
+  setResult("totalSeconds", formatNumber(diff * 60, 0));
+
+  show("resultsCard");
+  var _sf = () => { const r = document.getElementById("durationResult"); return r ? "Duration: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

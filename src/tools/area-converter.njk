@@ -1,0 +1,140 @@
+---
+title: "Area Converter"
+metaTitle: "Area Converter — Sq Ft, Bigha, Gunta, Kanal, Marla & More | Free Online Tool"
+metaDescription: "Convert between square feet, bigha, gunta, kanal, marla, acres, hectares, and more. Essential for Indian real estate and land measurement."
+description: "Convert area units including sq ft, sq m, acres, hectares, and Indian land units like bigha, gunta, cent, kanal, and marla."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/area-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="areaValue">Area Value</label>
+  <input type="number" id="areaValue" step="any" min="0" placeholder="e.g. 1000" required>
+  <div class="error-message" id="areaValueError"></div>
+</div>
+<div class="form-group">
+  <label for="fromUnit">From Unit</label>
+  <select id="fromUnit">
+    <option value="sq_mm">Square Millimetre (mm²)</option>
+    <option value="sq_cm">Square Centimetre (cm²)</option>
+    <option value="sq_m">Square Metre (m²)</option>
+    <option value="sq_km">Square Kilometre (km²)</option>
+    <option value="sq_ft" selected>Square Foot (sq ft)</option>
+    <option value="sq_yard">Square Yard (sq yd)</option>
+    <option value="acre">Acre</option>
+    <option value="hectare">Hectare (ha)</option>
+    <option value="bigha">Bigha (बीघा)</option>
+    <option value="gunta">Gunta (गुंठा)</option>
+    <option value="cent">Cent</option>
+    <option value="kanal">Kanal (कनाल)</option>
+    <option value="marla">Marla (मरला)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="toUnit">To Unit</label>
+  <select id="toUnit">
+    <option value="sq_mm">Square Millimetre (mm²)</option>
+    <option value="sq_cm">Square Centimetre (cm²)</option>
+    <option value="sq_m">Square Metre (m²)</option>
+    <option value="sq_km">Square Kilometre (km²)</option>
+    <option value="sq_ft">Square Foot (sq ft)</option>
+    <option value="sq_yard" selected>Square Yard (sq yd)</option>
+    <option value="acre">Acre</option>
+    <option value="hectare">Hectare (ha)</option>
+    <option value="bigha">Bigha (बीघा)</option>
+    <option value="gunta">Gunta (गुंठा)</option>
+    <option value="cent">Cent</option>
+    <option value="kanal">Kanal (कनाल)</option>
+    <option value="marla">Marla (मरला)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label" id="convLabel">Converted Area</div>
+    <div class="result-value" id="convResult">—</div>
+    <div class="result-note" id="convFormula"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Area Conversion Works</h2>
+<p>All area units are converted through a common base — the <strong>square metre (m²)</strong>. The input value is first converted to square metres, then to the target unit. Formula: <code>result = value × (fromFactor / toFactor)</code>.</p>
+
+<h2>Indian Land Units by State</h2>
+<p>India uses a diverse set of land measurement units that vary by region:</p>
+<table>
+  <thead><tr><th>Unit</th><th>≈ Sq Ft</th><th>States Used In</th></tr></thead>
+  <tbody>
+    <tr><td>Bigha (बीघा)</td><td>27,000</td><td>Rajasthan, UP, Bihar, MP (value varies by state)</td></tr>
+    <tr><td>Gunta (गुंठा)</td><td>1,089</td><td>Maharashtra, Karnataka</td></tr>
+    <tr><td>Cent</td><td>435.6</td><td>Kerala, Tamil Nadu, Andhra Pradesh</td></tr>
+    <tr><td>Kanal (कनाल)</td><td>5,445</td><td>Punjab, Haryana, Himachal Pradesh, J&K</td></tr>
+    <tr><td>Marla (मरला)</td><td>272.25</td><td>Punjab, Haryana (1 Kanal = 20 Marla)</td></tr>
+  </tbody>
+</table>
+<p><strong>Note:</strong> Bigha size varies significantly — in Rajasthan it is about 27,000 sq ft, while in West Bengal it can be as small as 14,400 sq ft. This converter uses the Rajasthan standard.</p>
+
+<h2>Common Area Conversions</h2>
+<table>
+  <thead><tr><th>From</th><th>To</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>1 Acre</td><td>Square Feet</td><td>43,560</td></tr>
+    <tr><td>1 Hectare</td><td>Acres</td><td>2.471</td></tr>
+    <tr><td>1 Bigha</td><td>Square Yards</td><td>3,000</td></tr>
+    <tr><td>1 Kanal</td><td>Marla</td><td>20</td></tr>
+    <tr><td>1 Acre</td><td>Bigha</td><td>1.613</td></tr>
+    <tr><td>1 Gunta</td><td>Square Feet</td><td>1,089</td></tr>
+    <tr><td>100 Cent</td><td>Acres</td><td>1</td></tr>
+  </tbody>
+</table>
+
+<h2>Related Converters</h2>
+<p>Measure property dimensions with the <a href="/converters/length-converter/">Length Converter</a> (includes gaj). Calculate property tax or EMI with the <a href="/finance/emi-calculator/">EMI Calculator</a> or check <a href="/finance/home-loan-eligibility-calculator/">Home Loan Eligibility</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var areaFactors = {
+  sq_mm: 0.000001, sq_cm: 0.0001, sq_m: 1, sq_km: 1000000,
+  sq_ft: 0.092903, sq_yard: 0.836127, acre: 4046.856, hectare: 10000,
+  bigha: 2508.382, gunta: 101.17, cent: 40.4686, kanal: 505.857, marla: 25.2929
+};
+
+var areaLabels = {
+  sq_mm: "mm²", sq_cm: "cm²", sq_m: "m²", sq_km: "km²",
+  sq_ft: "sq ft", sq_yard: "sq yd", acre: "acre", hectare: "ha",
+  bigha: "bigha", gunta: "gunta", cent: "cent", kanal: "kanal", marla: "marla"
+};
+
+function calculate() {
+  if (!validateNum("areaValue", { required: true, min: 0 })) return;
+  var value = getNum("areaValue");
+  var from = getVal("fromUnit");
+  var to = getVal("toUnit");
+  var sqm = value * areaFactors[from];
+  var result = sqm / areaFactors[to];
+  var decimals = result < 0.01 ? 6 : result < 1 ? 4 : result > 100000 ? 2 : 4;
+  setResult("convResult", formatNumber(value, 4) + " " + areaLabels[from] + " = " + formatNumber(result, decimals) + " " + areaLabels[to]);
+  setResult("convFormula", "Converted via base unit (m²): " + formatNumber(sqm, 4) + " m²");
+  var _sf = () => { const r = document.getElementById("convertedValue"); return r ? "Converted area: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

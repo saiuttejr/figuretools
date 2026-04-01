@@ -1,0 +1,208 @@
+---
+title: "Salary Slip Breakdown"
+metaTitle: "CTC to In-Hand Salary Calculator | figuretools.com"
+metaDescription: "Free CTC to in-hand salary calculator. Get full salary slip breakdown with PF, HRA, professional tax, and gratuity for all Indian states. Instant results."
+description: "Convert CTC to in-hand salary with complete breakup — basic, HRA, PF, professional tax, gratuity, and take-home pay for all Indian states."
+icon: ""
+lastUpdated: "2026-03-30"
+category: finance
+permalink: /finance/salary-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="annualCTC">Annual CTC</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="annualCTC" placeholder="e.g. 1000000" min="0" step="10000">
+  </div>
+  <span class="error-msg" id="annualCTC-error"></span>
+</div>
+<div class="form-group">
+  <label for="basicPercent">Basic Salary (% of CTC)</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="basicPercent" placeholder="e.g. 40" min="1" max="100" step="1" value="40">
+    <span class="input-unit-right">%</span>
+  </div>
+</div>
+<div class="form-group">
+  <label for="state">State (for Professional Tax)</label>
+  <select id="state">
+    <option value="AP">Andhra Pradesh</option>
+    <option value="AS">Assam</option>
+    <option value="BR">Bihar</option>
+    <option value="CG">Chhattisgarh</option>
+    <option value="GJ">Gujarat</option>
+    <option value="HR">Haryana</option>
+    <option value="HP">Himachal Pradesh</option>
+    <option value="JH">Jharkhand</option>
+    <option value="KA" selected>Karnataka</option>
+    <option value="KL">Kerala</option>
+    <option value="MP">Madhya Pradesh</option>
+    <option value="MH">Maharashtra</option>
+    <option value="MN">Manipur</option>
+    <option value="ML">Meghalaya</option>
+    <option value="MZ">Mizoram</option>
+    <option value="NL">Nagaland</option>
+    <option value="OD">Odisha</option>
+    <option value="PB">Punjab</option>
+    <option value="RJ">Rajasthan</option>
+    <option value="SK">Sikkim</option>
+    <option value="TN">Tamil Nadu</option>
+    <option value="TS">Telangana</option>
+    <option value="TR">Tripura</option>
+    <option value="UP">Uttar Pradesh</option>
+    <option value="UK">Uttarakhand</option>
+    <option value="WB">West Bengal</option>
+    <option value="DL">Delhi (No PT)</option>
+    <option value="GA">Goa</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="includeGratuity">Include Gratuity in CTC?</label>
+  <select id="includeGratuity">
+    <option value="yes">Yes</option>
+    <option value="no">No</option>
+  </select>
+  <span class="input-hint">Gratuity = 4.81% of Basic (applicable after 5 years)</span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Monthly In-Hand (Take Home)</div>
+    <div class="result-value" id="monthlyInHand">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Annual In-Hand</div>
+    <div class="result-value" id="annualInHand">—</div>
+  </div>
+</div>
+
+<div style="margin-top:1.5rem;">
+  <h3 style="font-size:0.9375rem;font-weight:600;margin-bottom:0.75rem;">Monthly Salary Breakup</h3>
+  <table class="comparison-table">
+    <thead><tr><th>Component</th><th>Monthly</th><th>Annual</th></tr></thead>
+    <tbody>
+      <tr style="background:var(--color-bg-alt);"><td colspan="3"><strong>Earnings</strong></td></tr>
+      <tr><td>Basic Salary</td><td id="m_basic">—</td><td id="a_basic">—</td></tr>
+      <tr><td>HRA (50% of Basic)</td><td id="m_hra">—</td><td id="a_hra">—</td></tr>
+      <tr><td>Special Allowance</td><td id="m_special">—</td><td id="a_special">—</td></tr>
+      <tr style="background:var(--color-bg-alt);"><td colspan="3"><strong>Employer Contributions (part of CTC)</strong></td></tr>
+      <tr><td>Employer PF (12% of Basic)</td><td id="m_epf">—</td><td id="a_epf">—</td></tr>
+      <tr><td>Gratuity (4.81% of Basic)</td><td id="m_gratuity">—</td><td id="a_gratuity">—</td></tr>
+      <tr style="background:var(--color-bg-alt);"><td colspan="3"><strong>Deductions</strong></td></tr>
+      <tr><td>Employee PF (12% of Basic)</td><td id="m_empPf">—</td><td id="a_empPf">—</td></tr>
+      <tr><td>Professional Tax</td><td id="m_pt">—</td><td id="a_pt">—</td></tr>
+      <tr style="border-top:2px solid var(--color-text);"><td><strong>Net Take-Home</strong></td><td id="m_net"><strong>—</strong></td><td id="a_net"><strong>—</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the CTC to In-Hand Calculator</h2>
+<p>Enter your annual CTC, basic salary percentage, select your state for professional tax, and whether gratuity is included in your CTC. Click Calculate to see the complete monthly salary breakup and take-home pay.</p>
+
+<h2>CTC vs In-Hand Salary — What's the Difference?</h2>
+<p>CTC (Cost to Company) is the total amount your employer spends on you, including employer PF contribution, gratuity, insurance, and other benefits. Your in-hand or take-home salary is what you actually receive after deductions for employee PF, professional tax, and income tax. Typically, in-hand salary is 65–75% of CTC depending on your salary structure and state.</p>
+
+<h2>Salary Components Explained</h2>
+<ul>
+  <li><strong>Basic Salary:</strong> Usually 40–50% of CTC. PF, gratuity, and HRA are calculated as percentages of Basic.</li>
+  <li><strong>HRA:</strong> Typically 50% of Basic for metro cities, 40% for non-metro. Tax exemption available if you pay rent.</li>
+  <li><strong>Special Allowance:</strong> The remaining amount after Basic, HRA, employer PF, and gratuity are allocated from CTC.</li>
+  <li><strong>PF (Provident Fund):</strong> Both employee and employer contribute 12% of Basic. Employer PF is part of CTC, employee PF is deducted from salary.</li>
+  <li><strong>Professional Tax:</strong> A state-level tax deducted monthly. Ranges from ₹0 (Delhi) to ₹200/month (most states) up to ₹300/month (Karnataka for higher salaries).</li>
+</ul>
+
+<h2>Professional Tax Rates by State</h2>
+<p>Professional tax varies by state and salary slab. Most states charge ₹200/month for salaries above ₹15,000. Karnataka charges ₹200/month, Maharashtra charges ₹200/month (₹300 in February), and Delhi/UP/Rajasthan do not levy professional tax. The maximum professional tax allowed by law is ₹2,500 per year.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+// Professional Tax monthly rates by state (simplified — max slab for salaried employees)
+// Most states charge a flat monthly amount for salaries above ₹15,000–20,000
+const PT_MONTHLY = {
+  AP: 200, AS: 208, BR: 208, CG: 208, GJ: 200, HR: 0, HP: 0,
+  JH: 208, KA: 200, KL: 208, MP: 208, MH: 200, MN: 208, ML: 200,
+  MZ: 208, NL: 200, OD: 208, PB: 200, RJ: 0, SK: 200, TN: 208,
+  TS: 200, TR: 208, UP: 0, UK: 0, WB: 200, DL: 0, GA: 200,
+};
+
+// Special case: Maharashtra charges ₹300 in February
+// We approximate as 2500/12 = 208.33 for states that hit the ₹2500 annual cap
+// Karnataka: ₹200/month = ₹2400/year
+
+document.getElementById("calculateBtn").addEventListener("click", () => {
+  if (!validateNum("annualCTC", { min: 0, required: true })) return;
+
+  const ctc = getNum("annualCTC");
+  const basicPct = getNum("basicPercent") || 40;
+  const state = getVal("state");
+  const includeGratuity = getVal("includeGratuity") === "yes";
+
+  const annualBasic = ctc * basicPct / 100;
+  const monthlyBasic = annualBasic / 12;
+
+  // HRA = 50% of basic
+  const annualHRA = annualBasic * 0.50;
+  const monthlyHRA = annualHRA / 12;
+
+  // Employer PF = 12% of basic (capped at ₹15,000 basic for PF applicability, but many companies contribute on full basic)
+  const pfBasic = Math.min(monthlyBasic, 15000);
+  const annualEmployerPF = pfBasic * 0.12 * 12;
+  const monthlyEmployerPF = pfBasic * 0.12;
+
+  // Gratuity = 4.81% of basic (15/26 * basic/12)
+  const annualGratuity = includeGratuity ? annualBasic * 0.0481 : 0;
+  const monthlyGratuity = annualGratuity / 12;
+
+  // Special allowance = CTC - Basic - HRA - Employer PF - Gratuity
+  const annualSpecial = ctc - annualBasic - annualHRA - annualEmployerPF - annualGratuity;
+  const monthlySpecial = annualSpecial / 12;
+
+  // Employee PF = 12% of basic (same as employer, on PF-applicable basic)
+  const annualEmployeePF = pfBasic * 0.12 * 12;
+  const monthlyEmployeePF = pfBasic * 0.12;
+
+  // Professional Tax
+  const monthlyPT = PT_MONTHLY[state] || 0;
+  const annualPT = monthlyPT * 12;
+
+  // Gross monthly salary (what employee earns before deductions, excluding employer costs)
+  const grossMonthly = monthlyBasic + monthlyHRA + monthlySpecial;
+  const netMonthly = grossMonthly - monthlyEmployeePF - monthlyPT;
+  const netAnnual = netMonthly * 12;
+
+  const f = (v) => formatCurrency(Math.round(v));
+
+  setResult("monthlyInHand", f(netMonthly));
+  setResult("annualInHand", f(netAnnual));
+
+  setResult("m_basic", f(monthlyBasic)); setResult("a_basic", f(annualBasic));
+  setResult("m_hra", f(monthlyHRA)); setResult("a_hra", f(annualHRA));
+  setResult("m_special", f(monthlySpecial)); setResult("a_special", f(annualSpecial));
+  setResult("m_epf", f(monthlyEmployerPF)); setResult("a_epf", f(annualEmployerPF));
+  setResult("m_gratuity", f(monthlyGratuity)); setResult("a_gratuity", f(annualGratuity));
+  setResult("m_empPf", f(monthlyEmployeePF)); setResult("a_empPf", f(annualEmployeePF));
+  setResult("m_pt", f(monthlyPT)); setResult("a_pt", f(annualPT));
+  setResult("m_net", f(netMonthly)); setResult("a_net", f(netAnnual));
+
+  var _sf = () => { const net = document.getElementById("monthlyNet"); return net ? "Your monthly take-home pay: " + net.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+});
+
+if (restoreFromURL("calcForm")) {
+  document.getElementById("calculateBtn").click();
+}
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

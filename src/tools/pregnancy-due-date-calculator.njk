@@ -1,0 +1,143 @@
+---
+title: Pregnancy Due Date Calculator
+metaTitle: Pregnancy Due Date Calculator – EDD by LMP | Naegele's Rule
+metaDescription: Calculate your estimated due date (EDD) from your last menstrual period using Naegele's rule. Find your current week, trimester, and days remaining.
+description: Calculate your estimated pregnancy due date from your last menstrual period using Naegele's rule, adjusted for cycle length.
+icon: ""
+lastUpdated: "2026-03-31"
+category: health
+permalink: /health/pregnancy-due-date-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="lmp">Last Menstrual Period (LMP)</label>
+  <div class="input-wrapper">
+    <input type="date" id="lmp" />
+  </div>
+  <span class="error-msg" id="lmpError"></span>
+</div>
+<div class="form-group">
+  <label for="cycleLength">Average Cycle Length</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="cycleLength" min="20" max="45" value="28" placeholder="28" />
+    <span class="unit-right">days</span>
+  </div>
+  <span class="error-msg" id="cycleLengthError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Estimated Due Date</div>
+    <div class="result-value" id="eddResult">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Current Week</div>
+    <div class="result-value" id="weekResult">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Trimester</div>
+    <div class="result-value" id="trimesterResult">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Days Remaining</div>
+    <div class="result-value" id="daysResult">—</div>
+    <div class="result-note">approximate</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is Naegele's Rule?</h2>
+<p>Naegele's rule is the standard method for estimating the due date of pregnancy. It calculates the estimated date of delivery (EDD) by adding 280 days (40 weeks) to the first day of the last menstrual period (LMP), with an adjustment for cycle length.</p>
+<div class="formula-box">
+  <p><strong>EDD = LMP + 280 days + (Cycle Length − 28) days</strong></p>
+  <p>Standard cycle = 28 days. Longer cycles push the due date later; shorter cycles bring it earlier.</p>
+</div>
+
+<h2>Understanding Trimesters</h2>
+<p><strong>First Trimester (Weeks 1–12):</strong> Major organ development occurs. Common symptoms include nausea, fatigue, and breast tenderness.</p>
+<p><strong>Second Trimester (Weeks 13–26):</strong> Often considered the most comfortable period. The baby's movements become noticeable.</p>
+<p><strong>Third Trimester (Weeks 27–40):</strong> Rapid growth and weight gain. The body prepares for labour and delivery.</p>
+
+<h2>Important Notes</h2>
+<p>This calculator provides an estimate only. Only about 5% of babies are born on their exact due date. Most deliveries occur within 2 weeks before or after the estimated date. Always consult your healthcare provider for accurate dating, especially through ultrasound confirmation.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/utility/age-calculator/">Age Calculator</a> – Calculate exact age</li>
+  <li><a href="/health/bmi-calculator/">BMI Calculator</a> – Calculate your Body Mass Index</li>
+  <li><a href="/health/calorie-calculator/">Calorie Calculator</a> – Daily calorie needs</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function formatDate(date) {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const d = date.getDate();
+    const m = months[date.getMonth()];
+    const y = date.getFullYear();
+    return d + " " + m + " " + y;
+  }
+
+  function calculate() {
+    const lmpVal = getVal("lmp");
+    if (!lmpVal) {
+      document.getElementById("lmpError").textContent = "Please select a date.";
+      return;
+    }
+    document.getElementById("lmpError").textContent = "";
+
+    if (!validateNum("cycleLength", 20, 45)) return;
+
+    const lmp = new Date(lmpVal);
+    const cycleLength = getNum("cycleLength");
+    const today = new Date();
+
+    if (lmp > today) {
+      document.getElementById("lmpError").textContent = "LMP cannot be in the future.";
+      return;
+    }
+
+    const cycleAdj = cycleLength - 28;
+    const edd = new Date(lmp.getTime());
+    edd.setDate(edd.getDate() + 280 + cycleAdj);
+
+    const diffMs = today - lmp;
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const currentWeek = Math.floor(diffDays / 7);
+    const currentDay = diffDays % 7;
+
+    let trimester;
+    if (currentWeek <= 12) {
+      trimester = "First Trimester";
+    } else if (currentWeek <= 26) {
+      trimester = "Second Trimester";
+    } else {
+      trimester = "Third Trimester";
+    }
+
+    const remainMs = edd - today;
+    const daysRemaining = Math.max(0, Math.ceil(remainMs / (1000 * 60 * 60 * 24)));
+
+    setResult("eddResult", formatDate(edd));
+    setResult("weekResult", "Week " + currentWeek + ", Day " + currentDay);
+    setResult("trimesterResult", trimester);
+    setResult("daysResult", daysRemaining);
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("dueDate"); return r ? "Estimated due date: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

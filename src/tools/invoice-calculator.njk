@@ -1,0 +1,255 @@
+---
+title: Invoice Calculator
+metaTitle: "Invoice Calculator – GST Invoice with Line Items | Free Online Tool"
+metaDescription: "Create invoices with multiple line items, discount, GST (CGST + SGST), and shipping. Free online invoice calculator with tax breakdown."
+description: "Calculate invoice totals with up to 5 line items, discounts, GST (split as CGST + SGST), and shipping charges. Get a complete tax breakdown summary."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/invoice-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<h3>Line Items</h3>
+<div id="lineItemsContainer">
+  <div class="form-group" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end;">
+    <div style="flex:2;min-width:120px;">
+      <label for="item1">Item 1</label>
+      <input type="text" id="item1" placeholder="Item name" />
+    </div>
+    <div style="flex:1;min-width:60px;">
+      <label for="qty1">Qty</label>
+      <input type="number" id="qty1" placeholder="1" min="0" step="1" />
+    </div>
+    <div style="flex:1;min-width:80px;">
+      <label for="rate1">Rate (₹)</label>
+      <input type="number" id="rate1" placeholder="0" min="0" step="any" />
+    </div>
+  </div>
+  <div class="form-group" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end;">
+    <div style="flex:2;min-width:120px;">
+      <label for="item2">Item 2</label>
+      <input type="text" id="item2" placeholder="Item name" />
+    </div>
+    <div style="flex:1;min-width:60px;">
+      <label for="qty2">Qty</label>
+      <input type="number" id="qty2" placeholder="0" min="0" step="1" />
+    </div>
+    <div style="flex:1;min-width:80px;">
+      <label for="rate2">Rate (₹)</label>
+      <input type="number" id="rate2" placeholder="0" min="0" step="any" />
+    </div>
+  </div>
+  <div class="form-group" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end;">
+    <div style="flex:2;min-width:120px;">
+      <label for="item3">Item 3</label>
+      <input type="text" id="item3" placeholder="Item name" />
+    </div>
+    <div style="flex:1;min-width:60px;">
+      <label for="qty3">Qty</label>
+      <input type="number" id="qty3" placeholder="0" min="0" step="1" />
+    </div>
+    <div style="flex:1;min-width:80px;">
+      <label for="rate3">Rate (₹)</label>
+      <input type="number" id="rate3" placeholder="0" min="0" step="any" />
+    </div>
+  </div>
+  <div class="form-group" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end;">
+    <div style="flex:2;min-width:120px;">
+      <label for="item4">Item 4</label>
+      <input type="text" id="item4" placeholder="Item name" />
+    </div>
+    <div style="flex:1;min-width:60px;">
+      <label for="qty4">Qty</label>
+      <input type="number" id="qty4" placeholder="0" min="0" step="1" />
+    </div>
+    <div style="flex:1;min-width:80px;">
+      <label for="rate4">Rate (₹)</label>
+      <input type="number" id="rate4" placeholder="0" min="0" step="any" />
+    </div>
+  </div>
+  <div class="form-group" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end;">
+    <div style="flex:2;min-width:120px;">
+      <label for="item5">Item 5</label>
+      <input type="text" id="item5" placeholder="Item name" />
+    </div>
+    <div style="flex:1;min-width:60px;">
+      <label for="qty5">Qty</label>
+      <input type="number" id="qty5" placeholder="0" min="0" step="1" />
+    </div>
+    <div style="flex:1;min-width:80px;">
+      <label for="rate5">Rate (₹)</label>
+      <input type="number" id="rate5" placeholder="0" min="0" step="any" />
+    </div>
+  </div>
+</div>
+
+<h3>Discount &amp; Tax</h3>
+<div class="form-group">
+  <label for="discountType">Discount Type</label>
+  <select id="discountType" class="select-input" onchange="toggleDiscount()">
+    <option value="none">None</option>
+    <option value="percentage">Percentage</option>
+    <option value="fixed">Fixed Amount</option>
+  </select>
+</div>
+
+<div class="form-group" id="discountValueGroup" style="display:none;">
+  <label for="discountValue">Discount Value</label>
+  <input type="number" id="discountValue" placeholder="e.g. 10" min="0" step="any" />
+  <span class="error-msg" id="discountValueError"></span>
+</div>
+
+<div class="form-group">
+  <label for="gstRate">GST Rate</label>
+  <select id="gstRate" class="select-input">
+    <option value="0">0%</option>
+    <option value="5">5%</option>
+    <option value="12">12%</option>
+    <option value="18" selected>18%</option>
+    <option value="28">28%</option>
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="shipping">Shipping (₹) <small>(optional)</small></label>
+  <input type="number" id="shipping" placeholder="e.g. 100" min="0" step="any" />
+  <span class="error-msg" id="shippingError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Subtotal</div>
+    <div class="result-value" id="subtotal">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Discount</div>
+    <div class="result-value" id="discountAmt">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Taxable Amount</div>
+    <div class="result-value" id="taxableAmt">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">GST Amount (CGST + SGST)</div>
+    <div class="result-value" id="gstAmt">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Grand Total</div>
+    <div class="result-value" id="grandTotal">—</div>
+  </div>
+</div>
+<div id="invoiceSummary"></div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is an Invoice Calculator?</h2>
+<p>An invoice calculator helps you quickly compute invoice totals including line item subtotals, discounts, GST (Goods and Services Tax), and shipping charges. It provides a complete breakdown of your invoice amounts.</p>
+
+<h2>GST on Invoices</h2>
+<p>In India, GST is split equally into CGST (Central GST) and SGST (State GST) for intra-state transactions. For inter-state transactions, IGST is applied at the full rate. This calculator shows the CGST + SGST split for intra-state invoices.</p>
+<div class="formula-box">
+  <p><strong>Subtotal</strong> = Sum of (Qty × Rate) for each line item</p>
+  <p><strong>Taxable Amount</strong> = Subtotal − Discount</p>
+  <p><strong>GST</strong> = Taxable Amount × GST Rate / 100</p>
+  <p><strong>Grand Total</strong> = Taxable Amount + GST + Shipping</p>
+</div>
+
+<h2>Invoice Components</h2>
+<p>A standard GST invoice includes supplier details, buyer details, line items with HSN/SAC codes, quantity, rate, taxable value, CGST, SGST or IGST amounts, discounts, and total amount payable.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/finance/gst-calculator/">GST Calculator</a> – Calculate GST inclusive and exclusive</li>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate margins on your sales</li>
+  <li><a href="/business/markup-calculator/">Markup Calculator</a> – Determine selling prices</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function toggleDiscount() {
+    var type = getVal("discountType");
+    document.getElementById("discountValueGroup").style.display = type === "none" ? "none" : "block";
+  }
+
+  function calculate() {
+    var subtotal = 0;
+    var lineItems = [];
+
+    for (var i = 1; i <= 5; i++) {
+      var name = getVal("item" + i) || "Item " + i;
+      var qty = getNum("qty" + i) || 0;
+      var rate = getNum("rate" + i) || 0;
+      if (qty > 0 && rate > 0) {
+        var total = qty * rate;
+        subtotal += total;
+        lineItems.push({ name: name, qty: qty, rate: rate, total: total });
+      }
+    }
+
+    if (lineItems.length === 0) {
+      return;
+    }
+
+    var discountType = getVal("discountType");
+    var discountValue = getNum("discountValue") || 0;
+    var discountAmt = 0;
+
+    if (discountType === "percentage") {
+      discountAmt = subtotal * (discountValue / 100);
+    } else if (discountType === "fixed") {
+      discountAmt = discountValue;
+    }
+
+    var taxableAmt = Math.max(subtotal - discountAmt, 0);
+    var gstRate = parseFloat(getVal("gstRate")) || 0;
+    var gstAmt = taxableAmt * (gstRate / 100);
+    var cgst = gstAmt / 2;
+    var sgst = gstAmt / 2;
+    var shipping = getNum("shipping") || 0;
+    var grandTotal = taxableAmt + gstAmt + shipping;
+
+    setResult("subtotal", formatINR(subtotal));
+    setResult("discountAmt", formatINR(discountAmt));
+    setResult("taxableAmt", formatINR(taxableAmt));
+    setResult("gstAmt", formatINR(gstAmt));
+    setResult("grandTotal", formatINR(grandTotal));
+
+    // Build summary table
+    var html = '<h3 style="margin-top:1.5rem;">Invoice Summary</h3>';
+    html += '<div style="overflow-x:auto;"><table class="data-table"><thead><tr>';
+    html += '<th>Item</th><th>Qty</th><th>Rate (₹)</th><th>Total (₹)</th></tr></thead><tbody>';
+    for (var j = 0; j < lineItems.length; j++) {
+      html += '<tr><td>' + lineItems[j].name + '</td><td>' + lineItems[j].qty + '</td>';
+      html += '<td>' + formatINR(lineItems[j].rate) + '</td><td>' + formatINR(lineItems[j].total) + '</td></tr>';
+    }
+    html += '</tbody></table></div>';
+
+    html += '<div style="margin-top:1rem;"><strong>Subtotal:</strong> ' + formatINR(subtotal) + '<br>';
+    if (discountAmt > 0) html += '<strong>Discount:</strong> −' + formatINR(discountAmt) + '<br>';
+    html += '<strong>Taxable Amount:</strong> ' + formatINR(taxableAmt) + '<br>';
+    if (gstRate > 0) {
+      html += '<strong>CGST (' + (gstRate / 2) + '%):</strong> ' + formatINR(cgst) + '<br>';
+      html += '<strong>SGST (' + (gstRate / 2) + '%):</strong> ' + formatINR(sgst) + '<br>';
+    }
+    if (shipping > 0) html += '<strong>Shipping:</strong> ' + formatINR(shipping) + '<br>';
+    html += '<strong>Grand Total:</strong> ' + formatINR(grandTotal) + '</div>';
+
+    document.getElementById("invoiceSummary").innerHTML = html;
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("grandTotal"); return r ? "Invoice total: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

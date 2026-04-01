@@ -1,0 +1,154 @@
+---
+title: "TDS Calculator"
+metaTitle: "TDS Calculator – Calculate Tax Deducted at Source Online"
+metaDescription: "Free TDS calculator for India. Estimate TDS on salary, FD interest, rent, professional fees, commission and contracts under various sections of the Income Tax Act."
+description: "Calculate TDS amount, applicable rate and net receivable for different income types including salary, FD interest, rent, professional fees and contracts."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/tds-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="incomeType">Income / Payment Type</label>
+  <select id="incomeType">
+    <option value="194A">FD Interest (Section 194A)</option>
+    <option value="194I">Rent (Section 194I)</option>
+    <option value="194J">Professional Fees (Section 194J)</option>
+    <option value="194H">Commission (Section 194H)</option>
+    <option value="194C">Contract Payment (Section 194C)</option>
+    <option value="Salary">Salary</option>
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="amount">Payment Amount</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="amount" placeholder="e.g. 100000" min="1" step="1">
+  </div>
+  <span class="error-msg" id="amount-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="hasPAN">Payee Has Valid PAN?</label>
+  <select id="hasPAN">
+    <option value="yes">Yes</option>
+    <option value="no">No</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">TDS Rate</span>
+    <span class="result-value" id="tdsRate">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">TDS Amount</span>
+    <span class="result-value" id="tdsAmount">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Net Receivable</span>
+    <span class="result-value" id="netReceivable">—</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the TDS Calculator</h2>
+<p>Select the type of income or payment, enter the amount and indicate whether the payee has a valid PAN. Click <strong>Calculate</strong> to see the TDS rate, TDS amount and the net amount receivable after deduction.</p>
+
+<h2>What Is TDS?</h2>
+<p>Tax Deducted at Source (TDS) is a mechanism where the payer deducts tax at a prescribed rate before making a payment. The deducted amount is deposited with the government on behalf of the payee. TDS applies to salaries, interest, rent, professional fees, commissions and more.</p>
+
+<h2>TDS Rates by Section</h2>
+<table class="info-table">
+  <thead>
+    <tr><th>Section</th><th>Payment Type</th><th>Rate (with PAN)</th><th>Without PAN</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>194A</td><td>FD / Bank Interest</td><td>10%</td><td>20%</td></tr>
+    <tr><td>194I</td><td>Rent</td><td>10%</td><td>20%</td></tr>
+    <tr><td>194J</td><td>Professional / Technical Fees</td><td>10%</td><td>20%</td></tr>
+    <tr><td>194H</td><td>Commission / Brokerage</td><td>5%</td><td>20%</td></tr>
+    <tr><td>194C</td><td>Contract Payments</td><td>1% (individual) / 2% (others)</td><td>20%</td></tr>
+    <tr><td>192</td><td>Salary</td><td>As per income tax slab</td><td>20%</td></tr>
+  </tbody>
+</table>
+
+<h2>TDS Thresholds</h2>
+<ul>
+  <li><strong>194A (Interest):</strong> TDS applies only if interest exceeds ₹40,000/year (₹50,000 for senior citizens).</li>
+  <li><strong>194I (Rent):</strong> TDS applies if annual rent exceeds ₹2,40,000.</li>
+  <li><strong>194J (Professional Fees):</strong> TDS applies if payment exceeds ₹30,000/year.</li>
+  <li>Submit <strong>Form 15G/15H</strong> to avoid TDS if total income is below taxable limit.</li>
+</ul>
+
+<h2>Check Your TDS — Form 26AS</h2>
+<p>Verify all TDS deductions on <a href="https://www.incometax.gov.in" target="_blank" rel="noopener">Form 26AS</a> available on the Income Tax e-filing portal. Use our <a href="/finance/income-tax-calculator/">Income Tax Calculator</a> to estimate your total tax liability and compare with TDS already deducted.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("amount", { min: 1, required: true })) return;
+
+  const incomeType = getVal("incomeType");
+  const amount = getNum("amount");
+  const hasPAN = getVal("hasPAN") === "yes";
+
+  const tdsRates = {
+    "194A": 10,
+    "194I": 10,
+    "194J": 10,
+    "194H": 5,
+    "194C": 1,
+    "Salary": 0
+  };
+
+  let rate;
+  let rateLabel;
+
+  if (!hasPAN) {
+    rate = 20;
+    rateLabel = "20% (No PAN)";
+  } else if (incomeType === "Salary") {
+    rate = 0;
+    rateLabel = "As per slab";
+    setResult("tdsRate", rateLabel);
+    setResult("tdsAmount", "Depends on tax slab");
+    setResult("netReceivable", "Use Income Tax Calculator");
+    var _sf = () => { const tds = document.getElementById("tdsAmount"); return tds ? "TDS to be deducted: " + tds.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    show("results");
+    show("shareBar");
+    scrollToResults();
+    return;
+  } else {
+    rate = tdsRates[incomeType];
+    rateLabel = rate + "%";
+  }
+
+  const tds = amount * rate / 100;
+  const net = amount - tds;
+
+  setResult("tdsRate", rateLabel);
+  setResult("tdsAmount", formatCurrency(Math.round(tds)));
+  setResult("netReceivable", formatCurrency(Math.round(net)));
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

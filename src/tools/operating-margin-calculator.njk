@@ -1,0 +1,120 @@
+---
+title: Operating Margin Calculator
+metaTitle: "Operating Margin Calculator – EBIT Margin | Free Online Tool"
+metaDescription: "Calculate operating margin (EBIT margin), gross profit, and gross margin from revenue, COGS, and operating expenses. Free online operating margin calculator."
+description: "Calculate operating income (EBIT), operating margin, gross profit, and gross margin from revenue, cost of goods sold, and operating expenses."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/operating-margin-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="revenue">Total Revenue (₹)</label>
+  <input type="number" id="revenue" placeholder="e.g. 5000000" min="0" step="any" />
+  <span class="error-msg" id="revenueError"></span>
+</div>
+
+<div class="form-group">
+  <label for="cogs">Cost of Goods Sold – COGS (₹)</label>
+  <input type="number" id="cogs" placeholder="e.g. 2000000" min="0" step="any" />
+  <span class="error-msg" id="cogsError"></span>
+</div>
+
+<div class="form-group">
+  <label for="opex">Operating Expenses (₹) <small>(SGA, R&amp;D, etc.)</small></label>
+  <input type="number" id="opex" placeholder="e.g. 1000000" min="0" step="any" />
+  <span class="error-msg" id="opexError"></span>
+</div>
+
+<div class="form-group">
+  <label for="depreciation">Depreciation &amp; Amortisation (₹) <small>(optional)</small></label>
+  <input type="number" id="depreciation" placeholder="e.g. 200000" min="0" step="any" />
+  <span class="error-msg" id="depreciationError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card">
+    <div class="result-label">Gross Profit</div>
+    <div class="result-value" id="grossProfit">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Gross Margin</div>
+    <div class="result-value" id="grossMargin">—</div>
+  </div>
+  <div class="result-card highlight">
+    <div class="result-label">Operating Income (EBIT)</div>
+    <div class="result-value" id="operatingIncome">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Operating Margin</div>
+    <div class="result-value" id="operatingMargin">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Operating Margin?</h2>
+<p>Operating margin (also called EBIT margin) measures the percentage of revenue that remains after deducting all operating expenses from gross profit. It reflects how efficiently a company manages its core operations.</p>
+
+<h2>Operating Margin Formulas</h2>
+<div class="formula-box">
+  <p><strong>Gross Profit</strong> = Revenue − COGS</p>
+  <p><strong>Operating Income (EBIT)</strong> = Gross Profit − Operating Expenses − Depreciation</p>
+  <p><strong>Operating Margin</strong> = (Operating Income / Revenue) × 100</p>
+  <p><strong>Gross Margin</strong> = (Gross Profit / Revenue) × 100</p>
+</div>
+
+<h2>EBIT vs EBITDA</h2>
+<p>EBIT (Earnings Before Interest and Taxes) includes depreciation costs, while EBITDA adds back depreciation and amortisation. EBITDA provides a clearer view of operational cash generation by removing non-cash charges.</p>
+
+<h2>Industry Benchmarks</h2>
+<p>Operating margins vary by industry. Technology companies often achieve 20–30% operating margins, while retail businesses typically see 5–10%. Manufacturing usually falls in the 10–20% range.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate gross and net margins</li>
+  <li><a href="/business/depreciation-calculator/">Depreciation Calculator</a> – Calculate SLM and WDV depreciation</li>
+  <li><a href="/business/break-even-calculator/">Break-Even Calculator</a> – Find your break-even point</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    var revenue = getNum("revenue");
+    var cogs = getNum("cogs");
+    var opex = getNum("opex");
+    var depreciation = getNum("depreciation") || 0;
+
+    if (!validateNum(revenue, "revenueError", "Revenue is required")) return;
+    if (revenue === 0) { document.getElementById("revenueError").textContent = "Revenue cannot be zero"; return; }
+    if (!validateNum(cogs, "cogsError", "COGS is required", true)) return;
+    if (!validateNum(opex, "opexError", "Operating expenses are required", true)) return;
+
+    var grossProfit = revenue - cogs;
+    var grossMargin = (grossProfit / revenue) * 100;
+    var operatingIncome = grossProfit - opex - depreciation;
+    var operatingMargin = (operatingIncome / revenue) * 100;
+
+    setResult("grossProfit", formatINR(grossProfit));
+    setResult("grossMargin", formatNumber(grossMargin, 2) + "%");
+    setResult("operatingIncome", formatINR(operatingIncome));
+    setResult("operatingMargin", formatNumber(operatingMargin, 2) + "%");
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("opMargin"); return r ? "Operating margin: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

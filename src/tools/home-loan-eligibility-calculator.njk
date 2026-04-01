@@ -1,0 +1,153 @@
+---
+title: "Home Loan Eligibility Calculator"
+metaTitle: "Home Loan Eligibility Calculator – Check How Much You Can Borrow | Toolsz"
+metaDescription: "Check your home loan eligibility based on salary, existing EMIs and interest rate. Know the maximum loan amount you can get from banks in India."
+description: "Find out the maximum home loan you're eligible for based on your monthly salary, existing EMIs, interest rate and preferred tenure."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/home-loan-eligibility-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="monthlySalary">Monthly Net Salary (In-Hand)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="monthlySalary" placeholder="e.g. 80000" min="1">
+  </div>
+  <span class="error-msg" id="monthlySalary-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="existingEMIs">Existing EMIs (Total)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="existingEMIs" placeholder="e.g. 10000" min="0">
+  </div>
+  <span class="error-msg" id="existingEMIs-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="rate">Expected Interest Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="rate" placeholder="e.g. 8.5" min="0.1" max="50" step="0.1">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="rate-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="tenure">Loan Tenure (Years)</label>
+  <div class="input-wrapper">
+    <input type="number" id="tenure" placeholder="e.g. 20" min="1" max="30">
+  </div>
+  <span class="error-msg" id="tenure-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Maximum Loan Amount</span>
+    <span class="result-value" id="maxLoan">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Max EMI You Can Afford</span>
+    <span class="result-value" id="maxEMI">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Your FOIR</span>
+    <span class="result-value" id="foirResult">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Recommended Property Budget</span>
+    <span class="result-value" id="propertyBudget">—</span>
+  </div>
+</div>
+<p class="result-note" id="eligibilityNote" style="margin-top:1rem;font-size:0.9rem;color:var(--color-text-muted);"></p>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is FOIR?</h2>
+<p>Fixed Obligation to Income Ratio (FOIR) is the percentage of your monthly income that goes toward servicing debt obligations (EMIs, credit card payments, etc.). Banks in India typically allow a maximum FOIR of 50% — meaning your total EMIs (including the proposed home loan) should not exceed 50% of your net monthly income. Some banks may allow up to 55-60% for high-income earners.</p>
+
+<h2>How Banks Assess Home Loan Eligibility</h2>
+<p>Banks consider several factors: your net monthly income, existing financial obligations, age (loan tenure can't extend beyond retirement age, typically 58-60 for salaried), employment stability, credit score (CIBIL 750+ is ideal), and the property's value. Co-applicants (spouse) can increase eligibility significantly. Your <a href="/finance/salary-calculator/">Salary Calculator</a> can help you understand your net take-home pay.</p>
+
+<h2>Tips to Improve Your Eligibility</h2>
+<p>To increase the loan amount you're eligible for: clear existing loans or credit card dues before applying, add a co-applicant with independent income, choose a longer tenure (this reduces EMI and improves FOIR), improve your credit score by paying bills on time, and consider a joint home loan with your spouse. Even clearing a ₹5,000/month car loan can increase home loan eligibility by ₹5-6 lakhs.</p>
+
+<h2>Down Payment & Property Budget</h2>
+<p>Banks finance up to 75-90% of the property value (LTV ratio). For homes up to ₹30 lakh, LTV can be 90%; for ₹30-75 lakh, it's 80%; above ₹75 lakh, it's 75%. This means you need a down payment of 10-25%. This calculator recommends a property budget assuming you can arrange a 20% down payment. Don't forget to budget for <a href="/finance/stamp-duty-calculator/">stamp duty and registration charges</a> — typically 7-10% extra.</p>
+
+<h2>Compare Loan Offers</h2>
+<p>Once you know your eligibility, get quotes from multiple banks. Even a 0.25% difference in rate can save lakhs over 20 years. Use our <a href="/finance/loan-comparison-calculator/">Loan Comparison Calculator</a> to compare offers, and the <a href="/finance/emi-calculator/">EMI Calculator</a> to see detailed repayment schedules.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  var v1 = validateNum("monthlySalary", { min: 1, required: true });
+  var v2 = validateNum("existingEMIs", { min: 0, required: true });
+  var v3 = validateNum("rate", { min: 0.1, max: 50, required: true });
+  var v4 = validateNum("tenure", { min: 1, max: 30, required: true });
+  if (!v1 || !v2 || !v3 || !v4) return;
+
+  var salary = getNum("monthlySalary");
+  var existingEMIs = getNum("existingEMIs");
+  var annualRate = getNum("rate");
+  var tenureYears = getNum("tenure");
+
+  var maxEMI = salary * 0.5 - existingEMIs;
+  if (maxEMI <= 0) {
+    setResult("maxLoan", "₹0");
+    setResult("maxEMI", "₹0");
+    setResult("foirResult", "Over 50%");
+    setResult("propertyBudget", "₹0");
+    document.getElementById("eligibilityNote").textContent =
+      "Your existing EMIs already exceed 50% of your salary. Please reduce obligations before applying.";
+    document.getElementById("foirResult").style.color = "var(--color-danger, #dc3545)";
+    var _sf = () => { const el = document.getElementById("eligibleAmount"); return el ? "You are eligible for a loan up to " + el.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    show("results");
+    show("shareBar");
+    scrollToResults();
+    return;
+  }
+
+  var r = annualRate / 12 / 100;
+  var n = tenureYears * 12;
+  var maxPrincipal = maxEMI * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
+  var foirCurrent = (existingEMIs / salary) * 100;
+  var foirWithLoan = ((existingEMIs + maxEMI) / salary) * 100;
+  var propertyBudget = maxPrincipal / 0.8;
+
+  setResult("maxLoan", formatCurrency(maxPrincipal));
+  setResult("maxEMI", formatCurrency(maxEMI));
+  setResult("foirResult", formatNumber(foirWithLoan, 1) + "%");
+  setResult("propertyBudget", formatCurrency(propertyBudget));
+
+  document.getElementById("eligibilityNote").textContent =
+    "Based on 50% FOIR limit. Your current FOIR (existing EMIs): " + formatNumber(foirCurrent, 1) +
+    "%. Max EMI capacity: " + formatCurrency(maxEMI) + "/month. Property budget assumes 80% LTV (20% down payment).";
+
+  if (foirWithLoan > 45) {
+    document.getElementById("foirResult").style.color = "var(--color-warning, #ffc107)";
+  } else {
+    document.getElementById("foirResult").style.color = "var(--color-success, #28a745)";
+  }
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

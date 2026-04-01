@@ -1,0 +1,144 @@
+---
+title: "Data Storage Converter"
+metaTitle: "Data Storage Converter — KB, MB, GB, TB, Binary vs Decimal | Free Online Tool"
+metaDescription: "Convert between bytes, KB, MB, GB, TB, and more in both binary (1024) and decimal (1000) standards. Understand why your storage seems smaller."
+description: "Convert data storage units in binary (KiB, MiB, GiB) and decimal (KB, MB, GB) standards. Includes bits and bytes."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/data-storage-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="dataValue">Data Value</label>
+  <input type="number" id="dataValue" step="any" min="0" placeholder="e.g. 256" required>
+  <div class="error-message" id="dataValueError"></div>
+</div>
+<div class="form-group">
+  <label for="dataStandard">Standard</label>
+  <select id="dataStandard">
+    <option value="binary">Binary (1024-based: KiB, MiB, GiB)</option>
+    <option value="decimal" selected>Decimal (1000-based: KB, MB, GB)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="fromUnit">From Unit</label>
+  <select id="fromUnit"></select>
+</div>
+<div class="form-group">
+  <label for="toUnit">To Unit</label>
+  <select id="toUnit"></select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label" id="convLabel">Converted Data Size</div>
+    <div class="result-value" id="convResult">—</div>
+    <div class="result-note" id="convFormula"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Binary vs Decimal: Why Your Storage Seems Smaller</h2>
+<p>Hard drive manufacturers use <strong>decimal (base-10)</strong> units where 1 GB = 1,000,000,000 bytes. However, your computer's operating system uses <strong>binary (base-2)</strong> units where 1 GiB = 1,073,741,824 bytes. This is why a "500 GB" hard drive shows only about 465 GiB in your file manager.</p>
+<table>
+  <thead><tr><th>Decimal</th><th>Bytes</th><th>Binary</th><th>Bytes</th></tr></thead>
+  <tbody>
+    <tr><td>1 KB</td><td>1,000</td><td>1 KiB</td><td>1,024</td></tr>
+    <tr><td>1 MB</td><td>1,000,000</td><td>1 MiB</td><td>1,048,576</td></tr>
+    <tr><td>1 GB</td><td>1,000,000,000</td><td>1 GiB</td><td>1,073,741,824</td></tr>
+    <tr><td>1 TB</td><td>10¹²</td><td>1 TiB</td><td>1,099,511,627,776</td></tr>
+  </tbody>
+</table>
+
+<h2>Common Device Storage in India</h2>
+<ul>
+  <li><strong>Smartphones:</strong> 64 GB, 128 GB, 256 GB (decimal) — actual usable is less due to OS</li>
+  <li><strong>Laptops:</strong> 256 GB, 512 GB, 1 TB SSD — often quoted in decimal</li>
+  <li><strong>Jio Fiber / Airtel plans:</strong> Data limits in GB (decimal)</li>
+  <li><strong>SD Cards:</strong> 32 GB, 64 GB, 128 GB — formatted capacity is less (binary)</li>
+</ul>
+
+<h2>Bits vs Bytes</h2>
+<p>Internet speeds are measured in <strong>bits per second</strong> (Mbps), while file sizes are in <strong>bytes</strong>. 1 byte = 8 bits. So a 100 Mbps connection downloads at about 12.5 MB/s. This is why downloads feel slower than the advertised speed.</p>
+
+<h2>Related Converters</h2>
+<p>For number systems used in computing, try the <a href="/converters/number-system-converter/">Number System Converter</a>. For other unit conversions, explore the <a href="/converters/speed-converter/">Speed Converter</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var binaryUnits = {
+  "Bit": 0.125, "Byte": 1,
+  "Kibibit (Kibit)": 128, "Kibibyte (KiB)": 1024,
+  "Mebibit (Mibit)": 131072, "Mebibyte (MiB)": 1048576,
+  "Gibibit (Gibit)": 134217728, "Gibibyte (GiB)": 1073741824,
+  "Tebibit (Tibit)": 137438953472, "Tebibyte (TiB)": 1099511627776,
+  "Pebibit (Pibit)": 140737488355328, "Pebibyte (PiB)": 1125899906842624
+};
+
+var decimalUnits = {
+  "Bit": 0.125, "Byte": 1,
+  "Kilobit (kbit)": 125, "Kilobyte (KB)": 1000,
+  "Megabit (Mbit)": 125000, "Megabyte (MB)": 1000000,
+  "Gigabit (Gbit)": 125000000, "Gigabyte (GB)": 1000000000,
+  "Terabit (Tbit)": 125000000000, "Terabyte (TB)": 1000000000000,
+  "Petabit (Pbit)": 125000000000000, "Petabyte (PB)": 1000000000000000
+};
+
+function populateUnits() {
+  var standard = getVal("dataStandard");
+  var units = standard === "binary" ? binaryUnits : decimalUnits;
+  var fromSel = document.getElementById("fromUnit");
+  var toSel = document.getElementById("toUnit");
+  var prevFrom = fromSel.value;
+  var prevTo = toSel.value;
+  fromSel.innerHTML = "";
+  toSel.innerHTML = "";
+  var keys = Object.keys(units);
+  for (var i = 0; i < keys.length; i++) {
+    fromSel.add(new Option(keys[i], keys[i]));
+    toSel.add(new Option(keys[i], keys[i]));
+  }
+  if (keys.indexOf(prevFrom) !== -1) fromSel.value = prevFrom;
+  else fromSel.selectedIndex = standard === "binary" ? 5 : 5;
+  if (keys.indexOf(prevTo) !== -1) toSel.value = prevTo;
+  else toSel.selectedIndex = standard === "binary" ? 7 : 7;
+}
+
+function calculate() {
+  if (!validateNum("dataValue", { required: true, min: 0 })) return;
+  var value = getNum("dataValue");
+  var standard = getVal("dataStandard");
+  var units = standard === "binary" ? binaryUnits : decimalUnits;
+  var from = getVal("fromUnit");
+  var to = getVal("toUnit");
+  var fromFactor = units[from];
+  var toFactor = units[to];
+  if (!fromFactor || !toFactor) return;
+  var bytes = value * fromFactor;
+  var result = bytes / toFactor;
+  var decimals = result < 0.001 ? 8 : result < 1 ? 6 : result > 100000 ? 2 : 4;
+  setResult("convResult", formatNumber(value, 4) + " " + from + " = " + formatNumber(result, decimals) + " " + to);
+  setResult("convFormula", "Converted via bytes (" + standard + "): " + formatNumber(bytes, 2) + " bytes");
+  var _sf = () => { const r = document.getElementById("convertedValue"); return r ? "Converted: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("dataStandard").addEventListener("change", populateUnits);
+populateUnits();
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

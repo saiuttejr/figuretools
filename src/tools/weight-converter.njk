@@ -1,0 +1,127 @@
+---
+title: "Weight Converter"
+metaTitle: "Weight Converter — Kg, Pounds, Tola, Masha, Ratti | Free Online Tool"
+metaDescription: "Convert between metric, imperial, and Indian gold weight units like tola, masha, and ratti. Perfect for jewellery shopping in India."
+description: "Convert weights between metric (mg, g, kg, tonne), imperial (oz, lb), and Indian jewellery units (tola, masha, ratti)."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/weight-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="weightValue">Weight Value</label>
+  <input type="number" id="weightValue" step="any" min="0" placeholder="e.g. 10" required>
+  <div class="error-message" id="weightValueError"></div>
+</div>
+<div class="form-group">
+  <label for="fromUnit">From Unit</label>
+  <select id="fromUnit">
+    <option value="mg">Milligram (mg)</option>
+    <option value="g" selected>Gram (g)</option>
+    <option value="kg">Kilogram (kg)</option>
+    <option value="tonne">Tonne (t)</option>
+    <option value="oz">Ounce (oz)</option>
+    <option value="lb">Pound (lb)</option>
+    <option value="tola">Tola (तोला)</option>
+    <option value="masha">Masha (माशा)</option>
+    <option value="ratti">Ratti (रत्ती)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="toUnit">To Unit</label>
+  <select id="toUnit">
+    <option value="mg">Milligram (mg)</option>
+    <option value="g">Gram (g)</option>
+    <option value="kg">Kilogram (kg)</option>
+    <option value="tonne">Tonne (t)</option>
+    <option value="oz">Ounce (oz)</option>
+    <option value="lb">Pound (lb)</option>
+    <option value="tola" selected>Tola (तोला)</option>
+    <option value="masha">Masha (माशा)</option>
+    <option value="ratti">Ratti (रत्ती)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label" id="convLabel">Converted Weight</div>
+    <div class="result-value" id="convResult">—</div>
+    <div class="result-note" id="convFormula"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Weight Conversion Works</h2>
+<p>All units convert through a common base — the <strong>kilogram (kg)</strong>. The input is multiplied by its factor to get kilograms, then divided by the target unit's factor. Formula: <code>result = value × (fromFactor / toFactor)</code>.</p>
+
+<h2>Indian Gold Weight System</h2>
+<p>India's traditional weight system is still the standard at jewellery shops across the country:</p>
+<ul>
+  <li><strong>Tola (तोला):</strong> 1 tola = 11.6638 grams. This is the most common unit for gold pricing in India. When you hear "gold per tola," this is the unit.</li>
+  <li><strong>Masha (माशा):</strong> 1 masha = 0.97198 grams. There are 12 masha in 1 tola. Used for smaller gold items like earrings and nose pins.</li>
+  <li><strong>Ratti (रत्ती):</strong> 1 ratti = 0.12150 grams. There are 8 ratti in 1 masha. Traditionally the weight of a gunja seed, used for gemstone weight.</li>
+</ul>
+<p><strong>Relationship:</strong> 1 Tola = 12 Masha = 96 Ratti ≈ 11.66 grams</p>
+
+<h2>Common Weight Conversions</h2>
+<table>
+  <thead><tr><th>From</th><th>To</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>1 Kilogram</td><td>Pounds</td><td>2.20462</td></tr>
+    <tr><td>1 Ounce</td><td>Grams</td><td>28.3495</td></tr>
+    <tr><td>1 Tola</td><td>Grams</td><td>11.6638</td></tr>
+    <tr><td>10 Grams</td><td>Tola</td><td>0.8573</td></tr>
+    <tr><td>1 Pound</td><td>Kilograms</td><td>0.4536</td></tr>
+    <tr><td>1 Tonne</td><td>Kilograms</td><td>1,000</td></tr>
+    <tr><td>1 Masha</td><td>Ratti</td><td>8</td></tr>
+  </tbody>
+</table>
+
+<h2>Related Converters</h2>
+<p>For cooking measurements, try the <a href="/converters/volume-converter/">Volume Converter</a>. For land measurements, see the <a href="/converters/area-converter/">Area Converter</a>. Check gold investment returns with the <a href="/finance/sip-calculator/">SIP Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var weightFactors = {
+  mg: 0.000001, g: 0.001, kg: 1, tonne: 1000,
+  oz: 0.0283495, lb: 0.453592,
+  tola: 0.0116638, masha: 0.00097198, ratti: 0.000121498
+};
+
+var weightLabels = {
+  mg: "mg", g: "g", kg: "kg", tonne: "t",
+  oz: "oz", lb: "lb",
+  tola: "tola", masha: "masha", ratti: "ratti"
+};
+
+function calculate() {
+  if (!validateNum("weightValue", { required: true, min: 0 })) return;
+  var value = getNum("weightValue");
+  var from = getVal("fromUnit");
+  var to = getVal("toUnit");
+  var kg = value * weightFactors[from];
+  var result = kg / weightFactors[to];
+  var decimals = result < 0.001 ? 8 : result < 1 ? 5 : result > 100000 ? 2 : 4;
+  setResult("convResult", formatNumber(value, 4) + " " + weightLabels[from] + " = " + formatNumber(result, decimals) + " " + weightLabels[to]);
+  setResult("convFormula", "Converted via base unit (kg): " + formatNumber(kg, 8) + " kg");
+  var _sf = () => { const r = document.getElementById("convertedValue"); return r ? "Converted weight: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

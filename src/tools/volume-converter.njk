@@ -1,0 +1,135 @@
+---
+title: "Volume Converter"
+metaTitle: "Volume Converter — Litres, Gallons, Cups, Tablespoons & More | Free Online Tool"
+metaDescription: "Convert between litres, millilitres, gallons, cups, tablespoons, and cubic metres. Useful for cooking, water tanks, and daily measurements in India."
+description: "Convert volume units including ml, litres, gallons (US/UK), cups, tablespoons, teaspoons, and cubic units."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/volume-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="volValue">Volume Value</label>
+  <input type="number" id="volValue" step="any" min="0" placeholder="e.g. 5" required>
+  <div class="error-message" id="volValueError"></div>
+</div>
+<div class="form-group">
+  <label for="fromUnit">From Unit</label>
+  <select id="fromUnit">
+    <option value="ml">Millilitre (ml)</option>
+    <option value="l" selected>Litre (L)</option>
+    <option value="kl">Kilolitre (kL)</option>
+    <option value="us_gal">US Gallon</option>
+    <option value="uk_gal">UK Gallon</option>
+    <option value="cup">Cup (US)</option>
+    <option value="us_fl_oz">US Fluid Ounce (fl oz)</option>
+    <option value="tbsp">Tablespoon (tbsp)</option>
+    <option value="tsp">Teaspoon (tsp)</option>
+    <option value="cubic_m">Cubic Metre (m³)</option>
+    <option value="cubic_cm">Cubic Centimetre (cm³)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="toUnit">To Unit</label>
+  <select id="toUnit">
+    <option value="ml" selected>Millilitre (ml)</option>
+    <option value="l">Litre (L)</option>
+    <option value="kl">Kilolitre (kL)</option>
+    <option value="us_gal">US Gallon</option>
+    <option value="uk_gal">UK Gallon</option>
+    <option value="cup">Cup (US)</option>
+    <option value="us_fl_oz">US Fluid Ounce (fl oz)</option>
+    <option value="tbsp">Tablespoon (tbsp)</option>
+    <option value="tsp">Teaspoon (tsp)</option>
+    <option value="cubic_m">Cubic Metre (m³)</option>
+    <option value="cubic_cm">Cubic Centimetre (cm³)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label" id="convLabel">Converted Volume</div>
+    <div class="result-value" id="convResult">—</div>
+    <div class="result-note" id="convFormula"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Volume Conversion Works</h2>
+<p>All units convert through a common base — the <strong>litre (L)</strong>. The input value is multiplied by its factor to get litres, then divided by the target unit's factor. Note that 1 litre = 1,000 cubic centimetres = 0.001 cubic metres.</p>
+
+<h2>Cooking Measurements in India</h2>
+<p>Indian recipes often use cups, tablespoons, and teaspoons. Here are handy equivalents:</p>
+<table>
+  <thead><tr><th>Measure</th><th>≈ ml</th><th>Common Use</th></tr></thead>
+  <tbody>
+    <tr><td>1 Teaspoon (tsp)</td><td>4.93</td><td>Spices, salt, baking powder</td></tr>
+    <tr><td>1 Tablespoon (tbsp)</td><td>14.79</td><td>Oil, ghee, sauces</td></tr>
+    <tr><td>1 Cup (US)</td><td>236.59</td><td>Rice, flour, dal, water</td></tr>
+    <tr><td>1 Indian steel glass</td><td>≈ 200</td><td>Chai, buttermilk</td></tr>
+    <tr><td>1 Indian "lota"</td><td>≈ 500–700</td><td>Water, varies by size</td></tr>
+  </tbody>
+</table>
+
+<h2>Water Tank Sizes in India</h2>
+<p>Overhead and underground water tanks in India are rated in litres:</p>
+<ul>
+  <li><strong>500 L:</strong> Small household — 2-3 people</li>
+  <li><strong>1,000 L (1 kL):</strong> Standard for 4-5 people</li>
+  <li><strong>2,000 L:</strong> Large family or bungalow</li>
+  <li><strong>5,000 L:</strong> Commercial use or larger buildings</li>
+</ul>
+<p>Tip: 1 cubic metre of water = 1,000 litres = 1 kilolitre. Municipal water bills in India charge per kilolitre.</p>
+
+<h2>Related Converters</h2>
+<p>For ingredient weights, use the <a href="/converters/weight-converter/">Weight Converter</a>. For energy in cooking (calories, kJ), see the <a href="/converters/energy-converter/">Energy Converter</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var volFactors = {
+  ml: 0.001, l: 1, kl: 1000,
+  us_gal: 3.78541, uk_gal: 4.54609,
+  cup: 0.236588, us_fl_oz: 0.0295735,
+  tbsp: 0.0147868, tsp: 0.00492892,
+  cubic_m: 1000, cubic_cm: 0.001
+};
+
+var volLabels = {
+  ml: "ml", l: "L", kl: "kL",
+  us_gal: "US gal", uk_gal: "UK gal",
+  cup: "cup", us_fl_oz: "fl oz",
+  tbsp: "tbsp", tsp: "tsp",
+  cubic_m: "m³", cubic_cm: "cm³"
+};
+
+function calculate() {
+  if (!validateNum("volValue", { required: true, min: 0 })) return;
+  var value = getNum("volValue");
+  var from = getVal("fromUnit");
+  var to = getVal("toUnit");
+  var litres = value * volFactors[from];
+  var result = litres / volFactors[to];
+  var decimals = result < 0.01 ? 6 : result < 1 ? 4 : result > 100000 ? 2 : 4;
+  setResult("convResult", formatNumber(value, 4) + " " + volLabels[from] + " = " + formatNumber(result, decimals) + " " + volLabels[to]);
+  setResult("convFormula", "Converted via base unit (litres): " + formatNumber(litres, 6) + " L");
+  var _sf = () => { const r = document.getElementById("convertedValue"); return r ? "Converted volume: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

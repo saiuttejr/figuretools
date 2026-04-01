@@ -1,0 +1,182 @@
+---
+title: Fraction Calculator
+metaTitle: Fraction Calculator - Add, Subtract, Multiply, Divide Fractions | Free Online Tool
+metaDescription: Perform fraction arithmetic — add, subtract, multiply, and divide fractions. Get simplified results, decimal values, and mixed numbers instantly.
+description: Add, subtract, multiply, and divide fractions. Get simplified results, decimal values, and mixed number representations.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/fraction-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div>
+        <label for="num1">Numerator 1</label>
+        <input type="number" id="num1" class="text-input" placeholder="Num" step="1" style="width:90px">
+    </div>
+    <span style="font-size:1.5rem;margin-top:18px;">/</span>
+    <div>
+        <label for="den1">Denominator 1</label>
+        <input type="number" id="den1" class="text-input" placeholder="Den" step="1" style="width:90px">
+    </div>
+    <div style="margin-top:18px;">
+        <select id="operation" class="select-input" style="width:60px;">
+            <option value="add">+</option>
+            <option value="subtract">−</option>
+            <option value="multiply">×</option>
+            <option value="divide">÷</option>
+        </select>
+    </div>
+    <div>
+        <label for="num2">Numerator 2</label>
+        <input type="number" id="num2" class="text-input" placeholder="Num" step="1" style="width:90px">
+    </div>
+    <span style="font-size:1.5rem;margin-top:18px;">/</span>
+    <div>
+        <label for="den2">Denominator 2</label>
+        <input type="number" id="den2" class="text-input" placeholder="Den" step="1" style="width:90px">
+    </div>
+</div>
+<span class="error-msg" id="fractionError"></span>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Result Fraction</span>
+        <span class="result-value" id="fractionResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Simplified Fraction</span>
+        <span class="result-value" id="simplifiedResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Decimal Value</span>
+        <span class="result-value" id="decimalResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Mixed Number</span>
+        <span class="result-value" id="mixedResult">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Calculate with Fractions</h2>
+<p>This calculator performs the four basic operations on fractions and simplifies the result automatically.</p>
+
+<h2>Fraction Operation Formulas</h2>
+<div class="formula-box">
+    Addition: a/b + c/d = (a×d + c×b) / (b×d)<br>
+    Subtraction: a/b − c/d = (a×d − c×b) / (b×d)<br>
+    Multiplication: a/b × c/d = (a×c) / (b×d)<br>
+    Division: a/b ÷ c/d = (a×d) / (b×c)
+</div>
+
+<h2>Simplifying Fractions</h2>
+<p>A fraction is simplified by dividing both the numerator and denominator by their <strong>Greatest Common Divisor (GCD)</strong>. For example, 6/8 simplifies to 3/4 because GCD(6,8) = 2.</p>
+
+<h2>Mixed Numbers</h2>
+<p>When the numerator is greater than the denominator (improper fraction), the result can be expressed as a <strong>mixed number</strong>. For example, 7/3 = 2⅓.</p>
+
+<h2>Related Tools</h2>
+<p>Use our <a href="/math/gcd-lcm-calculator/">GCD & LCM Calculator</a> to find common divisors and multiples, or the <a href="/math/proportion-calculator/">Proportion Calculator</a> for solving proportions.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b !== 0) {
+        var t = b;
+        b = a % b;
+        a = t;
+    }
+    return a;
+}
+
+function calculate() {
+    if (!validateNum("num1") || !validateNum("den1") || !validateNum("num2") || !validateNum("den2")) return;
+
+    var n1 = Math.round(getNum("num1"));
+    var d1 = Math.round(getNum("den1"));
+    var n2 = Math.round(getNum("num2"));
+    var d2 = Math.round(getNum("den2"));
+    var op = getVal("operation");
+
+    document.getElementById("fractionError").textContent = "";
+
+    if (d1 === 0 || d2 === 0) {
+        document.getElementById("fractionError").textContent = "Denominators cannot be zero.";
+        return;
+    }
+
+    var resNum, resDen;
+
+    if (op === "add") {
+        resNum = n1 * d2 + n2 * d1;
+        resDen = d1 * d2;
+    } else if (op === "subtract") {
+        resNum = n1 * d2 - n2 * d1;
+        resDen = d1 * d2;
+    } else if (op === "multiply") {
+        resNum = n1 * n2;
+        resDen = d1 * d2;
+    } else {
+        if (n2 === 0) {
+            document.getElementById("fractionError").textContent = "Cannot divide by zero (second fraction's numerator is 0).";
+            return;
+        }
+        resNum = n1 * d2;
+        resDen = d1 * n2;
+    }
+
+    if (resDen < 0) {
+        resNum = -resNum;
+        resDen = -resDen;
+    }
+
+    setResult("fractionResult", resNum + " / " + resDen);
+
+    var g = gcd(Math.abs(resNum), Math.abs(resDen));
+    var simpNum = resNum / g;
+    var simpDen = resDen / g;
+
+    if (simpDen === 1) {
+        setResult("simplifiedResult", simpNum.toString());
+    } else {
+        setResult("simplifiedResult", simpNum + " / " + simpDen);
+    }
+
+    setResult("decimalResult", formatNumber(resNum / resDen, 6));
+
+    if (simpDen === 1) {
+        setResult("mixedResult", simpNum.toString());
+    } else if (Math.abs(simpNum) > simpDen) {
+        var whole = Math.floor(Math.abs(simpNum) / simpDen);
+        var remainder = Math.abs(simpNum) % simpDen;
+        var sign = simpNum < 0 ? "-" : "";
+        if (remainder === 0) {
+            setResult("mixedResult", sign + whole);
+        } else {
+            setResult("mixedResult", sign + whole + " " + remainder + "/" + simpDen);
+        }
+    } else {
+        setResult("mixedResult", simpNum + " / " + simpDen);
+    }
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("fractionResult"); return r ? "Result: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

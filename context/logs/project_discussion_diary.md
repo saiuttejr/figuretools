@@ -1,0 +1,539 @@
+# figuretools.com — Discussion Diary
+
+> Tracks all sessions, decisions, and evolution of the project.
+> This file is the living record. Always append — never overwrite history.
+
+---
+
+## Session 1 — Project Foundation (2026-03-30)
+
+### Context
+User shared two project documents (`pitchdoc.md`, `Ideadraft.txt`) describing an India-first utility tools platform called figuretools.com. Technical analysis was requested.
+
+### Decisions Made
+- D#1: Eleventy + Nunjucks over Next.js/Astro (static-only, zero framework)
+- D#2: Vanilla CSS with custom properties (no Tailwind)
+- D#3: Vanilla JS (no React/Vue)
+- D#4: All 12 tools in v1 — user said "quantity and speed wins"
+- D#5: System font stack
+- D#6: `tools.json` as single data source
+- D#19: Both FY 2025-26 and FY 2026-27 tax slabs
+- D#20: All states professional tax
+- D#21: Cloudflare Pages for hosting
+- D#22: AI-drafted SEO content per tool
+
+User also decided: placeholder domain (not registered), GitHub for source control, agent picks brand colours, Copilot drafts content.
+
+### Changes Implemented
+- Scaffolded full Eleventy project: `eleventy.config.js`, `package.json`, `src/` folder structure
+- Created `src/_data/tools.json` with 12 tool definitions
+- Created `src/_data/site.json` with site identity
+- Built all 12 tool pages in `src/tools/` with full calculation logic + 200-300 word SEO content
+- Created `src/templates/base.njk` and `src/templates/tool.njk`
+- Created `src/css/global.css` design system
+- Created `src/js/utils.js` shared utilities
+- Created homepage (`src/index.njk`), category pages, static pages, sitemap, 404, robots.txt
+- Git init + first commit
+
+### Bug Found & Fixed
+- **Nunjucks block inheritance bug**: `layout: tool.njk` frontmatter uses Eleventy's `{{ content }}` injection, not Nunjucks `{% block %}` inheritance. Fixed by replacing `layout:` with `{% extends %}` in all 12 tool files + homepage.
+- **Empty category label**: Added `categoryLabels` lookup dict in `tool.njk`.
+
+### Files Modified
+- All files in `src/` created from scratch
+- `eleventy.config.js`, `package.json`, `.gitignore`
+
+### Git
+- Commit `e72578e`: "Initial commit: 12 tools, category pages, static pages, sitemap, 404"
+
+---
+
+## Session 2 — UI/UX Revamp (2026-03-30)
+
+### Context
+User shared 4 UI mockup images (`design1-4.png`) requesting a complete visual overhaul to match the editorial, sidebar-based design shown in the mockups.
+
+### Decisions Made
+- D#8: Sidebar + header editorial layout (matching mockups)
+- D#9: Blue-white trust palette (`#1a56db` primary)
+
+### Changes Implemented
+- Complete rewrite of `src/css/global.css`: sidebar layout, header with nav pills + pill search bar, bento homepage grid, trending tool cards, methodology section, 2-column tool pages, editorial typography
+- Updated `src/templates/base.njk`: added sidebar with toolbox section/trending links/explore button/footer, main-nav with active states, live search dropdown
+- Updated `src/index.njk`: "Accuracy, *Defined.*" hero, bento grid, trending tools section
+- Updated category pages with `cat-hero` + `cat-grid` layouts
+
+### Files Modified
+- `src/css/global.css` (full rewrite)
+- `src/templates/base.njk` (sidebar + header restructure)
+- `src/index.njk` (homepage redesign)
+- `src/finance.njk`, `src/health.njk`, `src/utility.njk` (category page redesign)
+
+### Git
+- Commit `78d3139`: "UI/UX revamp: sidebar layout, bento homepage, editorial design system"
+
+---
+
+## Session 3 — Mobile/Tablet Responsive (2026-03-30)
+
+### Context
+After the UI revamp, the site was not responsive for mobile and tablet viewports.
+
+### Decisions Made
+- D#10: Mobile sidebar as slide-out drawer with backdrop overlay
+- D#11: 3 responsive breakpoints (1024px, 768px, 480px)
+
+### Changes Implemented
+- Added 3 `@media` breakpoint blocks to `global.css`
+- Sidebar becomes fixed-position drawer on ≤768px with slide animation
+- Added backdrop overlay (`sidebar-backdrop`) with click-to-close
+- Added hamburger button (`mobile-menu-btn`) visible on ≤768px
+- Added `sidebar-mobile-nav` for nav links inside sidebar on mobile
+- Added mobile menu toggle JS with `body` scroll lock
+- Adjusted grid layouts, font sizes, padding for all breakpoints
+
+### Files Modified
+- `src/css/global.css` (responsive sections)
+- `src/templates/base.njk` (hamburger button, backdrop, mobile nav, toggle JS)
+
+### Git
+- Commit `9c64a95`: "Mobile/tablet responsive: sidebar drawer, backdrop, mobile nav, touch-friendly sizing"
+
+---
+
+## Session 4 — Dark Mode (2026-03-31)
+
+### Context
+User requested dark mode. An analysis subagent audited the codebase and found 92% CSS variable adoption with 7 hardcoded colour instances blocking full dark mode support.
+
+### Decisions Made
+- D#12: `html[data-theme="dark"]` attribute approach
+- D#13: Inline `<script>` in `<head>` for FOUC prevention
+- D#14: localStorage for theme persistence, `prefers-color-scheme` as fallback
+
+### Changes Implemented
+- **Phase 1**: Added 10 new CSS variables to `:root` (`--color-on-primary`, `--color-formula-bg/text`, `--color-primary-shadow`, `--color-overlay`, `--color-gauge-*`). Converted all 7 hardcoded colour instances to use variables.
+- **Phase 2**: Added `html[data-theme="dark"]` block overriding all `--color-*` tokens with slate-blue dark palette. Added `color-scheme: dark/light`.
+- **Phase 3**: Added theme toggle button CSS (`.theme-toggle`, sun/moon icon show/hide rules).
+- **Phase 4**: Added flash-prevention inline `<script>` in `<head>` of `base.njk`. Added sun/moon SVG toggle button in header. Added toggle click handler with localStorage persistence.
+
+### Files Modified
+- `src/css/global.css` (10 new vars, 7 hardcoded→var conversions, dark mode block, toggle CSS)
+- `src/templates/base.njk` (flash-prevention script, toggle button, toggle JS)
+
+### Risks / Open Questions
+- Dark mode not yet tested on all 12 tool pages for contrast issues
+
+---
+
+## Session 5 — SEO Optimisation (2026-03-31)
+
+### Context
+User requested SEO optimisation. An analysis subagent audited the entire codebase and identified: JSON-LD missing, no breadcrumbs, no related tools, missing meta tags (og:locale, author, favicon), no skip-to-content link, no aria-live on dynamic results.
+
+### Decisions Made
+- D#15: JSON-LD `WebApplication` schema per tool page
+- D#16: Breadcrumb nav + `BreadcrumbList` schema
+- D#17: Auto-generated related tools from same category
+- D#18: SVG favicon with "Z" lettermark
+
+### Changes Implemented
+- Added `Organization` JSON-LD schema to `base.njk` (global)
+- Added `WebApplication` + `BreadcrumbList` JSON-LD schemas to `tool.njk` (per tool)
+- Added visual breadcrumb nav (`<nav class="breadcrumb">`) with CSS styling
+- Added related tools sidebar card (auto-generated from tools in same category)
+- Added `og:locale` (`en_IN`), `meta author`, favicon links, `seoSchema` block
+- Added skip-to-content link (`<a href="#main-content" class="sr-only-focusable">`)
+- Added `id="main-content"` to `<main>` element
+- Added `aria-live="polite"` to results container
+- Created `src/static/favicon.svg` (blue rounded-rect with "Z")
+- Added breadcrumb CSS and skip-link CSS to `global.css`
+
+### Files Modified
+- `src/templates/base.njk` (meta tags, Organization schema, seoSchema block, favicon, skip-link, main id)
+- `src/templates/tool.njk` (WebApplication + BreadcrumbList schemas, breadcrumb nav, related tools, aria-live)
+- `src/css/global.css` (breadcrumb + skip-link styles)
+- `src/static/favicon.svg` (new file)
+
+### Risks / Open Questions
+- No `og:image` or `twitter:image` yet — social shares lack visual preview
+- `favicon.ico` link in HTML but .ico file doesn't exist (SVG is primary)
+- Contact form has no backend
+
+---
+
+## Session 5 (continued) — Documentation (2026-03-31)
+
+### Context
+User provided a PROJECT_DOCUMENTATION_BLUEPRINT.md and requested full project documentation following the 6-layer system.
+
+### Changes Implemented
+- Created `context/PROJECT_BLUEPRINT.md` (Layer 1 — Master Blueprint, all 16 sections)
+- Created `context/current/APP_STATE.md` (Layer 2 — Current State Snapshot)
+- Created `context/current/DECISIONS.md` (Layer 3 — Active Decisions, 22 decisions)
+- Created `context/logs/project_discussion_diary.md` (Layer 4 — this file)
+- Created `README.md` (Layer 5 — Public-facing)
+- Created `CHANGELOG.md` (Layer 6 — Release history)
+- Created `deprecated/` folder structure
+
+### Files Modified
+- `context/PROJECT_BLUEPRINT.md` (new)
+- `context/current/APP_STATE.md` (new)
+- `context/current/DECISIONS.md` (new)
+- `context/logs/project_discussion_diary.md` (new)
+- `README.md` (new)
+- `CHANGELOG.md` (new)
+
+---
+
+## Session 6 — About Page Enhancement (2026-03-31)
+
+### Context
+User requested planning and implementation of an enhanced about page. The existing about page had 4 basic sections (intro, why we built this, what makes us different, contact). User selected 5 new sections: Team/Founder info, Tool stats, Methodology, FAQ, and Contact CTA.
+
+### Decisions Made
+- D#23: Native `<details>`/`<summary>` for FAQ — no JavaScript, accessible by default
+- D#24: FAQPage JSON-LD structured data on about page for search visibility
+- D#25: Hardcoded tool/category counts (12 tools, 3 categories) rather than dynamic from `tools.json`
+
+### Changes Implemented
+- **Stats row**: 3-card flex row showing "12 Tools", "3 Categories", "0 Sign-ups required" with `--color-primary-light` background. Stacks vertically on mobile (≤480px).
+- **Methodology section**: 3 bullet points — official sources, cross-checked results, up-to-date for FY 2025-26/2026-27. (Originally had a 4th "Client-side only" bullet, removed during review as redundant with "Private" in the section above.)
+- **"Who we are" section**: Small team in India, mission-focused. (Heading refined from "Built by" to "Who we are" during review.)
+- **FAQ section**: 5 collapsible `<details>`/`<summary>` items with custom `+`/`−` indicator (no JS). Topics: free, data safety, accuracy, FY support, tool suggestions.
+- **Contact CTA block**: Styled card with primary-light background and pill-shaped link to `/contact/`.
+- **FAQPage JSON-LD**: 5 Q&A pairs in `{% block seoSchema %}` for Google rich results.
+- **CSS**: Added `.about-stats`, `.about-faq`, `.about-cta` styles (~100 lines) after static page rules. Used existing design tokens — works in dark mode.
+
+### Review & Refinements
+- Removed redundant "Client-side only" bullet from Methodology (duplicated the "Private" bullet in "What makes us different")
+- Changed heading from "Built by" to "Who we are" for better readability
+- Replaced `!important` on `.about-cta p` with higher-specificity selector `.static-page .about-cta p`
+- Added explicit `font-size: 0.9375rem` on FAQ `<summary>` elements
+- Added `margin-bottom: 0` on `.about-cta` for proper spacing
+
+### Files Modified
+- `src/about.njk` (enhanced with 5 new sections + FAQPage JSON-LD)
+- `src/css/global.css` (~100 lines of new about page styles)
+
+### Git
+- Not yet committed
+
+---
+
+## Session 7 — SEO Phase 2: Social Sharing, Hreflang, Meta Optimization, PWA (2026-03-31)
+
+### Context
+A comprehensive SEO audit identified remaining gaps after Session 5's SEO work: missing og:image and twitter:image (social previews broken), no hreflang tags, meta descriptions under-length (115-136 chars vs optimal 150-160), some meta titles exceeding 60 chars (SERP truncation), basic 404 page lacking internal links, no PWA manifest, and no sitemap link in `<head>`.
+
+### Decisions Made
+- D#26: Single generic OG image (`og-default.png`, 1200×630) as default; `ogImage` frontmatter variable wired for per-page images in future
+- D#27: `summary_large_image` Twitter card type over `summary`
+- D#28: `lang="en-IN"` + hreflang self-referential (en-IN + x-default); no multilingual
+- D#29: PWA manifest (manifest.json) without service worker; full offline deferred
+- D#30: Dynamic `robots` meta via frontmatter (defaults to `index, follow`)
+- D#31: Meta descriptions 150-160 chars, titles ≤60 chars
+
+### Changes Implemented
+
+**Phase 1 — Social Sharing:**
+- Created `src/static/og-default.png` (1200×630, brand-color solid placeholder)
+- Added `siteImage` field to `src/_data/site.json`
+- Added to `base.njk`: `og:image`, `og:image:width`, `og:image:height`, `og:image:alt` tags
+- Changed `twitter:card` from `summary` to `summary_large_image`
+- Added `twitter:image` tag with same fallback
+
+**Phase 2 — Hreflang & Language:**
+- Changed `<html lang="en">` → `<html lang="en-IN">`
+- Added `<link rel="alternate" hreflang="en-IN">` and `hreflang="x-default"` self-referential tags
+
+**Phase 3 — Meta Optimization:**
+- Extended meta descriptions to 150-160 chars across all 20 pages (.njk frontmatter + tools.json)
+- Trimmed meta titles to ≤60 chars across all tool and category pages
+- Synced `tools.json` metaTitle/metaDescription with corresponding .njk frontmatter
+
+**Phase 4 — 404 Enhancement:**
+- Added popular tool links (EMI, SIP, Income Tax, BMI) to 404 page
+- Added category browse links (Finance, Health, Utility)
+- Added `robots: "noindex, nofollow"` frontmatter
+- Made `robots` meta dynamic in `base.njk` (defaults to `index, follow`)
+- Added styled `.error-suggestions` and `.error-links` CSS
+
+**Phase 5 — PWA Manifest:**
+- Created `src/static/manifest.json` with app identity, SVG icon, theme/background colors
+- Added `<link rel="manifest">` to `base.njk`
+- Added `<meta name="theme-color" content="#1a56db">` to `base.njk`
+
+**Phase 6 — Minor SEO:**
+- Added `<link rel="sitemap" type="application/xml" href="/sitemap.xml">` to `<head>`
+
+### Files Modified
+- `src/templates/base.njk` (og:image, twitter:image, hreflang, lang, manifest, theme-color, sitemap link, dynamic robots)
+- `src/_data/site.json` (added siteImage)
+- `src/_data/tools.json` (all 12 metaTitle/metaDescription updated)
+- `src/404.njk` (popular links, category links, noindex, CSS)
+- `src/index.njk`, `src/about.njk`, `src/contact.njk`, `src/privacy.njk`, `src/terms.njk` (meta descriptions extended)
+- `src/finance.njk`, `src/health.njk`, `src/utility.njk` (titles trimmed, descriptions extended)
+- All 12 `src/tools/*.njk` files (titles trimmed, descriptions extended)
+- `src/static/og-default.png` (new file)
+- `src/static/manifest.json` (new file)
+
+---
+
+## Session 13 — Category Branding, Smart Defaults & Calculate Button Fix (2026-03-31)
+
+### Context
+User reported two issues: (1) many tools don't show a calculate button (hidden by `initAutoCalc()`), and (2) all tools look/feel identical. Requested brainstorming on adding depth and differentiation.
+
+### Discoveries
+- `initAutoCalc()` was hiding the calculate button via `.auto-hidden` class on 94/100 tools
+- All 100 tools use identical `tool.njk` template with no visual differentiation between categories
+- Category colors, icons, smart defaults, and result summaries identified as key differentiators
+
+### Decisions Made
+- D61: Calculate button always visible — auto-calc and manual button coexist
+- D62: 8 category accent color systems via `[data-category]` CSS selectors
+- D63: Inline SVG icons in categories.json using `currentColor`
+- D64: Smart defaults via `applyDefaults()` pre-filling forms on load
+- D65: Custom CTA labels per tool (e.g., "Estimate Trip Cost")
+- D66: Plain-language result summary sentences (98/100 tools)
+- User specified: NO emojis — SVG icons only
+
+### Changes Made
+- **`src/js/utils.js`**: Removed button hiding from `initAutoCalc()`, added `applyDefaults(formId, calcFn)` function
+- **`src/templates/tool.njk`**: Added `data-category` attribute, dynamic CTA label, result summary element, defaults script injection
+- **`src/css/global.css`**: Added 8 category accent color blocks (light + dark mode), `.result-summary` styling, `.category-label` icon styling
+- **`src/_data/categories.json`**: Added inline SVG `icon` field to all 8 categories
+- **`src/_data/tools.json`**: Added `ctaLabel` and `defaults` to all 100 tools (via batch script)
+- **`src/tools/*.njk`** (98 files): Added result summary sentence and `applyDefaults` call to each tool's script
+
+### Build Result
+117 files, 0 errors
+
+---
+
+## Session 14 — Layout Overhaul & Bug Fixes (2026-03-31)
+
+### Context
+User shared screenshots showing category branding working (green finance theme, CTA visible, defaults pre-filled), but identified: (1) user still needs to scroll to see results, (2) right sidebar wastes space. User requested killing the right sidebar and making form+results side-by-side. Subsequently reported 3 bugs: search icon overlap, footer "Company" label incorrect, contact page has fake email.
+
+### Discoveries
+- `.tool-main-col` constrained to 720px, `.tool-body` to 680px — wasted horizontal space
+- Right sidebar (260px) contained low-value content (About card, Related Tools) that could be tucked into tabs
+- Header search icon at `left: 0.625rem` with input `padding-left: 2rem` (desktop) / `1.75rem` (mobile) — tight clearance causing overlap
+- Footer had "Company" heading with no company existing
+- Contact page had `hello@figuretools.com` email that doesn't exist
+
+### Decisions Made
+- D67: Kill right sidebar; move content to horizontal tabbed info bar
+- D68: Side-by-side form + results (CSS grid `1fr 1fr`)
+- D69: Sticky results column
+- D70: Results placeholder before first calculation
+- D71: `scrollToResults()` → no-op (backward compat)
+- D72: `show("results")` auto-triggers `showResults()`
+- D73: Horizontal tab bar (Related Tools / About / Formula)
+- D74: Footer "Company" → "Links"
+- D75: All feedback/support via GitHub issues only (`github.com/saiuttejr/figuretools-feedback/issues`)
+
+### Changes Made
+
+**Layout Overhaul:**
+- **`src/templates/tool.njk`**: Removed `<aside class="tool-right-sidebar">`. Split `.tool-body` into `.tool-form-col` + `.tool-results-col`. Added `.results-placeholder` and `.results-content` wrappers. Added `.tool-info-bar` with 3 tabs and panels. Called `initInfoTabs()` in scripts block.
+
+---
+
+## Session 8 — Product Audit & UX Overhaul (2026-03-31)
+
+### Context
+User requested a comprehensive end-to-end product audit of figuretools.com. Audit was delivered with 9 sections covering diagnosis, problems ranked P0-P3, and recommendations. User approved all findings and requested phased implementation. All 6 phases were implemented, bumping version from 2.3 to 3.0.
+
+### Audit Findings (Summary)
+- Homepage hero was generic; lacked trust signals
+- No verified/quality indicators on tools
+- Sidebar didn't highlight current category on tool pages
+- Contact page had no working form
+- Category pages lacked introductory context
+- Single CSS file (~2100 lines) loading on every page
+- Print styles incomplete for tool pages
+- Header blur (8px) heavy for budget devices
+- Mega-menu lacked subcategory preview
+- No direct link to browse all tools
+- Complex calculators had ungrouped inputs
+- Footer had unnecessary 4th column
+
+### Decisions Made
+- D#76: Hero section rewrite with trust-building copy
+- D#77: Trust bar below hero (100+ tools, free forever, no signup, India-first)
+- D#78: Verified badge on tools with smart defaults (`data-has-defaults`)
+- D#79: Contextual sidebar — active category auto-expands on tool pages
+- D#80: Contact form with Formspree integration
+- D#81: Category intro paragraphs via `longDescription` in categories.json
+- D#82: CSS split into 3 files (global/home/directory)
+- D#83: Conditional CSS loading via `{% block head %}`
+- D#84: Enhanced print styles for tool pages
+- D#85: Header backdrop-filter blur reduced 8px → 4px
+- D#86: Mega-menu subcategory labels (truncated)
+- D#87: "Browse All" nav link to tools directory
+- D#88: Fieldset grouping for complex calculator inputs
+- D#89: Footer simplified from 4 to 3 columns
+- D#90: `showResults()` also reveals share bar
+- D#91: Result hierarchy with `.result-primary` / `.result-secondary`
+
+### Implementation Phases
+
+**Phase 1 — Quick Wins:**
+- Hero rewrite with India-focused trust copy
+- Renamed "Daily Utilities" → "Everyday Tools" across JSON + templates
+- Converted inline styles to CSS classes
+- Added Anton font preload `<link>` in base.njk
+
+**Phase 2 — Homepage & Navigation:**
+- Removed duplicate header search on homepage (hero search is sufficient)
+- Added category icons to mega-menu items
+- Added trust bar with 4 key stats below hero
+
+**Phase 3 — Tool Page UX:**
+- Fixed results flash/timing (share bar reveals with results via `showResults()`)
+- Added verified badge (`.tool-verified-badge`) shown when `data-has-defaults` is set
+- Made sidebar contextual — active category list auto-expands on tool page
+- Added result hierarchy classes (`.result-primary`, `.result-secondary`)
+
+**Phase 4 — Trust, Contact & Content:**
+- Added working contact form with Formspree integration (`src/contact.njk`)
+- Added `longDescription` to all 8 categories in `categories.json`
+- Added category intro rendering in `category-grid.njk` (`.category-intro`)
+- Simplified footer from 4 to 3 columns
+
+**Phase 5 — Performance & Architecture:**
+- Extracted ~330 lines of homepage CSS into `src/css/home.css`
+- Extracted ~60 lines of directory CSS into `src/css/directory.css`
+- Reduced global.css to ~1800 lines (shared across all pages)
+- Added `{% block head %}` in base.njk for page-specific CSS
+- Enhanced print styles: hide form/tabs, show results, amortization table support
+- Reduced header blur from 8px to 4px
+
+**Phase 6 — Information Architecture:**
+- Added subcategory labels in mega-menu (`.mega-menu-subcats`)
+- Added "Browse All" nav link in desktop and mobile navigation
+- Added fieldset grouping (`.tool-fieldset`) for aggregate, GPA, and grade calculators
+
+### Files Modified
+- `src/index.njk` — hero rewrite, trust bar, `{% block head %}` with home.css
+- `src/templates/base.njk` — font preload, Browse All nav link, mega-menu subcategories, contextual sidebar, 3-col footer
+- `src/templates/tool.njk` — verified badge, share bar in showResults
+- `src/templates/partials/category-grid.njk` — category intro paragraph
+- `src/css/global.css` — homepage/directory CSS removed, new classes added, print enhanced, blur reduced
+- `src/css/home.css` (NEW) — homepage-only styles + responsive rules + animations
+- `src/css/directory.css` (NEW) — directory-page-only styles
+- `src/contact.njk` — Formspree form integration
+- `src/_data/categories.json` — `longDescription` added to all 8 categories
+- `src/js/utils.js` — `showResults()` updated to reveal share bar
+- `src/tools/aggregate-calculator.njk` — fieldset grouping
+- `src/tools/gpa-calculator.njk` — fieldset grouping
+- `src/tools/grade-calculator.njk` — fieldset grouping
+- `src/tools-directory.njk` — `{% block head %}` with directory.css
+
+### Build Result
+- `npx @11ty/eleventy` — 117 files written, 9 copied, 0 errors
+- Version bumped to 3.0.0
+- **`src/css/global.css`**: `.tool-layout` changed to flex-column. `.tool-main-col` max-width 720px → 1100px. `.tool-body` changed to CSS grid `1fr 1fr`. Added `.tool-form-col`, `.tool-results-col` (sticky), `.results-placeholder`, `.tool-info-bar`, `.info-tabs`, `.info-tab`, `.info-panel`, `.related-tools-grid` styles. Removed all `.tool-right-sidebar` rules. Updated responsive breakpoints (grid stacks at ≤1024px).
+- **`src/js/utils.js`**: Added `showResults()`, `initInfoTabs()`. Made `scrollToResults()` a no-op. Updated `show()` to auto-trigger `showResults()` when called with "results".
+
+**Bug Fixes:**
+- **`src/css/global.css`**: Search icon `left` 0.625rem → 0.75rem, input `padding-left` 2rem → 2.25rem (desktop), 1.75rem → 2.125rem (mobile)
+- **`src/templates/base.njk`**: Footer "Company" → "Links", "Contact Support" → "Feedback & Support" linking to GitHub issues
+- **`src/contact.njk`**: Removed fake email, rewrote as "Feedback & Support" page pointing to GitHub issue tracker. Updated title and meta.
+
+### Files Modified
+- `src/templates/tool.njk`
+- `src/templates/base.njk`
+- `src/css/global.css` (~2100 lines now)
+- `src/js/utils.js` (~330 lines now)
+- `src/contact.njk`
+
+### Build Result
+117 files, 0 errors
+
+### Build
+- 22 files, 6 copied, 0.47 seconds (Eleventy 3.1.5)
+
+### Git
+- Not yet committed
+
+---
+
+## Session 8 — UI Animation System + Brand Logo (2026-03-31)
+
+### Context
+User said "The UI needs a refinement, it still feels like a weekend college project. Very less animations. But remember our website moat is speed and smooth." A full audit confirmed: 0 @keyframes, 0 animation properties, 0 cubic-bezier curves, no prefers-reduced-motion query, no backdrop-filter. All transitions were basic 0.15s.
+
+User also wanted a premium brand logo — tried system mono (too thin), Orbitron (too techy), settled on Anton (ultra-black condensed).
+
+### Decisions Made
+- D#32: CSS-only animation system (no JS libraries), 5 @keyframes, spring cubic-bezier, 0.2-0.5s durations
+- D#33: `prefers-reduced-motion` wraps entrance animations; hover transitions not wrapped
+- D#34: Header glassmorphism with `backdrop-filter: blur(12px)` + `color-mix`
+- D#35: Anton display font for logo only (self-hosted, 18KB woff2, `font-display: swap`)
+- D#36: Brand logo: "FIGURETOOLS" all-caps, Anton font, FIGURE in black/white + TOOLS in blue
+
+### Changes Implemented
+
+**Phase 1 — Animation System (24 CSS changes):**
+- Added 5 `@keyframes`: `fadeInUp`, `fadeIn`, `scaleIn`, `slideDown`, `pulse`
+- **Entrance animations** in `@media (prefers-reduced-motion: no-preference)`:
+  - `.tool-page` fadeInUp, `.home-hero` fadeInUp, `.static-page` fadeInUp, `.methodology` fadeInUp (delayed)
+  - `.bento-card` staggered fadeInUp (5 children, 0.05s increments)
+  - `.trending-card` staggered fadeInUp (3 children)
+  - `.cat-card` staggered fadeInUp (7 children)
+  - `.info-card` fadeIn
+- **Card hover lift**: `.bento-card`, `.trending-card`, `.cat-card` — `translateY(-4px)` + `shadow-lg` with spring `cubic-bezier(0.34, 1.56, 0.64, 1)`
+- **Icon bounce**: `.bento-card-icon`, `.trending-card-icon` — `scale(1.1) rotate(-3deg)` on parent hover
+- **Button interactions**: hover `translateY(-1px)` with spring easing, active `translateY(0) scale(0.98)`, `.btn-primary` glow shadow
+- **Results reveal**: `.calc-results` fadeInUp, `.result-hero` scaleIn, `.result-card` staggered fadeInUp (4 children), `.share-bar` fadeIn, `.badge-hot` pulse infinite
+- **Micro-interactions**: search dropdown slideDown, sidebar link padding-left slide, sidebar explore fill-on-hover, tab buttons lift, theme toggle rotate(15deg), calculator focus-within glow, related tool links padding-left slide
+- **Header glassmorphism**: `backdrop-filter: blur(12px)`, `color-mix(in srgb, var(--color-bg) 85%, transparent)`
+- **Mobile sidebar**: Material easing `cubic-bezier(0.4, 0, 0.2, 1)`, backdrop opacity transition replacing `display:none` toggle
+- **Theme polish**: `body` transition on background/color, input focus border/box-shadow transitions
+- **Reduced motion kill-switch**: `@media (prefers-reduced-motion: reduce)` zeroes all durations
+
+**Phase 2 — Brand Logo:**
+- Downloaded Anton Regular woff2 (18KB, latin subset) → `src/static/fonts/`
+- Added `@font-face` with `font-display: swap`, `--font-display` CSS variable
+- Logo markup: `<span class="logo-mark">FIGURE</span><span class="logo-accent">TOOLS</span>`
+- Light: FIGURE `#111827` + TOOLS `#1a56db` | Dark: FIGURE `#ffffff` + TOOLS `#3b82f6`
+- Rejected alternatives: system mono (too thin), Orbitron (too sci-fi)
+
+### Files Modified
+- `src/css/global.css` (~1600 lines, +300 lines)
+- `src/templates/base.njk` (logo markup in header + footer)
+- `src/static/fonts/anton-regular.woff2` (new, 18KB)
+
+### Build
+- 22 files, 7 copied, 0.29 seconds (Eleventy 3.1.5)
+
+### Git
+- Not yet committed
+
+---
+
+## Session 8 (continued) — Premium UI Polish (2026-03-31)
+
+### Context
+User asked whether frosted glass or other premium UI styles would work for the site. Analysis concluded: extending glassmorphism to all cards would cause GPU jank on budget Indian phones (Redmi/Realme). Recommended 3 zero-cost CSS-only touches instead.
+
+### Decisions Made
+- D#37: No full glassmorphism — header-only `backdrop-filter` is sufficient. Premium feel via gradient glow, accent borders, and elevation hierarchy instead.
+
+### Changes Implemented
+- **Hero gradient glow**: `::before` pseudo-element with `radial-gradient(ellipse, var(--color-primary-light), transparent)` behind homepage hero. Adapts to dark mode via CSS variable.
+- **Left accent borders**: 3px `border-left: var(--color-primary)` on `.tool-calculator` and `.result-hero`. Softer `border-left: var(--color-primary-light)` on `.info-card`. Signals visual hierarchy.
+- **Deeper calculator shadow**: Bumped `.tool-calculator` from `shadow-xs` to `shadow-md` for elevated feel on every tool page.
+
+### Files Modified
+- `src/css/global.css` (4 rule changes: hero `::before`, calculator border+shadow, info-card border, result-hero border)
+
+### Build
+- 22 files, 7 copied, 0.29 seconds (Eleventy 3.1.5)
+
+### Git
+- Not yet committed

@@ -1,0 +1,129 @@
+---
+title: Heart Rate Zone Calculator
+metaTitle: Heart Rate Zone Calculator – Karvonen Method | Training Zones
+metaDescription: Calculate your heart rate training zones using the Karvonen method. Find your target heart rate for fat burn, cardio, and peak performance.
+description: Calculate your five heart rate training zones using the Karvonen method based on your age and resting heart rate.
+icon: ""
+lastUpdated: "2026-03-31"
+category: health
+permalink: /health/heart-rate-zone-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="age">Age</label>
+  <div class="input-wrapper">
+    <input type="number" id="age" min="1" max="120" placeholder="e.g. 25" />
+  </div>
+  <span class="error-msg" id="ageError"></span>
+</div>
+<div class="form-group">
+  <label for="restingHR">Resting Heart Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="restingHR" min="30" max="120" placeholder="e.g. 65" />
+    <span class="unit-right">bpm</span>
+  </div>
+  <span class="error-msg" id="restingHRError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Max Heart Rate</div>
+    <div class="result-value" id="maxHRResult">—</div>
+    <div class="result-note">bpm (220 − age)</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Zone 1 – Warm Up</div>
+    <div class="result-value" id="zone1Result">—</div>
+    <div class="result-note">50–60% intensity</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Zone 2 – Fat Burn</div>
+    <div class="result-value" id="zone2Result">—</div>
+    <div class="result-note">60–70% intensity</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Zone 3 – Aerobic</div>
+    <div class="result-value" id="zone3Result">—</div>
+    <div class="result-note">70–80% intensity</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Zone 4 – Anaerobic</div>
+    <div class="result-value" id="zone4Result">—</div>
+    <div class="result-note">80–90% intensity</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Zone 5 – Max Effort</div>
+    <div class="result-value" id="zone5Result">—</div>
+    <div class="result-note">90–100% intensity</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Are Heart Rate Zones?</h2>
+<p>Heart rate zones are ranges of heart rate that correspond to different exercise intensities. Training in specific zones helps you target different fitness goals — from fat burning to improving cardiovascular endurance and maximum performance.</p>
+
+<h2>The Karvonen Method</h2>
+<p>The Karvonen method uses your heart rate reserve (HRR) — the difference between your maximum and resting heart rates — to calculate more personalised target zones.</p>
+<div class="formula-box">
+  <p><strong>Max HR = 220 − Age</strong></p>
+  <p><strong>Target HR = ((Max HR − Resting HR) × % Intensity) + Resting HR</strong></p>
+</div>
+
+<h2>Understanding Each Zone</h2>
+<p><strong>Zone 1 (50–60%):</strong> Warm-up and recovery. Very light effort, suitable for beginners and active recovery days.</p>
+<p><strong>Zone 2 (60–70%):</strong> Fat burning zone. Comfortable pace where your body primarily uses fat as fuel. Best for long, steady sessions.</p>
+<p><strong>Zone 3 (70–80%):</strong> Aerobic zone. Improves cardiovascular fitness and endurance. Moderate effort where you can still hold a conversation.</p>
+<p><strong>Zone 4 (80–90%):</strong> Anaerobic threshold. High intensity that builds speed and power. Breathing is heavy; conversation becomes difficult.</p>
+<p><strong>Zone 5 (90–100%):</strong> Maximum effort. Sustainable only for very short bursts. Used for sprints and peak performance training.</p>
+
+<h2>How to Measure Resting Heart Rate</h2>
+<p>Measure your resting heart rate first thing in the morning before getting out of bed. Count your pulse for 60 seconds, or for 15 seconds and multiply by 4. Do this for 3 consecutive days and take the average for the most accurate reading.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/health/pace-calculator/">Pace Calculator</a> – Running pace, speed, and finish time</li>
+  <li><a href="/health/bmi-calculator/">BMI Calculator</a> – Calculate your Body Mass Index</li>
+  <li><a href="/health/calorie-calculator/">Calorie Calculator</a> – Daily calorie needs</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calcZone(maxHR, restingHR, lowPct, highPct) {
+    const low = Math.round(((maxHR - restingHR) * lowPct) + restingHR);
+    const high = Math.round(((maxHR - restingHR) * highPct) + restingHR);
+    return low + " – " + high + " bpm";
+  }
+
+  function calculate() {
+    if (!validateNum("age", 1, 120)) return;
+    if (!validateNum("restingHR", 30, 120)) return;
+
+    const age = getNum("age");
+    const restingHR = getNum("restingHR");
+    const maxHR = 220 - age;
+
+    setResult("maxHRResult", maxHR);
+    setResult("zone1Result", calcZone(maxHR, restingHR, 0.50, 0.60));
+    setResult("zone2Result", calcZone(maxHR, restingHR, 0.60, 0.70));
+    setResult("zone3Result", calcZone(maxHR, restingHR, 0.70, 0.80));
+    setResult("zone4Result", calcZone(maxHR, restingHR, 0.80, 0.90));
+    setResult("zone5Result", calcZone(maxHR, restingHR, 0.90, 1.00));
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("maxHR"); return r ? "Your max heart rate: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

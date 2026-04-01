@@ -1,0 +1,130 @@
+---
+title: Fuel Cost Calculator
+metaTitle: "Fuel Cost Calculator - Trip Fuel Cost & Mileage | Toolsz"
+metaDescription: "Calculate trip fuel cost, fuel required, and cost per km. Supports Petrol, Diesel, CNG, and Electric vehicles with Indian fuel prices."
+description: "Estimate trip fuel cost, litres needed, and cost per km based on distance, mileage, and fuel price."
+icon: ""
+lastUpdated: "2026-03-31"
+category: utility
+permalink: /utility/fuel-cost-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="distance">Distance (km)</label>
+    <input type="number" id="distance" min="0" step="0.1" placeholder="Enter distance in km" required>
+    <span class="error-msg" id="distanceError"></span>
+</div>
+
+<div class="form-group">
+    <label for="mileage">Mileage (km/l)</label>
+    <input type="number" id="mileage" min="0.1" step="0.1" placeholder="Vehicle mileage in km/l" required>
+    <span class="error-msg" id="mileageError"></span>
+</div>
+
+<div class="form-group">
+    <label for="fuelPrice">Fuel Price per Litre (₹)</label>
+    <input type="number" id="fuelPrice" min="0" step="0.01" placeholder="Current fuel price per litre" required>
+    <span class="error-msg" id="fuelPriceError"></span>
+</div>
+
+<div class="form-group">
+    <label for="fuelType">Fuel Type</label>
+    <select id="fuelType" class="select-input">
+        <option value="petrol">Petrol</option>
+        <option value="diesel">Diesel</option>
+        <option value="cng">CNG</option>
+        <option value="electric">Electric</option>
+    </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <div class="result-label">Fuel Required</div>
+        <div class="result-value" id="fuelRequired">0 litres</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Trip Cost</div>
+        <div class="result-value" id="tripCost">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Cost per km</div>
+        <div class="result-value" id="costPerKm">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Round Trip Cost</div>
+        <div class="result-value" id="roundTripCost">₹0</div>
+        <div class="result-note">2× one-way</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Calculate Fuel Cost</h2>
+<p>The fuel cost for a trip depends on the distance, your vehicle's mileage (fuel efficiency), and the current fuel price.</p>
+
+<div class="formula-box">
+    <p><strong>Fuel Required = Distance ÷ Mileage</strong></p>
+    <p><strong>Trip Cost = Fuel Required × Fuel Price per Litre</strong></p>
+    <p><strong>Cost per km = Fuel Price ÷ Mileage</strong></p>
+</div>
+
+<h2>Fuel Economy in India</h2>
+<p>Fuel economy varies significantly by vehicle type. Here are typical mileage ranges for Indian vehicles:</p>
+<ul>
+    <li><strong>Small Cars (Petrol):</strong> 15–22 km/l</li>
+    <li><strong>Small Cars (Diesel):</strong> 18–25 km/l</li>
+    <li><strong>SUVs:</strong> 10–16 km/l</li>
+    <li><strong>Two-Wheelers:</strong> 40–70 km/l</li>
+    <li><strong>CNG Vehicles:</strong> 20–30 km/kg</li>
+</ul>
+
+<h2>Tips to Improve Fuel Efficiency</h2>
+<p>Maintain proper tyre pressure, avoid aggressive acceleration, use cruise control on highways, and keep your vehicle regularly serviced to maximise fuel economy.</p>
+
+<h2>Average Fuel Prices in India</h2>
+<p>Fuel prices in India vary by state due to VAT and local taxes. Petrol typically ranges from ₹95–₹110/litre and diesel from ₹87–₹95/litre across major cities.</p>
+
+<h2>Related Calculators</h2>
+<ul>
+    <li><a href="/finance/emi-calculator/">EMI Calculator</a> — Calculate vehicle loan EMI</li>
+    <li><a href="/utility/discount-calculator/">Discount Calculator</a> — Calculate discounts and sale prices</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+    const dist = validateNum("distance", "distanceError", "Please enter a valid distance");
+    const mil = validateNum("mileage", "mileageError", "Please enter a valid mileage", 0.1);
+    const price = validateNum("fuelPrice", "fuelPriceError", "Please enter a valid fuel price");
+
+    if (dist === null || mil === null || price === null) return;
+
+    const fuelNeeded = dist / mil;
+    const cost = fuelNeeded * price;
+    const perKm = price / mil;
+    const roundTrip = cost * 2;
+
+    setResult("fuelRequired", formatNumber(fuelNeeded, 2) + " litres");
+    setResult("tripCost", formatINR(cost));
+    setResult("costPerKm", formatINR(perKm));
+    setResult("roundTripCost", formatINR(roundTrip));
+
+    var _sf = () => { const cost = document.getElementById("tripCost"); const fuel = document.getElementById("fuelRequired"); return cost && fuel ? "Your trip will cost " + cost.textContent + " and need " + fuel.textContent + " of fuel." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    show("resultsSection");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

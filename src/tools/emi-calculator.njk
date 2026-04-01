@@ -1,0 +1,164 @@
+---
+title: "EMI Calculator"
+metaTitle: "EMI Calculator — Home, Car & Loan EMI | figuretools.com"
+metaDescription: "Free EMI calculator for India. Calculate monthly EMI for home loan, car loan, or personal loan. View total interest and full amortization schedule."
+description: "Calculate your monthly EMI for home loan, car loan, or personal loan. See total interest paid and full amortization schedule."
+icon: ""
+lastUpdated: "2026-03-30"
+category: finance
+permalink: /finance/emi-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="principal">Loan Amount</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="principal" placeholder="e.g. 2500000" min="1000" step="1000">
+  </div>
+  <span class="error-msg" id="principal-error"></span>
+</div>
+<div class="form-group">
+  <label for="rate">Annual Interest Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="rate" placeholder="e.g. 8.5" min="0.1" max="50" step="0.1">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="rate-error"></span>
+</div>
+<div class="form-group">
+  <label for="tenure">Loan Tenure</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="tenure" placeholder="e.g. 240" min="1" max="600" step="1">
+    <span class="input-unit-right">months</span>
+  </div>
+  <span class="error-msg" id="tenure-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Monthly EMI</div>
+    <div class="result-value" id="emiAmount">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Interest</div>
+    <div class="result-value" id="totalInterest">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Payment</div>
+    <div class="result-value" id="totalPayment">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Interest to Principal Ratio</div>
+    <div class="result-value" id="interestRatio">—</div>
+  </div>
+</div>
+
+<details style="margin-top:1rem;">
+  <summary style="cursor:pointer;font-weight:600;font-size:0.875rem;color:var(--color-primary);">View Amortization Schedule</summary>
+  <div class="amort-table-wrapper" id="amortWrapper"></div>
+</details>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the EMI Calculator</h2>
+<p>Enter the loan amount, annual interest rate, and loan tenure in months. Click Calculate to see your monthly EMI, total interest payable, and total amount. Expand the amortization schedule to see the year-by-year breakup of principal and interest payments.</p>
+
+<h2>What is EMI?</h2>
+<p>EMI (Equated Monthly Instalment) is a fixed amount paid by a borrower to a lender every month. It includes both the principal repayment and the interest charged on the outstanding balance. EMIs remain constant throughout the loan tenure, but the interest-principal composition changes — early EMIs are interest-heavy, while later ones are principal-heavy.</p>
+
+<h2>EMI Formula</h2>
+<div class="formula-box">EMI = P × r × (1 + r)ⁿ / ((1 + r)ⁿ − 1)
+
+Where:
+P = Principal loan amount
+r = Monthly interest rate (annual rate / 12 / 100)
+n = Total number of monthly instalments</div>
+
+<h2>Current Loan Interest Rates in India (2026)</h2>
+<p>Home loan rates in India typically range from 8.25% to 9.5% depending on the bank and your credit score. Car loan rates range from 8.5% to 12%, and personal loan rates from 10% to 24%. Use this calculator to compare different scenarios and find the most affordable option before applying.</p>
+
+<h2>Tips to Reduce Your EMI Burden</h2>
+<ul>
+  <li>Make a larger down payment to reduce the principal</li>
+  <li>Choose a longer tenure for lower EMIs (but you pay more total interest)</li>
+  <li>Maintain a high credit score (750+) for better interest rates</li>
+  <li>Consider making prepayments when you have surplus funds</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calcEMI(p, annualRate, months) {
+  const r = annualRate / 12 / 100;
+  if (r === 0) return p / months;
+  const rn = Math.pow(1 + r, months);
+  return p * r * rn / (rn - 1);
+}
+
+function buildAmortTable(p, annualRate, months, emi) {
+  const r = annualRate / 12 / 100;
+  let balance = p;
+  let html = '<table class="amort-table"><thead><tr><th>Year</th><th>Principal Paid</th><th>Interest Paid</th><th>Balance</th></tr></thead><tbody>';
+  let yearPrincipal = 0, yearInterest = 0;
+
+  for (let m = 1; m <= months; m++) {
+    const interest = balance * r;
+    const principal = emi - interest;
+    balance = Math.max(0, balance - principal);
+    yearPrincipal += principal;
+    yearInterest += interest;
+
+    if (m % 12 === 0 || m === months) {
+      const year = Math.ceil(m / 12);
+      html += '<tr><td>Year ' + year + '</td><td>' + formatCurrency(Math.round(yearPrincipal)) + '</td><td>' + formatCurrency(Math.round(yearInterest)) + '</td><td>' + formatCurrency(Math.round(balance)) + '</td></tr>';
+      yearPrincipal = 0;
+      yearInterest = 0;
+    }
+  }
+  html += '</tbody></table>';
+  return html;
+}
+
+function calculate() {
+  const pOk = validateNum("principal", { min: 1000, required: true });
+  const rOk = validateNum("rate", { min: 0.1, max: 50, required: true });
+  const tOk = validateNum("tenure", { min: 1, max: 600, required: true });
+  if (!pOk || !rOk || !tOk) return;
+
+  const p = getNum("principal");
+  const rate = getNum("rate");
+  const months = getNum("tenure");
+  const emi = calcEMI(p, rate, months);
+  const totalPayment = emi * months;
+  const totalInterest = totalPayment - p;
+  const ratio = (totalInterest / p * 100);
+
+  setResult("emiAmount", formatCurrency(Math.round(emi)));
+  setResult("totalInterest", formatCurrency(Math.round(totalInterest)));
+  setResult("totalPayment", formatCurrency(Math.round(totalPayment)));
+  setResult("interestRatio", formatNumber(ratio, 1) + "%");
+
+  // Amortization table — using innerHTML but only with calculated numeric values, not user strings
+  const wrapper = document.getElementById("amortWrapper");
+  if (wrapper) wrapper.innerHTML = buildAmortTable(p, rate, months, emi);
+
+  var _sf = () => { const emi = document.getElementById("monthlyEMI"); const ti = document.getElementById("totalInterest"); return emi && ti ? "Monthly EMI: " + emi.textContent + ". Total interest payable: " + ti.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

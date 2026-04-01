@@ -1,0 +1,160 @@
+---
+title: "NPS Calculator"
+metaTitle: "NPS Calculator – Estimate Pension Corpus & Monthly Pension"
+metaDescription: "Free NPS calculator to estimate your retirement corpus, lump sum withdrawal and monthly pension from the National Pension System based on contribution and returns."
+description: "Calculate NPS retirement corpus, lump sum amount and estimated monthly pension based on monthly contribution, age, expected return and annuity percentage."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/nps-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="monthlyContribution">Monthly Contribution</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="monthlyContribution" placeholder="e.g. 5000" min="500" step="500">
+  </div>
+  <span class="error-msg" id="monthlyContribution-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="currentAge">Current Age</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="currentAge" placeholder="e.g. 30" min="18" max="65" step="1">
+    <span class="input-unit-right">yrs</span>
+  </div>
+  <span class="error-msg" id="currentAge-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="retirementAge">Retirement Age</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="retirementAge" placeholder="e.g. 60" min="40" max="75" step="1" value="60">
+    <span class="input-unit-right">yrs</span>
+  </div>
+  <span class="error-msg" id="retirementAge-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="expectedReturn">Expected Annual Return</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="expectedReturn" placeholder="e.g. 10" min="1" max="15" step="0.5">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="expectedReturn-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="annuityPercent">Annuity Purchase (%)</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="annuityPercent" placeholder="e.g. 40" min="40" max="100" step="1" value="40">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="annuityPercent-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Total Corpus at Retirement</span>
+    <span class="result-value" id="totalCorpus">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Lump Sum Withdrawal</span>
+    <span class="result-value" id="lumpSum">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Est. Monthly Pension</span>
+    <span class="result-value" id="monthlyPension">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Invested</span>
+    <span class="result-value" id="totalInvested">—</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the NPS Calculator</h2>
+<p>Enter your monthly contribution, current age, expected retirement age, expected annual return and the percentage of corpus you plan to use for annuity (minimum 40% as per PFRDA rules). The calculator estimates your retirement corpus, the lump sum you can withdraw and your approximate monthly pension.</p>
+
+<h2>What Is NPS?</h2>
+<p>The National Pension System (NPS) is a government-sponsored retirement savings scheme regulated by the Pension Fund Regulatory and Development Authority (PFRDA). It invests your contributions in a mix of equity, corporate bonds and government securities managed by professional fund managers.</p>
+
+<h2>NPS Calculation Formula</h2>
+<p>The corpus is the future value of monthly contributions compounded monthly:</p>
+<p><strong>FV = C × [((1 + r)<sup>n</sup> - 1) / r]</strong></p>
+<ul>
+  <li><strong>C</strong> — Monthly contribution</li>
+  <li><strong>r</strong> — Monthly return rate (annual rate / 12)</li>
+  <li><strong>n</strong> — Total months until retirement</li>
+</ul>
+<p>At retirement, at least 40% of the corpus must be used to buy an annuity. The estimated monthly pension assumes a 6% annuity rate.</p>
+
+<h2>NPS Tax Benefits</h2>
+<ul>
+  <li><strong>Section 80CCD(1):</strong> Up to ₹1.5 lakh (within 80C limit) on employee contribution.</li>
+  <li><strong>Section 80CCD(1B):</strong> Additional ₹50,000 deduction (exclusive to NPS).</li>
+  <li><strong>Section 80CCD(2):</strong> Employer contribution up to 10% of salary (14% for government employees).</li>
+  <li>60% of corpus withdrawn as lump sum is tax-free at retirement.</li>
+</ul>
+
+<h2>NPS vs PPF vs SIP</h2>
+<p>NPS offers equity exposure with tax-efficient pension income. <a href="/finance/ppf-calculator/">PPF</a> is fully tax-free but limited to ₹1.5 lakh/year. <a href="/finance/sip-calculator/">SIP in mutual funds</a> provides more flexibility but without the pension structure. Consider your <a href="/finance/epf-calculator/">EPF</a> balance as well for a complete retirement picture.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("monthlyContribution", { min: 500, required: true })) return;
+  if (!validateNum("currentAge", { min: 18, max: 65, required: true })) return;
+  if (!validateNum("retirementAge", { min: 40, max: 75, required: true })) return;
+  if (!validateNum("expectedReturn", { min: 1, max: 15, required: true })) return;
+  if (!validateNum("annuityPercent", { min: 40, max: 100, required: true })) return;
+
+  const contribution = getNum("monthlyContribution");
+  const currentAge = getNum("currentAge");
+  const retirementAge = getNum("retirementAge");
+  const annualReturn = getNum("expectedReturn");
+  const annuityPct = getNum("annuityPercent");
+
+  if (retirementAge <= currentAge) {
+    setResult("totalCorpus", "Retirement age must be greater than current age");
+    var _sf = () => { const corpus = document.getElementById("totalCorpus"); return corpus ? "Estimated NPS corpus: " + corpus.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    show("results");
+    return;
+  }
+
+  const months = (retirementAge - currentAge) * 12;
+  const monthlyRate = annualReturn / 1200;
+
+  const corpus = contribution * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+  const totalInvested = contribution * months;
+  const lumpSumPct = (100 - annuityPct) / 100;
+  const lumpSum = corpus * lumpSumPct;
+  const annuityCorpus = corpus * (annuityPct / 100);
+  const annuityRate = 0.06;
+  const monthlyPension = (annuityCorpus * annuityRate) / 12;
+
+  setResult("totalCorpus", formatCurrency(Math.round(corpus)));
+  setResult("lumpSum", formatCurrency(Math.round(lumpSum)));
+  setResult("monthlyPension", formatCurrency(Math.round(monthlyPension)));
+  setResult("totalInvested", formatCurrency(Math.round(totalInvested)));
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

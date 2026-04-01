@@ -1,0 +1,141 @@
+---
+title: "Number System Converter"
+metaTitle: "Number System Converter — Decimal, Binary, Octal, Hexadecimal | Free Online Tool"
+metaDescription: "Convert between decimal, binary, octal, and hexadecimal number systems instantly. Shows all four conversions at once. Great for programmers and students."
+description: "Convert numbers between decimal (base-10), binary (base-2), octal (base-8), and hexadecimal (base-16) systems."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/number-system-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="numValue">Number Value</label>
+  <input type="text" id="numValue" placeholder="e.g. 255" required>
+  <div class="error-message" id="numValueError"></div>
+</div>
+<div class="form-group">
+  <label for="fromBase">From Base</label>
+  <select id="fromBase">
+    <option value="10" selected>Decimal (Base 10)</option>
+    <option value="2">Binary (Base 2)</option>
+    <option value="8">Octal (Base 8)</option>
+    <option value="16">Hexadecimal (Base 16)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Decimal (Base 10)</div>
+    <div class="result-value" id="decResult">—</div>
+  </div>
+  <div class="result-card highlight">
+    <div class="result-label">Binary (Base 2)</div>
+    <div class="result-value" id="binResult">—</div>
+  </div>
+  <div class="result-card highlight">
+    <div class="result-label">Octal (Base 8)</div>
+    <div class="result-value" id="octResult">—</div>
+  </div>
+  <div class="result-card highlight">
+    <div class="result-label">Hexadecimal (Base 16)</div>
+    <div class="result-value" id="hexResult">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Number Systems Explained</h2>
+<p>A number system defines how we represent quantities using symbols. The four common systems are:</p>
+<ul>
+  <li><strong>Decimal (Base 10):</strong> Uses digits 0–9. This is the everyday system we use for counting and arithmetic.</li>
+  <li><strong>Binary (Base 2):</strong> Uses only 0 and 1. This is the language of computers — every piece of data is ultimately stored as binary.</li>
+  <li><strong>Octal (Base 8):</strong> Uses digits 0–7. Commonly used in Unix/Linux file permissions (e.g., chmod 755).</li>
+  <li><strong>Hexadecimal (Base 16):</strong> Uses 0–9 and A–F. Widely used in programming for colours (#FF5733), memory addresses, and compact binary representation.</li>
+</ul>
+
+<h2>Common Values Reference</h2>
+<table>
+  <thead><tr><th>Decimal</th><th>Binary</th><th>Octal</th><th>Hex</th><th>Context</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>Zero / FALSE</td></tr>
+    <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>One / TRUE</td></tr>
+    <tr><td>10</td><td>1010</td><td>12</td><td>A</td><td>—</td></tr>
+    <tr><td>127</td><td>1111111</td><td>177</td><td>7F</td><td>Max signed byte</td></tr>
+    <tr><td>255</td><td>11111111</td><td>377</td><td>FF</td><td>Max unsigned byte / CSS colour channel</td></tr>
+    <tr><td>256</td><td>100000000</td><td>400</td><td>100</td><td>1 byte overflow</td></tr>
+    <tr><td>755</td><td>1011110011</td><td>1363</td><td>2F3</td><td>Common Linux permission</td></tr>
+    <tr><td>65535</td><td>1111111111111111</td><td>177777</td><td>FFFF</td><td>Max 16-bit value</td></tr>
+  </tbody>
+</table>
+
+<h2>Use in Programming</h2>
+<p>Programmers use hexadecimal to write memory addresses (0x7FFF), CSS colours (#00FF00 = green), and byte values compactly. Binary is essential for understanding bitwise operations, flags, and low-level hardware. In India's competitive exams (GATE, UGC NET CS), number system conversion is a frequently tested topic.</p>
+
+<h2>Related Converters</h2>
+<p>For data sizes and bits vs bytes, use the <a href="/converters/data-storage-converter/">Data Storage Converter</a>. For mathematical calculations, check the <a href="/utility/percentage-calculator/">Percentage Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var basePatterns = {
+  "2": /^[01]+$/,
+  "8": /^[0-7]+$/,
+  "10": /^[0-9]+$/,
+  "16": /^[0-9a-fA-F]+$/
+};
+
+var baseNames = { "2": "binary", "8": "octal", "10": "decimal", "16": "hexadecimal" };
+
+function calculate() {
+  var input = document.getElementById("numValue").value.trim();
+  var base = parseInt(getVal("fromBase"), 10);
+  var errEl = document.getElementById("numValueError");
+
+  if (!input) {
+    errEl.textContent = "Please enter a value.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  var pattern = basePatterns[base.toString()];
+  if (!pattern.test(input)) {
+    errEl.textContent = "Invalid " + baseNames[base.toString()] + " number. Only valid digits allowed.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  errEl.style.display = "none";
+  var decimal = parseInt(input, base);
+
+  if (isNaN(decimal)) {
+    errEl.textContent = "Could not parse the number. Please check your input.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  setResult("decResult", decimal.toString(10));
+  setResult("binResult", decimal.toString(2));
+  setResult("octResult", decimal.toString(8));
+  setResult("hexResult", decimal.toString(16).toUpperCase());
+
+  var _sf = () => { return "Number system conversion complete."; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

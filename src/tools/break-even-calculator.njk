@@ -1,0 +1,117 @@
+---
+title: Break-Even Calculator
+metaTitle: "Break-Even Calculator – Find Break-Even Point | Free Online Tool"
+metaDescription: "Calculate break-even point in units and revenue. Find contribution margin and break-even analysis for your business with this free calculator."
+description: "Calculate the break-even point in units and revenue for your business. Determine contribution margin per unit and contribution margin ratio."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/break-even-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="fixedCosts">Fixed Costs (₹)</label>
+  <input type="number" id="fixedCosts" placeholder="e.g. 100000" min="0" step="any" />
+  <span class="error-msg" id="fixedCostsError"></span>
+</div>
+
+<div class="form-group">
+  <label for="variableCost">Variable Cost per Unit (₹)</label>
+  <input type="number" id="variableCost" placeholder="e.g. 30" min="0" step="any" />
+  <span class="error-msg" id="variableCostError"></span>
+</div>
+
+<div class="form-group">
+  <label for="sellingPrice">Selling Price per Unit (₹)</label>
+  <input type="number" id="sellingPrice" placeholder="e.g. 80" min="0" step="any" />
+  <span class="error-msg" id="sellingPriceError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Break-Even Units</div>
+    <div class="result-value" id="bepUnits">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Break-Even Revenue</div>
+    <div class="result-value" id="bepRevenue">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Contribution Margin per Unit</div>
+    <div class="result-value" id="contribMargin">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Contribution Margin Ratio</div>
+    <div class="result-value" id="contribRatio">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Break-Even Analysis?</h2>
+<p>Break-even analysis determines the point at which total revenue equals total costs—the business neither makes a profit nor incurs a loss. It helps you understand the minimum sales volume needed to cover all expenses.</p>
+
+<h2>Break-Even Formulas</h2>
+<div class="formula-box">
+  <p><strong>Contribution Margin</strong> = Selling Price per Unit − Variable Cost per Unit</p>
+  <p><strong>Break-Even Units</strong> = Fixed Costs / Contribution Margin</p>
+  <p><strong>Break-Even Revenue</strong> = Break-Even Units × Selling Price per Unit</p>
+  <p><strong>Contribution Margin Ratio</strong> = (Contribution Margin / Selling Price) × 100</p>
+</div>
+
+<h2>Understanding Contribution Margin</h2>
+<p>The contribution margin represents the portion of each sale that goes toward covering fixed costs. A higher contribution margin means you need fewer units to break even. Once you pass the break-even point, each additional unit sold contributes directly to profit.</p>
+
+<h2>How to Use Break-Even Analysis</h2>
+<p>Use break-even analysis to evaluate pricing strategies, assess new product feasibility, and understand the impact of cost changes on profitability. It's a critical tool for startups and businesses launching new products.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate gross and net margins</li>
+  <li><a href="/business/cost-per-unit-calculator/">Cost per Unit Calculator</a> – Understand your unit economics</li>
+  <li><a href="/business/roi-calculator/">ROI Calculator</a> – Measure return on investment</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    var fixedCosts = getNum("fixedCosts");
+    var variableCost = getNum("variableCost");
+    var sellingPrice = getNum("sellingPrice");
+
+    if (!validateNum(fixedCosts, "fixedCostsError", "Fixed costs are required")) return;
+    if (!validateNum(variableCost, "variableCostError", "Variable cost is required", true)) return;
+    if (!validateNum(sellingPrice, "sellingPriceError", "Selling price is required")) return;
+
+    var contribMargin = sellingPrice - variableCost;
+    if (contribMargin <= 0) {
+      document.getElementById("sellingPriceError").textContent = "Selling price must be greater than variable cost";
+      return;
+    }
+
+    var bepUnits = Math.ceil(fixedCosts / contribMargin);
+    var bepRevenue = bepUnits * sellingPrice;
+    var contribRatio = (contribMargin / sellingPrice) * 100;
+
+    setResult("bepUnits", formatNumber(bepUnits, 0));
+    setResult("bepRevenue", formatINR(bepRevenue));
+    setResult("contribMargin", formatINR(contribMargin));
+    setResult("contribRatio", formatNumber(contribRatio, 2) + "%");
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("breakEvenUnits"); return r ? "Break-even point: " + r.textContent + " units." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

@@ -1,0 +1,142 @@
+---
+title: Protein Intake Calculator
+metaTitle: Protein Intake Calculator – Daily Protein Needs | Free Online
+metaDescription: Calculate your daily protein requirements based on weight, activity level, and fitness goal. Get per-meal protein targets and calorie contribution.
+description: Find out how much protein you need daily based on your weight, activity level, and fitness goal.
+icon: ""
+lastUpdated: "2026-03-31"
+category: health
+permalink: /health/protein-intake-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="weight">Weight</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="weight" min="1" max="500" step="0.1" placeholder="e.g. 70" />
+    <span class="unit-right">kg</span>
+  </div>
+  <span class="error-msg" id="weightError"></span>
+</div>
+<div class="form-group">
+  <label for="activity">Activity Level</label>
+  <select id="activity" class="select-input">
+    <option value="sedentary">Sedentary</option>
+    <option value="light">Lightly Active</option>
+    <option value="moderate" selected>Moderately Active</option>
+    <option value="active">Very Active</option>
+    <option value="athlete">Athlete / Bodybuilder</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="goal">Goal</label>
+  <select id="goal" class="select-input">
+    <option value="maintain" selected>Maintain Weight</option>
+    <option value="lose">Lose Fat</option>
+    <option value="build">Build Muscle</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Recommended Protein</div>
+    <div class="result-value" id="proteinResult">—</div>
+    <div class="result-note">grams/day</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Protein per Meal</div>
+    <div class="result-value" id="perMealResult">—</div>
+    <div class="result-note">grams (4 meals/day)</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Calories from Protein</div>
+    <div class="result-value" id="caloriesResult">—</div>
+    <div class="result-note">kcal/day</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Much Protein Do You Need?</h2>
+<p>Daily protein requirements depend on your body weight, activity level, and fitness goals. Sedentary individuals need around 0.8 g/kg, while athletes and bodybuilders may need up to 2.2 g/kg or more.</p>
+<div class="formula-box">
+  <p><strong>Daily Protein = Weight (kg) × Protein Multiplier (g/kg)</strong></p>
+  <p>Sedentary + Maintain: 0.8 g/kg | Active + Maintain: 1.2 g/kg</p>
+  <p>Active + Lose Fat: 1.6 g/kg | Active + Build Muscle: 1.8 g/kg</p>
+  <p>Athlete + Build Muscle: 2.2 g/kg</p>
+</div>
+
+<h2>Protein Sources in India</h2>
+<p><strong>Vegetarian:</strong> Paneer (18g/100g), dal/lentils (9g/100g cooked), chickpeas (19g/100g), soybean (36g/100g), Greek yogurt (10g/100g), milk, tofu, and nuts.</p>
+<p><strong>Non-Vegetarian:</strong> Chicken breast (31g/100g), eggs (13g/100g), fish (20–25g/100g), mutton (25g/100g), and whey protein supplements.</p>
+
+<h2>Why Protein Matters</h2>
+<p>Protein is essential for muscle repair and growth, immune function, enzyme and hormone production, and satiety. Higher protein diets help preserve lean mass during weight loss and support recovery after exercise.</p>
+
+<h2>Distributing Protein Across Meals</h2>
+<p>Research suggests that spreading protein intake evenly across 3–4 meals (20–40g per meal) maximises muscle protein synthesis. This is more effective than consuming most protein in a single meal.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/health/macro-calculator/">Macro Calculator</a> – Full macronutrient breakdown</li>
+  <li><a href="/health/calorie-calculator/">Calorie Calculator</a> – Daily calorie needs by goal</li>
+  <li><a href="/health/tdee-calculator/">TDEE Calculator</a> – Total Daily Energy Expenditure</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    if (!validateNum("weight", 1, 500)) return;
+
+    const weight = getNum("weight");
+    const activity = getVal("activity");
+    const goal = getVal("goal");
+
+    let multiplier = 0.8;
+
+    if (activity === "sedentary") {
+      if (goal === "maintain") multiplier = 0.8;
+      else if (goal === "lose") multiplier = 1.0;
+      else multiplier = 1.2;
+    } else if (activity === "light") {
+      if (goal === "maintain") multiplier = 1.0;
+      else if (goal === "lose") multiplier = 1.4;
+      else multiplier = 1.6;
+    } else if (activity === "moderate") {
+      if (goal === "maintain") multiplier = 1.2;
+      else if (goal === "lose") multiplier = 1.6;
+      else multiplier = 1.8;
+    } else if (activity === "active") {
+      if (goal === "maintain") multiplier = 1.4;
+      else if (goal === "lose") multiplier = 1.8;
+      else multiplier = 2.0;
+    } else {
+      if (goal === "maintain") multiplier = 1.6;
+      else if (goal === "lose") multiplier = 2.0;
+      else multiplier = 2.2;
+    }
+
+    const protein = weight * multiplier;
+    const perMeal = protein / 4;
+    const calories = protein * 4;
+
+    setResult("proteinResult", formatNumber(protein, 0));
+    setResult("perMealResult", formatNumber(perMeal, 0));
+    setResult("caloriesResult", formatNumber(calories, 0));
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("proteinResult"); return r ? "Recommended protein intake: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

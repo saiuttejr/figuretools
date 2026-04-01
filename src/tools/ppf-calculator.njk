@@ -1,0 +1,158 @@
+---
+title: "PPF Calculator"
+metaTitle: "PPF Calculator – Public Provident Fund Maturity & Tax Savings"
+metaDescription: "Free PPF calculator to estimate maturity amount, interest earned and tax savings under Section 80C for a 15–50 year Public Provident Fund investment."
+description: "Calculate PPF maturity amount, total deposits, interest earned and Section 80C tax savings with a year-by-year breakdown."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/ppf-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="yearlyDeposit">Yearly Deposit</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="yearlyDeposit" placeholder="e.g. 150000" min="500" max="150000" step="500">
+  </div>
+  <span class="error-msg" id="yearlyDeposit-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="rate">Annual Interest Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="rate" placeholder="e.g. 7.1" min="1" max="12" step="0.1" value="7.1">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="rate-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="tenure">Tenure (Years)</label>
+  <input type="number" id="tenure" placeholder="e.g. 15" min="15" max="50" step="1" value="15">
+  <span class="error-msg" id="tenure-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Maturity Amount</span>
+    <span class="result-value" id="maturityAmount">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Deposited</span>
+    <span class="result-value" id="totalDeposited">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Interest Earned</span>
+    <span class="result-value" id="interestEarned">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Tax Saved (80C)</span>
+    <span class="result-value" id="taxSaved">—</span>
+  </div>
+</div>
+
+<details class="amort-table">
+  <summary>Year-by-Year Breakdown</summary>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Year</th><th>Opening</th><th>Deposit</th><th>Interest</th><th>Closing</th></tr>
+      </thead>
+      <tbody id="breakdownTable"></tbody>
+    </table>
+  </div>
+</details>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the PPF Calculator</h2>
+<p>Enter the amount you plan to invest each year (₹500 to ₹1,50,000), the current PPF interest rate and the tenure (minimum 15 years). The calculator gives you the maturity amount along with a year-by-year breakdown of your PPF growth.</p>
+
+<h2>What Is PPF?</h2>
+<p>The Public Provident Fund (PPF) is a government-backed savings scheme with a 15-year lock-in. It offers guaranteed returns with interest compounded annually. PPF enjoys <strong>EEE (Exempt-Exempt-Exempt)</strong> tax status — the deposit, interest and maturity amount are all tax-free.</p>
+
+<h2>PPF Interest Formula</h2>
+<p>PPF interest is compounded annually. Each year:</p>
+<p><strong>Closing Balance = (Opening Balance + Deposit) × (1 + r)</strong></p>
+<p>where <strong>r</strong> is the annual interest rate as a decimal. The government revises the PPF rate every quarter. The current rate is 7.1% (as of FY 2025-26).</p>
+
+<h2>PPF Rules & Features</h2>
+<ul>
+  <li><strong>Lock-in:</strong> 15 years, extendable in blocks of 5 years.</li>
+  <li><strong>Deposit Limits:</strong> Minimum ₹500/year, maximum ₹1,50,000/year.</li>
+  <li><strong>Partial Withdrawal:</strong> Allowed from the 7th year onwards (up to 50% of balance at end of 4th year).</li>
+  <li><strong>Loan Against PPF:</strong> Available from the 3rd to 6th year.</li>
+  <li><strong>Tax Benefit:</strong> Deposit qualifies for Section 80C deduction up to ₹1,50,000/year.</li>
+</ul>
+
+<h2>PPF vs Other Investments</h2>
+<p>PPF is best for risk-free, tax-free long-term savings. For higher returns with market exposure, consider a <a href="/finance/sip-calculator/">SIP in equity mutual funds</a>. For employer-matched savings, check your <a href="/finance/epf-calculator/">EPF balance</a>. For pension planning, see the <a href="/finance/nps-calculator/">NPS Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("yearlyDeposit", { min: 500, max: 150000, required: true })) return;
+  if (!validateNum("rate", { min: 1, max: 12, required: true })) return;
+  if (!validateNum("tenure", { min: 15, max: 50, required: true })) return;
+
+  const deposit = getNum("yearlyDeposit");
+  const rate = getNum("rate") / 100;
+  const years = getNum("tenure");
+
+  let balance = 0;
+  let totalDeposited = 0;
+  let totalInterest = 0;
+  const rows = [];
+
+  for (let y = 1; y <= years; y++) {
+    const opening = balance;
+    balance += deposit;
+    totalDeposited += deposit;
+    const interest = balance * rate;
+    balance += interest;
+    totalInterest += interest;
+
+    rows.push({
+      year: y,
+      opening: Math.round(opening),
+      deposit: deposit,
+      interest: Math.round(interest),
+      closing: Math.round(balance)
+    });
+  }
+
+  const maturity = Math.round(balance);
+  const taxSaved = Math.round(totalDeposited * 0.312);
+
+  setResult("maturityAmount", formatCurrency(maturity));
+  setResult("totalDeposited", formatCurrency(Math.round(totalDeposited)));
+  setResult("interestEarned", formatCurrency(Math.round(totalInterest)));
+  setResult("taxSaved", formatCurrency(taxSaved));
+
+  const tbody = document.getElementById("breakdownTable");
+  tbody.innerHTML = rows.map(r =>
+    "<tr><td>" + r.year + "</td><td>" + formatCurrency(r.opening) + "</td><td>" + formatCurrency(r.deposit) + "</td><td>" + formatCurrency(r.interest) + "</td><td>" + formatCurrency(r.closing) + "</td></tr>"
+  ).join("");
+
+  var _sf = () => { const mat = document.getElementById("maturity"); return mat ? "Your PPF maturity amount: " + mat.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

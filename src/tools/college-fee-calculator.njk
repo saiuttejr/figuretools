@@ -1,0 +1,175 @@
+---
+title: College Fee Calculator
+metaTitle: "College Fee Calculator: Total Education Cost with Inflation"
+metaDescription: "Calculate total college or university fees with annual fee hikes, hostel costs, and admission fees. Plan your education expenses with year-wise breakdown."
+description: "Estimate your total education cost including annual fee increases, hostel expenses, and one-time admission fees with a year-wise breakdown."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/college-fee-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="annualFee">Annual Fee in Year 1 (₹)</label>
+  <input type="number" id="annualFee" min="1000" step="100" placeholder="e.g. 150000" required>
+  <span class="error-msg" id="annualFeeError"></span>
+</div>
+<div class="form-group">
+  <label for="duration">Course Duration (Years)</label>
+  <select id="duration" class="select-input">
+    <option value="2">2 Years</option>
+    <option value="3">3 Years</option>
+    <option value="4" selected>4 Years</option>
+    <option value="5">5 Years</option>
+    <option value="6">6 Years</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="feeHike">Annual Fee Increase Rate (%)</label>
+  <input type="number" id="feeHike" min="0" max="50" step="0.1" value="8" placeholder="e.g. 8">
+  <span class="error-msg" id="feeHikeError"></span>
+</div>
+<div class="form-group">
+  <label for="hostel">Hostel / Living Expenses Per Year (₹, optional)</label>
+  <input type="number" id="hostel" min="0" step="100" placeholder="e.g. 80000">
+</div>
+<div class="form-group">
+  <label for="admission">One-time Admission Fee (₹, optional)</label>
+  <input type="number" id="admission" min="0" step="100" placeholder="e.g. 25000">
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Total Tuition Fees</div>
+    <div class="result-value" id="totalFeesResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Including Living Costs</div>
+    <div class="result-value" id="totalAllResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Fee in Final Year</div>
+    <div class="result-value" id="finalYearResult">-</div>
+  </div>
+</div>
+<div id="yearWiseTable" style="margin-top:1rem;"></div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>How College Fee Calculation Works</h2>
+  <p>College fees in India typically increase every year. This calculator projects the total cost of your education by accounting for annual fee hikes, hostel expenses, and one-time admission charges.</p>
+  <div class="formula-box">
+    Year N Fee = Year 1 Fee × (1 + Rate/100)^(N−1)<br>
+    Total = Σ (All Year Fees) + One-time Fee + (Living Expenses × Years)
+  </div>
+</section>
+
+<section>
+  <h2>Education Cost Inflation in India</h2>
+  <p>Education costs in India have been rising at 8-12% annually, significantly higher than general inflation. Engineering and medical programs may see even higher increases. Planning ahead and investing early can help bridge the gap.</p>
+</section>
+
+<section>
+  <h2>Tips for Education Financial Planning</h2>
+  <ul>
+    <li>Start a SIP (Systematic Investment Plan) early to build an education corpus</li>
+    <li>Consider education loans for high-value courses — interest may be tax deductible</li>
+    <li>Apply for scholarships and fee waivers to reduce the financial burden</li>
+    <li>Fixed deposits can be used for short-term fee payment planning</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/finance/sip-calculator/">SIP Calculator</a> — Plan systematic investments for education</li>
+    <li><a href="/finance/fd-calculator/">FD Calculator</a> — Calculate fixed deposit returns</li>
+    <li><a href="/education/scholarship-eligibility-calculator/">Scholarship Eligibility Calculator</a> — Check scholarships you qualify for</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    const annualFee = getNum("annualFee");
+    const duration = parseInt(getVal("duration"));
+    const feeHike = getNum("feeHike");
+    const hostel = getNum("hostel") || 0;
+    const admission = getNum("admission") || 0;
+
+    if (!validateNum(annualFee, 1000, 100000000, "annualFeeError", "Enter a valid annual fee")) return;
+    if (!validateNum(feeHike, 0, 50, "feeHikeError", "Fee hike rate must be between 0% and 50%")) return;
+
+    const rate = feeHike / 100;
+    let totalFees = 0;
+    const yearData = [];
+
+    for (let y = 1; y <= duration; y++) {
+      const yearFee = annualFee * Math.pow(1 + rate, y - 1);
+      totalFees += yearFee;
+      yearData.push({ year: y, fee: yearFee });
+    }
+
+    const totalLiving = hostel * duration;
+    const totalAll = totalFees + totalLiving + admission;
+    const finalYearFee = yearData[yearData.length - 1].fee;
+
+    setResult("totalFeesResult", formatINR(totalFees));
+    setResult("totalAllResult", formatINR(totalAll));
+    setResult("finalYearResult", formatINR(finalYearFee));
+
+    let html = '<table style="width:100%;border-collapse:collapse;margin-top:0.5rem;">';
+    html += '<thead><tr style="border-bottom:2px solid var(--border);">';
+    html += '<th style="text-align:left;padding:0.5rem;">Year</th>';
+    html += '<th style="text-align:right;padding:0.5rem;">Tuition Fee</th>';
+    if (hostel > 0) html += '<th style="text-align:right;padding:0.5rem;">Living Cost</th>';
+    html += '<th style="text-align:right;padding:0.5rem;">Year Total</th>';
+    html += '</tr></thead><tbody>';
+
+    let runningTotal = admission;
+
+    yearData.forEach(function(d) {
+      const yearTotal = d.fee + hostel;
+      runningTotal += yearTotal;
+      html += '<tr style="border-bottom:1px solid var(--border);">';
+      html += '<td style="padding:0.5rem;">Year ' + d.year + '</td>';
+      html += '<td style="text-align:right;padding:0.5rem;">' + formatINR(d.fee) + '</td>';
+      if (hostel > 0) html += '<td style="text-align:right;padding:0.5rem;">' + formatINR(hostel) + '</td>';
+      html += '<td style="text-align:right;padding:0.5rem;font-weight:600;">' + formatINR(yearTotal) + '</td>';
+      html += '</tr>';
+    });
+
+    if (admission > 0) {
+      html += '<tr style="border-bottom:1px solid var(--border);">';
+      html += '<td style="padding:0.5rem;" colspan="' + (hostel > 0 ? 2 : 1) + '">One-time Admission Fee</td>';
+      html += '<td style="text-align:right;padding:0.5rem;font-weight:600;">' + formatINR(admission) + '</td>';
+      html += '</tr>';
+    }
+
+    html += '<tr style="border-top:2px solid var(--border);font-weight:700;">';
+    html += '<td style="padding:0.5rem;" colspan="' + (hostel > 0 ? 2 : 1) + '">Grand Total</td>';
+    html += '<td style="text-align:right;padding:0.5rem;">' + formatINR(totalAll) + '</td>';
+    html += '</tr>';
+
+    html += '</tbody></table>';
+    document.getElementById("yearWiseTable").innerHTML = html;
+
+    var _sf = () => { const r = document.getElementById("totalFees"); return r ? "Total estimated fees: " + r.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

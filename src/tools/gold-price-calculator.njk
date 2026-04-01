@@ -1,0 +1,156 @@
+---
+title: Gold Price Calculator
+metaTitle: "Gold Price Calculator - Calculate Gold Value by Weight & Purity | Toolsz"
+metaDescription: "Calculate the value of gold by weight and purity. Supports grams, tola, ounce and 24K, 22K, 18K, 14K, custom karat. Instant gold value in Indian Rupees."
+description: "Calculate gold value by weight (grams, tola, ounce) and purity (24K, 22K, 18K, 14K, or custom karat)."
+icon: ""
+lastUpdated: "2026-03-31"
+category: utility
+permalink: /utility/gold-price-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="goldWeight">Weight</label>
+    <input type="number" id="goldWeight" min="0" step="0.01" placeholder="Enter weight" required>
+    <span class="error-msg" id="goldWeightError"></span>
+</div>
+
+<div class="form-group">
+    <label for="weightUnit">Weight Unit</label>
+    <select id="weightUnit" class="select-input">
+        <option value="grams">Grams</option>
+        <option value="tola">Tola</option>
+        <option value="ounce">Troy Ounce</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="puritySelect">Purity</label>
+    <select id="puritySelect" class="select-input" onchange="toggleCustomKarat()">
+        <option value="24">24K (99.9%)</option>
+        <option value="22">22K (91.6%)</option>
+        <option value="18">18K (75.0%)</option>
+        <option value="14">14K (58.3%)</option>
+        <option value="custom">Custom</option>
+    </select>
+</div>
+
+<div class="form-group" id="customKaratGroup" style="display: none;">
+    <label for="customKarat">Custom Purity (Karat)</label>
+    <input type="number" id="customKarat" min="1" max="24" step="0.1" placeholder="Enter karat (1-24)">
+    <span class="error-msg" id="customKaratError"></span>
+</div>
+
+<div class="form-group">
+    <label for="goldRate">Gold Rate per Gram (24K) (₹)</label>
+    <input type="number" id="goldRate" min="0" step="1" placeholder="Today's rate, e.g. 7000" required>
+    <span class="error-msg" id="goldRateError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <div class="result-label">Gold Value</div>
+        <div class="result-value" id="goldValue">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Weight in Grams</div>
+        <div class="result-value" id="weightGrams">0 g</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Purity</div>
+        <div class="result-value" id="purityPercent">0%</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Making Charges</div>
+        <div class="result-value" id="makingNote">Not included</div>
+        <div class="result-note">Typically 8–25% extra</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Calculate Gold Value</h2>
+<p>The value of gold is determined by its weight, purity, and the current market rate for 24K gold per gram.</p>
+
+<div class="formula-box">
+    <p><strong>Weight in Grams = Weight × Conversion Factor</strong></p>
+    <p>1 Tola = 11.6638 grams | 1 Troy Ounce = 31.1035 grams</p>
+    <p><strong>Purity Factor = Karat ÷ 24</strong></p>
+    <p><strong>Gold Value = Weight (g) × Purity Factor × Rate per Gram (24K)</strong></p>
+</div>
+
+<h2>Understanding Gold Purity</h2>
+<p>Gold purity is measured in karats (K). 24K is pure gold (99.9%). For jewellery, 22K (91.6%) is most common in India. Lower karats like 18K and 14K are mixed with other metals for durability.</p>
+<ul>
+    <li><strong>24K:</strong> 99.9% pure — investment bars and coins</li>
+    <li><strong>22K:</strong> 91.6% pure — most Indian jewellery</li>
+    <li><strong>18K:</strong> 75.0% pure — studded and designer jewellery</li>
+    <li><strong>14K:</strong> 58.3% pure — durable everyday jewellery</li>
+</ul>
+
+<h2>BIS Hallmarking</h2>
+<p>The Bureau of Indian Standards (BIS) hallmark certifies gold purity. Since June 2021, hallmarking is mandatory for gold jewellery sold in India. Look for the BIS logo, purity grade, and HUID number on your jewellery.</p>
+
+<h2>Tola and Ounce Conversions</h2>
+<p>Tola is a traditional Indian unit of weight commonly used in gold trading. One tola equals 11.6638 grams. The troy ounce (31.1035 grams) is the international standard for precious metals.</p>
+
+<h2>Related Calculators</h2>
+<ul>
+    <li><a href="/finance/sip-calculator/">SIP Calculator</a> — Plan gold investment via SIP</li>
+    <li><a href="/converters/weight-converter/">Weight Converter</a> — Convert between weight units</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function toggleCustomKarat() {
+    const purity = getVal("puritySelect");
+    document.getElementById("customKaratGroup").style.display = purity === "custom" ? "block" : "none";
+}
+
+function calculate() {
+    const weight = validateNum("goldWeight", "goldWeightError", "Please enter a valid weight");
+    const rate = validateNum("goldRate", "goldRateError", "Please enter a valid gold rate");
+    if (weight === null || rate === null) return;
+
+    const unit = getVal("weightUnit");
+    let weightGrams = weight;
+    if (unit === "tola") weightGrams = weight * 11.6638;
+    else if (unit === "ounce") weightGrams = weight * 31.1035;
+
+    const purityVal = getVal("puritySelect");
+    let karat;
+    if (purityVal === "custom") {
+        karat = validateNum("customKarat", "customKaratError", "Please enter karat between 1 and 24", 1);
+        if (karat === null || karat > 24) return;
+    } else {
+        karat = parseFloat(purityVal);
+    }
+
+    const purityFactor = karat / 24;
+    const value = weightGrams * purityFactor * rate;
+    const purityPct = (purityFactor * 100).toFixed(1);
+
+    setResult("goldValue", formatINR(value));
+    setResult("weightGrams", formatNumber(weightGrams, 3) + " g");
+    setResult("purityPercent", purityPct + "%");
+    setResult("makingNote", "Not included");
+
+    var _sf = () => { const r = document.getElementById("goldValue"); return r ? "Gold value: " + r.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    show("resultsSection");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

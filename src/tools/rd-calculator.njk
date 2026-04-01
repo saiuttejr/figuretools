@@ -1,0 +1,146 @@
+---
+title: "RD Calculator"
+metaTitle: "Recurring Deposit Calculator – Calculate RD Maturity Online"
+metaDescription: "Free RD calculator to estimate maturity amount, total deposits and interest earned on your recurring deposit with quarterly compounding used by Indian banks."
+description: "Calculate recurring deposit maturity amount, total deposited and interest earned based on monthly installment, rate and tenure."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/rd-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="monthlyDeposit">Monthly Deposit</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="monthlyDeposit" placeholder="e.g. 5000" min="100" step="100">
+  </div>
+  <span class="error-msg" id="monthlyDeposit-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="rate">Annual Interest Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="rate" placeholder="e.g. 6.5" min="0.1" max="15" step="0.01">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="rate-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="tenure">Tenure (Months)</label>
+  <input type="number" id="tenure" placeholder="e.g. 12" min="1" max="120" step="1">
+  <span class="error-msg" id="tenure-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Maturity Amount</span>
+    <span class="result-value" id="maturityAmount">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Deposited</span>
+    <span class="result-value" id="totalDeposited">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Interest Earned</span>
+    <span class="result-value" id="interestEarned">—</span>
+  </div>
+</div>
+
+<details class="amort-table">
+  <summary>Month-by-Month Breakdown</summary>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Month</th><th>Deposit</th><th>Interest</th><th>Balance</th></tr>
+      </thead>
+      <tbody id="breakdownTable"></tbody>
+    </table>
+  </div>
+</details>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the RD Calculator</h2>
+<p>Enter your monthly deposit amount, the annual interest rate and the tenure in months. Click <strong>Calculate</strong> to see your maturity amount, total deposited, and the interest earned. Expand the breakdown table to see month-by-month growth.</p>
+
+<h2>What Is a Recurring Deposit?</h2>
+<p>A Recurring Deposit (RD) lets you invest a fixed amount every month for a chosen tenure. Indian banks compound RD interest quarterly, making it similar to making multiple FDs each month. RDs are ideal for salaried individuals who want disciplined savings without market risk.</p>
+
+<h2>RD Interest Calculation</h2>
+<p>Banks use quarterly compounding for RDs. Each monthly installment earns interest from the date of deposit to maturity. The calculation iterates month by month:</p>
+<ul>
+  <li>Each month, the deposit is added to the running balance.</li>
+  <li>At the end of every quarter, interest is compounded on the balance.</li>
+  <li>The quarterly interest rate is <strong>r/4</strong> where r is the annual rate.</li>
+</ul>
+
+<h2>RD vs FD — Which Is Better?</h2>
+<p>An <a href="/finance/fd-calculator/">FD</a> earns slightly more interest because the entire principal earns interest from day one. An RD is better if you don't have a lump sum and prefer monthly savings. For market-linked returns, consider a <a href="/finance/sip-calculator/">SIP in mutual funds</a>.</p>
+
+<h2>Tax on RD Interest</h2>
+<p>RD interest is taxable under "Income from Other Sources". TDS is deducted if interest exceeds ₹40,000/year (₹50,000 for senior citizens). Check our <a href="/finance/tds-calculator/">TDS Calculator</a> for details.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("monthlyDeposit", { min: 100, required: true })) return;
+  if (!validateNum("rate", { min: 0.1, max: 15, required: true })) return;
+  if (!validateNum("tenure", { min: 1, max: 120, required: true })) return;
+
+  const P = getNum("monthlyDeposit");
+  const annualRate = getNum("rate");
+  const months = getNum("tenure");
+
+  const quarterlyRate = annualRate / 400;
+  let balance = 0;
+  let totalDeposited = 0;
+  const rows = [];
+
+  for (let m = 1; m <= months; m++) {
+    balance += P;
+    totalDeposited += P;
+
+    if (m % 3 === 0 || m === months) {
+      const interest = balance * quarterlyRate;
+      balance += interest;
+      rows.push({ month: m, deposit: P, interest: Math.round(interest), balance: Math.round(balance) });
+    } else {
+      rows.push({ month: m, deposit: P, interest: 0, balance: Math.round(balance) });
+    }
+  }
+
+  const maturity = Math.round(balance);
+  const interestEarned = maturity - Math.round(totalDeposited);
+
+  setResult("maturityAmount", formatCurrency(maturity));
+  setResult("totalDeposited", formatCurrency(Math.round(totalDeposited)));
+  setResult("interestEarned", formatCurrency(interestEarned));
+
+  const tbody = document.getElementById("breakdownTable");
+  tbody.innerHTML = rows.map(r =>
+    "<tr><td>" + r.month + "</td><td>" + formatCurrency(r.deposit) + "</td><td>" + formatCurrency(r.interest) + "</td><td>" + formatCurrency(r.balance) + "</td></tr>"
+  ).join("");
+
+  var _sf = () => { const mat = document.getElementById("maturity"); const interest = document.getElementById("totalInterest"); return mat && interest ? "Maturity amount: " + mat.textContent + ". Interest earned: " + interest.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

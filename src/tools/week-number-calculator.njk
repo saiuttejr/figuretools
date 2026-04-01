@@ -1,0 +1,135 @@
+---
+title: Week Number Calculator
+metaTitle: "Week Number Calculator – Find ISO Week Number for Any Date"
+metaDescription: "Find the ISO week number, week start and end dates, year-week notation, and remaining weeks for any date. Free online ISO week finder."
+description: "Find the ISO 8601 week number for any date along with week-of-month, year-week notation, and week start/end dates."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/week-number-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="inputDate">Select Date</label>
+  <input type="date" id="inputDate" required>
+  <span class="error-msg" id="inputDateError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">ISO Week Number</div>
+    <div class="result-value" id="isoWeek">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Week of Month</div>
+    <div class="result-value" id="weekOfMonth">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Year-Week Notation</div>
+    <div class="result-value" id="yearWeek">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Week Start (Monday)</div>
+    <div class="result-value" id="weekStart">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Week End (Sunday)</div>
+    <div class="result-value" id="weekEnd">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Remaining Weeks in Year</div>
+    <div class="result-value" id="remainingWeeks">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is an ISO Week Number?</h2>
+<p>ISO 8601 defines a week numbering system where weeks start on Monday and week 1 is the week containing the year's first Thursday. This standard is used worldwide for scheduling, accounting periods, and project management.</p>
+
+<div class="formula-box">
+  <strong>ISO Week 1:</strong> The week that contains January 4th (or the first Thursday of the year).<br>
+  <strong>Year-Week:</strong> YYYY-Www (e.g., 2025-W42)<br>
+  <strong>Week of Month:</strong> ⌈day of month / 7⌉
+</div>
+
+<h2>How ISO Weeks Are Calculated</h2>
+<p>To find the ISO week: adjust the date to the nearest Thursday, then count weeks from January 1 of that Thursday's year. A year has 52 weeks, except years where January 1 is a Thursday (or Dec 31 in leap years), which have 53 weeks.</p>
+
+<h2>Week Start and End Dates</h2>
+<p>ISO weeks always start on Monday and end on Sunday. The calculator shows the exact Monday and Sunday bounding the given date, which is useful for weekly reports and timesheet periods.</p>
+
+<h2>Related Tools</h2>
+<p>Find the day of the week for any date with the <a href="/datetime/date-to-day-converter/">Date to Day Converter</a>. Count business days between dates using the <a href="/datetime/work-days-calculator/">Work Days Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function getISOWeek(d) {
+  var date = new Date(d.getTime());
+  date.setHours(0,0,0,0);
+  date.setDate(date.getDate() + 3 - (date.getDay() + 6) % 7);
+  var week1 = new Date(date.getFullYear(), 0, 4);
+  return 1 + Math.round(((date - week1) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+}
+
+function getISOWeeksInYear(year) {
+  var d = new Date(year, 11, 28);
+  return getISOWeek(d);
+}
+
+function formatDate(d) {
+  var monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return d.getDate() + " " + monthNames[d.getMonth()] + " " + d.getFullYear();
+}
+
+function calculate() {
+  var dateVal = document.getElementById("inputDate").value;
+  if (!dateVal) { document.getElementById("inputDateError").textContent = "Please select a date"; return; }
+  document.getElementById("inputDateError").textContent = "";
+
+  var d = new Date(dateVal + "T00:00:00");
+  var isoWeek = getISOWeek(d);
+  var weekOfMonth = Math.ceil(d.getDate() / 7);
+
+  // ISO year for year-week notation (can differ from calendar year in edge cases)
+  var thu = new Date(d.getTime());
+  thu.setDate(thu.getDate() + 3 - (thu.getDay() + 6) % 7);
+  var isoYear = thu.getFullYear();
+  var yearWeek = isoYear + "-W" + (isoWeek < 10 ? "0" : "") + isoWeek;
+
+  // Week start (Monday) and end (Sunday)
+  var dayOfWeek = d.getDay();
+  var diffToMon = (dayOfWeek === 0 ? -6 : 1) - dayOfWeek;
+  var monday = new Date(d.getTime());
+  monday.setDate(monday.getDate() + diffToMon);
+  var sunday = new Date(monday.getTime());
+  sunday.setDate(sunday.getDate() + 6);
+
+  // Remaining weeks
+  var totalWeeks = getISOWeeksInYear(isoYear);
+  var remaining = totalWeeks - isoWeek;
+
+  setResult("isoWeek", "Week " + isoWeek);
+  setResult("weekOfMonth", "Week " + weekOfMonth + " of the month");
+  setResult("yearWeek", yearWeek);
+  setResult("weekStart", formatDate(monday));
+  setResult("weekEnd", formatDate(sunday));
+  setResult("remainingWeeks", remaining + " weeks left in " + isoYear);
+
+  show("resultsCard");
+  var _sf = () => { const r = document.getElementById("weekResult"); return r ? "Week number: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

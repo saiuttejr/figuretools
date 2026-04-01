@@ -1,0 +1,201 @@
+---
+title: Number to Words Converter
+metaTitle: Number to Words Converter - Indian & International Format | Free Online Tool
+metaDescription: Convert numbers to words in both Indian and International formats. Get comma-separated notations and word representations instantly.
+description: Convert any number to words in Indian (lakh, crore) and International (million, billion) formats with proper comma notation.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/number-to-words-converter/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="number">Enter Number</label>
+    <input type="text" id="number" class="text-input" placeholder="e.g. 1234567">
+    <span class="error-msg" id="numberError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Indian Format (Words)</span>
+        <span class="result-value" id="indianWords">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">International Format (Words)</span>
+        <span class="result-value" id="internationalWords">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Indian Notation</span>
+        <span class="result-value" id="indianNotation">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">International Notation</span>
+        <span class="result-value" id="internationalNotation">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Indian Numbering System</h2>
+<p>The Indian numbering system groups digits differently after thousands: Thousand → Lakh (1,00,000) → Crore (1,00,00,000) → Arab → Kharab.</p>
+
+<h2>International Numbering System</h2>
+<p>The International system groups in sets of three: Thousand → Million (1,000,000) → Billion (1,000,000,000) → Trillion.</p>
+
+<h2>Comma Placement Differences</h2>
+<div class="formula-box">
+    Indian: 12,34,56,789 (after first 3, then every 2 digits)<br>
+    International: 123,456,789 (every 3 digits)
+</div>
+
+<h2>Related Tools</h2>
+<p>Try our <a href="/math/scientific-calculator/">Scientific Calculator</a> for advanced math operations, or the <a href="/utility/percentage-calculator/">Percentage Calculator</a> for quick percentage work.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+    "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+var tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+function twoDigitWords(n) {
+    if (n === 0) return "";
+    if (n < 20) return ones[n];
+    return tens[Math.floor(n / 10)] + (n % 10 !== 0 ? " " + ones[n % 10] : "");
+}
+
+function threeDigitWords(n) {
+    if (n === 0) return "";
+    var str = "";
+    if (n >= 100) {
+        str += ones[Math.floor(n / 100)] + " Hundred";
+        n %= 100;
+        if (n > 0) str += " ";
+    }
+    str += twoDigitWords(n);
+    return str;
+}
+
+function toIndianWords(num) {
+    if (num === 0) return "Zero";
+    var neg = num < 0;
+    num = Math.abs(num);
+    var str = num.toString();
+    if (str.length > 15) return "Number too large";
+
+    var parts = [];
+    var groups = [
+        { divisor: 1000000000000, name: "Kharab" },
+        { divisor: 10000000000, name: "Arab" },
+        { divisor: 100000000, name: "Crore" },
+        { divisor: 10000000, name: "Crore" },
+        { divisor: 100000, name: "Lakh" },
+        { divisor: 1000, name: "Thousand" }
+    ];
+
+    var remainder = num;
+    var croreVal = Math.floor(remainder / 10000000);
+    if (croreVal > 0) {
+        parts.push(threeDigitWords(croreVal) + " Crore");
+        remainder %= 10000000;
+    }
+    var lakhVal = Math.floor(remainder / 100000);
+    if (lakhVal > 0) {
+        parts.push(twoDigitWords(lakhVal) + " Lakh");
+        remainder %= 100000;
+    }
+    var thousandVal = Math.floor(remainder / 1000);
+    if (thousandVal > 0) {
+        parts.push(twoDigitWords(thousandVal) + " Thousand");
+        remainder %= 1000;
+    }
+    if (remainder > 0) {
+        parts.push(threeDigitWords(remainder));
+    }
+
+    var result = parts.join(" ");
+    return (neg ? "Negative " : "") + (result || "Zero");
+}
+
+function toInternationalWords(num) {
+    if (num === 0) return "Zero";
+    var neg = num < 0;
+    num = Math.abs(num);
+    if (num > 999999999999999) return "Number too large";
+
+    var parts = [];
+    var scales = [
+        { val: 1000000000000, name: "Trillion" },
+        { val: 1000000000, name: "Billion" },
+        { val: 1000000, name: "Million" },
+        { val: 1000, name: "Thousand" }
+    ];
+
+    var remainder = num;
+    for (var i = 0; i < scales.length; i++) {
+        var count = Math.floor(remainder / scales[i].val);
+        if (count > 0) {
+            parts.push(threeDigitWords(count) + " " + scales[i].name);
+            remainder %= scales[i].val;
+        }
+    }
+    if (remainder > 0) {
+        parts.push(threeDigitWords(remainder));
+    }
+
+    var result = parts.join(" ");
+    return (neg ? "Negative " : "") + (result || "Zero");
+}
+
+function indianComma(num) {
+    var neg = num < 0;
+    var str = Math.abs(num).toString();
+    if (str.length <= 3) return (neg ? "-" : "") + str;
+    var last3 = str.slice(-3);
+    var rest = str.slice(0, -3);
+    var formatted = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + formatted + "," + last3;
+}
+
+function internationalComma(num) {
+    var neg = num < 0;
+    var str = Math.abs(num).toString();
+    var formatted = str.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + formatted;
+}
+
+function calculate() {
+    var raw = getVal("number").trim();
+    if (!raw) {
+        document.getElementById("numberError").textContent = "Please enter a number.";
+        return;
+    }
+    document.getElementById("numberError").textContent = "";
+
+    var num = parseInt(raw, 10);
+    if (isNaN(num)) {
+        document.getElementById("numberError").textContent = "Please enter a valid number.";
+        return;
+    }
+
+    setResult("indianWords", toIndianWords(num));
+    setResult("internationalWords", toInternationalWords(num));
+    setResult("indianNotation", indianComma(num));
+    setResult("internationalNotation", internationalComma(num));
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("wordsResult"); return r ? r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

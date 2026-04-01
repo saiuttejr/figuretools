@@ -1,0 +1,115 @@
+---
+title: "Simple Interest Calculator"
+metaTitle: "Simple Interest Calculator – Calculate SI Amount Online"
+metaDescription: "Free simple interest calculator to compute interest and total amount from principal, rate and time. Compare simple vs compound interest instantly."
+description: "Calculate simple interest and total amount based on principal, annual rate and time period using the SI = P × R × T / 100 formula."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/simple-interest-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="principal">Principal Amount</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="principal" placeholder="e.g. 100000" min="1" step="1">
+  </div>
+  <span class="error-msg" id="principal-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="rate">Annual Interest Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="rate" placeholder="e.g. 8" min="0.01" max="100" step="0.01">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="rate-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="time">Time Period (Years)</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="time" placeholder="e.g. 5" min="0.1" max="50" step="0.1">
+    <span class="input-unit-right">yrs</span>
+  </div>
+  <span class="error-msg" id="time-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Simple Interest</span>
+    <span class="result-value" id="simpleInterest">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Amount (P + SI)</span>
+    <span class="result-value" id="totalAmount">—</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the Simple Interest Calculator</h2>
+<p>Enter the principal amount, the annual interest rate and the time period in years. Click <strong>Calculate</strong> to instantly see the simple interest and total amount you will receive.</p>
+
+<h2>What Is Simple Interest?</h2>
+<p>Simple Interest (SI) is interest calculated only on the original principal amount. Unlike compound interest, the interest does not earn further interest. It is commonly used for short-term loans, car loans, and some savings instruments.</p>
+
+<h2>Simple Interest Formula</h2>
+<p><strong>SI = P × R × T / 100</strong></p>
+<ul>
+  <li><strong>P</strong> — Principal (initial amount)</li>
+  <li><strong>R</strong> — Annual rate of interest (%)</li>
+  <li><strong>T</strong> — Time period in years</li>
+</ul>
+<p><strong>Total Amount = P + SI</strong></p>
+
+<h2>Simple Interest vs Compound Interest</h2>
+<p>With simple interest, a ₹1,00,000 deposit at 8% for 5 years earns ₹40,000 interest. With <a href="/finance/compound-interest-calculator/">compound interest</a> (yearly), the same deposit earns ₹46,933 — that's ₹6,933 more due to interest-on-interest. For long-term investments, compounding makes a dramatic difference.</p>
+
+<h2>Where Is Simple Interest Used?</h2>
+<ul>
+  <li>Short-term personal loans and car loans.</li>
+  <li>Some government bonds and treasury bills.</li>
+  <li>Flat-rate EMI calculations (though reducing balance is more common — see our <a href="/finance/emi-calculator/">EMI Calculator</a>).</li>
+  <li>Academic and school-level math problems.</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("principal", { min: 1, required: true })) return;
+  if (!validateNum("rate", { min: 0.01, max: 100, required: true })) return;
+  if (!validateNum("time", { min: 0.1, max: 50, required: true })) return;
+
+  const P = getNum("principal");
+  const R = getNum("rate");
+  const T = getNum("time");
+
+  const si = (P * R * T) / 100;
+  const total = P + si;
+
+  setResult("simpleInterest", formatCurrency(Math.round(si)));
+  setResult("totalAmount", formatCurrency(Math.round(total)));
+
+  var _sf = () => { const si = document.getElementById("interestAmount"); const total = document.getElementById("totalAmount"); return si && total ? "Interest: " + si.textContent + ". Total: " + total.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

@@ -1,0 +1,145 @@
+---
+title: Date Difference Calculator
+metaTitle: "Date Difference Calculator – Days, Months, Years Between Two Dates"
+metaDescription: "Calculate the exact difference between two dates in years, months, days, weeks, hours, and business days. Free online date difference tool."
+description: "Find the exact duration between two dates in years, months, days, total weeks, total hours, and business days (Mon–Fri)."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/date-difference-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="startDate">Start Date</label>
+  <input type="date" id="startDate" required>
+  <span class="error-msg" id="startDateError"></span>
+</div>
+<div class="form-group">
+  <label for="endDate">End Date</label>
+  <input type="date" id="endDate" required>
+  <span class="error-msg" id="endDateError"></span>
+</div>
+<div class="form-group">
+  <label>
+    <input type="checkbox" id="includeEnd"> Include end date in count
+  </label>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Duration</div>
+    <div class="result-value" id="duration">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Days</div>
+    <div class="result-value" id="totalDays">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Weeks</div>
+    <div class="result-value" id="totalWeeks">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Hours</div>
+    <div class="result-value" id="totalHours">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Business Days</div>
+    <div class="result-value" id="businessDays">-</div>
+    <div class="result-note">Mon–Fri only</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Calculate the Difference Between Two Dates</h2>
+<p>The date difference calculator computes the exact span between any two calendar dates. It breaks the result into years, months, and days, and also shows totals in days, weeks, hours, and business days. This is useful for project planning, contract durations, and personal milestones.</p>
+
+<div class="formula-box">
+  <strong>Total Days =</strong> (End Date − Start Date) / 86,400,000 ms<br>
+  <strong>Business Days:</strong> Exclude Saturdays and Sundays from the total count.
+</div>
+
+<h2>Understanding Business Days</h2>
+<p>Business days (also called working days) exclude weekends — Saturday and Sunday. Many industries use business day counts for delivery estimates, legal deadlines, and payroll calculations. In India, some sectors also work on Saturdays, so check your specific requirements.</p>
+
+<h2>Year-Month-Day Breakdown</h2>
+<p>The breakdown first calculates full years, then full months from the remaining period, and finally the leftover days. This gives an intuitive human-readable duration like "2 years, 3 months, 15 days."</p>
+
+<h2>Related Calculators</h2>
+<p>Use the <a href="/utility/age-calculator/">Age Calculator</a> to find your exact age in years, months, and days. Try the <a href="/datetime/work-days-calculator/">Work Days Calculator</a> for business-day counts with holiday exclusions, or the <a href="/datetime/time-duration-calculator/">Time Duration Calculator</a> for time-of-day spans.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  var startVal = document.getElementById("startDate").value;
+  var endVal = document.getElementById("endDate").value;
+
+  if (!startVal) { document.getElementById("startDateError").textContent = "Please select a start date"; return; }
+  document.getElementById("startDateError").textContent = "";
+  if (!endVal) { document.getElementById("endDateError").textContent = "Please select an end date"; return; }
+  document.getElementById("endDateError").textContent = "";
+
+  var start = new Date(startVal + "T00:00:00");
+  var end = new Date(endVal + "T00:00:00");
+
+  if (end < start) { var tmp = start; start = end; end = tmp; }
+
+  var includeEnd = document.getElementById("includeEnd").checked;
+  var diffMs = end - start;
+  var totalDays = Math.round(diffMs / 86400000);
+  if (includeEnd) totalDays += 1;
+
+  // Y/M/D breakdown
+  var years = end.getFullYear() - start.getFullYear();
+  var months = end.getMonth() - start.getMonth();
+  var days = end.getDate() - start.getDate();
+  if (includeEnd) days += 1;
+
+  if (days < 0) {
+    months--;
+    var prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  var parts = [];
+  if (years > 0) parts.push(years + (years === 1 ? " year" : " years"));
+  if (months > 0) parts.push(months + (months === 1 ? " month" : " months"));
+  if (days > 0 || parts.length === 0) parts.push(days + (days === 1 ? " day" : " days"));
+
+  // Business days (Mon-Fri)
+  var bizDays = 0;
+  var cur = new Date(start);
+  var endTime = end.getTime() + (includeEnd ? 86400000 : 0);
+  while (cur.getTime() < endTime) {
+    var dow = cur.getDay();
+    if (dow !== 0 && dow !== 6) bizDays++;
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  setResult("duration", parts.join(", "));
+  setResult("totalDays", formatNumber(totalDays, 0));
+  setResult("totalWeeks", formatNumber(totalDays / 7, 2));
+  setResult("totalHours", formatNumber(totalDays * 24, 0));
+  setResult("businessDays", formatNumber(bizDays, 0));
+
+  show("resultsCard");
+  var _sf = () => { const r = document.getElementById("daysDiff"); return r ? "Difference: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

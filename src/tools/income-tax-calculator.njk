@@ -1,0 +1,364 @@
+---
+title: "Income Tax Calculator"
+metaTitle: "Income Tax Calculator — Old vs New Regime | figuretools.com"
+metaDescription: "Free income tax calculator for India. Compare old vs new regime for FY 2025-26 and FY 2026-27, see exact tax liability, and find which regime saves more."
+description: "Compare old vs new tax regime side by side. See taxable income, tax liability, and monthly in-hand salary under both regimes for FY 2025-26 and FY 2026-27."
+icon: ""
+lastUpdated: "2026-03-30"
+category: finance
+permalink: /finance/income-tax-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="fy">Financial Year</label>
+  <select id="fy">
+    <option value="2025-26">FY 2025-26 (AY 2026-27)</option>
+    <option value="2026-27" selected>FY 2026-27 (AY 2027-28)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="grossCTC">Gross Annual Income / CTC</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="grossCTC" placeholder="e.g. 1200000" min="0" step="10000">
+  </div>
+  <span class="error-msg" id="grossCTC-error"></span>
+</div>
+<div class="form-group">
+  <label for="hraReceived">HRA Received (Annual)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="hraReceived" placeholder="e.g. 200000" min="0" step="1000">
+  </div>
+  <span class="input-hint">Leave 0 if not applicable</span>
+</div>
+<div class="form-group">
+  <label for="basicPercent">Basic Salary (% of income)</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="basicPercent" placeholder="e.g. 40" min="0" max="100" step="1" value="40">
+    <span class="input-unit-right">%</span>
+  </div>
+</div>
+<div class="form-group">
+  <label for="rentPaid">Annual Rent Paid</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="rentPaid" placeholder="e.g. 240000" min="0" step="1000">
+  </div>
+</div>
+<div class="form-group">
+  <label for="cityType">City Type</label>
+  <select id="cityType">
+    <option value="metro">Metro (Delhi, Mumbai, Chennai, Kolkata)</option>
+    <option value="non-metro">Non-Metro</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="section80C">Section 80C (PF + PPF + ELSS + LIC etc.)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="section80C" placeholder="e.g. 150000" min="0" max="150000" step="1000">
+  </div>
+  <span class="input-hint">Maximum ₹1,50,000</span>
+</div>
+<div class="form-group">
+  <label for="section80D">Section 80D (Health Insurance)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="section80D" placeholder="e.g. 25000" min="0" max="100000" step="1000">
+  </div>
+  <span class="input-hint">Self: ₹25,000 | Self + Parents (senior): up to ₹1,00,000</span>
+</div>
+<div class="form-group">
+  <label for="nps80CCD">NPS — Section 80CCD(1B)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="nps80CCD" placeholder="e.g. 50000" min="0" max="50000" step="1000">
+  </div>
+  <span class="input-hint">Additional ₹50,000 over 80C limit</span>
+</div>
+<div class="form-group">
+  <label for="otherDeductions">Other Deductions (80E, 80G, 80TTA etc.)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="otherDeductions" placeholder="e.g. 10000" min="0" step="1000">
+  </div>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label">Recommendation</div>
+    <div class="result-value positive" id="recommendation">—</div>
+    <div class="result-note" id="savingsNote"></div>
+  </div>
+</div>
+
+<table class="comparison-table" id="comparisonTable">
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Old Regime</th>
+      <th>New Regime</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Gross Income</td><td id="old_gross">—</td><td id="new_gross">—</td></tr>
+    <tr><td>Standard Deduction</td><td id="old_stdDed">—</td><td id="new_stdDed">—</td></tr>
+    <tr><td>HRA Exemption</td><td id="old_hra">—</td><td id="new_hra">—</td></tr>
+    <tr><td>Section 80C</td><td id="old_80c">—</td><td id="new_80c">—</td></tr>
+    <tr><td>Section 80D</td><td id="old_80d">—</td><td id="new_80d">—</td></tr>
+    <tr><td>NPS 80CCD(1B)</td><td id="old_nps">—</td><td id="new_nps">—</td></tr>
+    <tr><td>Other Deductions</td><td id="old_other">—</td><td id="new_other">—</td></tr>
+    <tr><td><strong>Taxable Income</strong></td><td id="old_taxable"><strong>—</strong></td><td id="new_taxable"><strong>—</strong></td></tr>
+    <tr><td>Tax on Income</td><td id="old_tax">—</td><td id="new_tax">—</td></tr>
+    <tr><td>Rebate u/s 87A</td><td id="old_rebate">—</td><td id="new_rebate">—</td></tr>
+    <tr><td>Surcharge</td><td id="old_surcharge">—</td><td id="new_surcharge">—</td></tr>
+    <tr><td>Health & Education Cess (4%)</td><td id="old_cess">—</td><td id="new_cess">—</td></tr>
+    <tr><td><strong>Total Tax Payable</strong></td><td id="old_totalTax"><strong>—</strong></td><td id="new_totalTax"><strong>—</strong></td></tr>
+    <tr><td><strong>Monthly In-Hand (approx)</strong></td><td id="old_inhand"><strong>—</strong></td><td id="new_inhand"><strong>—</strong></td></tr>
+  </tbody>
+</table>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the Income Tax Calculator</h2>
+<p>Enter your gross annual income, deductions under various sections, and HRA details. Select the financial year and click Calculate. The tool computes your tax under both the old and new regime, shows a side-by-side comparison, and recommends which regime saves you more money.</p>
+
+<h2>Old vs New Tax Regime — Key Differences</h2>
+<p>The Old Regime allows deductions under Sections 80C, 80D, HRA exemption, and other sections, but has higher tax slab rates. The New Regime (introduced in Budget 2020, updated in 2023) offers lower slab rates but with almost no deductions except the standard deduction. Most salaried employees with significant deductions (80C + HRA) benefit from the Old Regime, while those with fewer deductions benefit from the New Regime.</p>
+
+<h2>Tax Slabs — FY 2025-26 / FY 2026-27</h2>
+<p><strong>New Regime (Default from FY 2023-24):</strong></p>
+<ul>
+  <li>Up to ₹3,00,000 — Nil</li>
+  <li>₹3,00,001 to ₹7,00,000 — 5%</li>
+  <li>₹7,00,001 to ₹10,00,000 — 10%</li>
+  <li>₹10,00,001 to ₹12,00,000 — 15%</li>
+  <li>₹12,00,001 to ₹15,00,000 — 20%</li>
+  <li>Above ₹15,00,000 — 30%</li>
+</ul>
+<p><strong>Old Regime:</strong></p>
+<ul>
+  <li>Up to ₹2,50,000 — Nil</li>
+  <li>₹2,50,001 to ₹5,00,000 — 5%</li>
+  <li>₹5,00,001 to ₹10,00,000 — 20%</li>
+  <li>Above ₹10,00,000 — 30%</li>
+</ul>
+
+<h2>Rebate under Section 87A</h2>
+<p>Under the Old Regime, individuals with taxable income up to ₹5,00,000 get a rebate of up to ₹12,500 (effectively zero tax). Under the New Regime (FY 2025-26 onwards), the rebate threshold is ₹7,00,000 with a rebate up to ₹25,000 — meaning zero tax for income up to ₹7 lakh under the New Regime.</p>
+
+<h2>Standard Deduction</h2>
+<p>Salaried employees get a flat standard deduction: ₹50,000 under the Old Regime and ₹75,000 under the New Regime (from FY 2024-25 onward, increased in Budget 2024).</p>
+
+<h2>Disclaimer</h2>
+<p>This calculator provides estimates based on the tax rules as of the date shown above. Actual tax liability may vary. Consult a qualified tax professional or chartered accountant for filing your income tax return.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+// Tax slab configurations per FY
+const TAX_CONFIG = {
+  "2025-26": {
+    oldStdDeduction: 50000,
+    newStdDeduction: 75000,
+    oldSlabs: [
+      { limit: 250000, rate: 0 },
+      { limit: 500000, rate: 5 },
+      { limit: 1000000, rate: 20 },
+      { limit: Infinity, rate: 30 },
+    ],
+    newSlabs: [
+      { limit: 300000, rate: 0 },
+      { limit: 700000, rate: 5 },
+      { limit: 1000000, rate: 10 },
+      { limit: 1200000, rate: 15 },
+      { limit: 1500000, rate: 20 },
+      { limit: Infinity, rate: 30 },
+    ],
+    oldRebateLimit: 500000,
+    oldRebateMax: 12500,
+    newRebateLimit: 700000,
+    newRebateMax: 25000,
+  },
+  "2026-27": {
+    oldStdDeduction: 50000,
+    newStdDeduction: 75000,
+    oldSlabs: [
+      { limit: 250000, rate: 0 },
+      { limit: 500000, rate: 5 },
+      { limit: 1000000, rate: 20 },
+      { limit: Infinity, rate: 30 },
+    ],
+    newSlabs: [
+      { limit: 400000, rate: 0 },
+      { limit: 800000, rate: 5 },
+      { limit: 1200000, rate: 10 },
+      { limit: 1600000, rate: 15 },
+      { limit: 2000000, rate: 20 },
+      { limit: 2400000, rate: 25 },
+      { limit: Infinity, rate: 30 },
+    ],
+    oldRebateLimit: 500000,
+    oldRebateMax: 12500,
+    newRebateLimit: 1200000,
+    newRebateMax: 60000,
+  },
+};
+
+function calcSlabTax(taxableIncome, slabs) {
+  let tax = 0;
+  let prev = 0;
+  for (const slab of slabs) {
+    if (taxableIncome <= prev) break;
+    const taxable = Math.min(taxableIncome, slab.limit) - prev;
+    tax += taxable * slab.rate / 100;
+    prev = slab.limit;
+  }
+  return tax;
+}
+
+function calcSurcharge(tax, taxableIncome) {
+  if (taxableIncome <= 5000000) return 0;
+  if (taxableIncome <= 10000000) return tax * 0.10;
+  if (taxableIncome <= 20000000) return tax * 0.15;
+  if (taxableIncome <= 50000000) return tax * 0.25;
+  return tax * 0.37;
+}
+
+function calcSurchargeNew(tax, taxableIncome) {
+  if (taxableIncome <= 5000000) return 0;
+  if (taxableIncome <= 10000000) return tax * 0.10;
+  if (taxableIncome <= 20000000) return tax * 0.15;
+  // New regime caps surcharge at 25%
+  return tax * 0.25;
+}
+
+function calcHRA(basicAnnual, hraReceived, rentPaid, isMetro) {
+  if (hraReceived === 0 || rentPaid === 0) return 0;
+  const a = hraReceived;
+  const b = (isMetro ? 0.50 : 0.40) * basicAnnual;
+  const c = Math.max(0, rentPaid - 0.10 * basicAnnual);
+  return Math.min(a, b, c);
+}
+
+document.getElementById("calculateBtn").addEventListener("click", () => {
+  if (!validateNum("grossCTC", { min: 0, required: true })) return;
+
+  const fy = getVal("fy");
+  const config = TAX_CONFIG[fy];
+  const gross = getNum("grossCTC");
+  const basicPercent = getNum("basicPercent") || 40;
+  const basicAnnual = gross * basicPercent / 100;
+  const hraReceived = getNum("hraReceived") || 0;
+  const rentPaid = getNum("rentPaid") || 0;
+  const isMetro = getVal("cityType") === "metro";
+  const sec80C = Math.min(getNum("section80C") || 0, 150000);
+  const sec80D = Math.min(getNum("section80D") || 0, 100000);
+  const nps = Math.min(getNum("nps80CCD") || 0, 50000);
+  const otherDed = getNum("otherDeductions") || 0;
+
+  // HRA exemption (old regime only)
+  const hraExemption = calcHRA(basicAnnual, hraReceived, rentPaid, isMetro);
+
+  // === OLD REGIME ===
+  const oldDeductions = config.oldStdDeduction + hraExemption + sec80C + sec80D + nps + otherDed;
+  const oldTaxable = Math.max(0, gross - oldDeductions);
+  let oldTax = calcSlabTax(oldTaxable, config.oldSlabs);
+  const oldRebate = oldTaxable <= config.oldRebateLimit ? Math.min(oldTax, config.oldRebateMax) : 0;
+  oldTax = Math.max(0, oldTax - oldRebate);
+  const oldSurcharge = calcSurcharge(oldTax, oldTaxable);
+  const oldTaxPlusSurcharge = oldTax + oldSurcharge;
+  const oldCess = oldTaxPlusSurcharge * 0.04;
+  const oldTotal = Math.round(oldTaxPlusSurcharge + oldCess);
+
+  // === NEW REGIME ===
+  const newDeductions = config.newStdDeduction;
+  const newTaxable = Math.max(0, gross - newDeductions);
+  let newTax = calcSlabTax(newTaxable, config.newSlabs);
+  const newRebate = newTaxable <= config.newRebateLimit ? Math.min(newTax, config.newRebateMax) : 0;
+  newTax = Math.max(0, newTax - newRebate);
+  const newSurcharge = calcSurchargeNew(newTax, newTaxable);
+  const newTaxPlusSurcharge = newTax + newSurcharge;
+  const newCess = newTaxPlusSurcharge * 0.04;
+  const newTotal = Math.round(newTaxPlusSurcharge + newCess);
+
+  // Recommendation
+  const savings = Math.abs(oldTotal - newTotal);
+  const winner = oldTotal <= newTotal ? "Old Regime" : "New Regime";
+
+  if (savings === 0) {
+    setResult("recommendation", "Both regimes are equal");
+    setResult("savingsNote", "Your tax is the same under both regimes");
+  } else {
+    setResult("recommendation", winner + " saves you more!");
+    setResult("savingsNote", "You save " + formatCurrency(savings) + " per year with the " + winner);
+  }
+
+  // Populate comparison table
+  const f = (v) => formatCurrency(Math.round(v));
+
+  setResult("old_gross", f(gross));
+  setResult("new_gross", f(gross));
+  setResult("old_stdDed", f(config.oldStdDeduction));
+  setResult("new_stdDed", f(config.newStdDeduction));
+  setResult("old_hra", f(hraExemption));
+  setResult("new_hra", "N/A");
+  setResult("old_80c", f(sec80C));
+  setResult("new_80c", "N/A");
+  setResult("old_80d", f(sec80D));
+  setResult("new_80d", "N/A");
+  setResult("old_nps", f(nps));
+  setResult("new_nps", "N/A");
+  setResult("old_other", f(otherDed));
+  setResult("new_other", "N/A");
+  setResult("old_taxable", f(oldTaxable));
+  setResult("new_taxable", f(newTaxable));
+  setResult("old_tax", f(calcSlabTax(oldTaxable, config.oldSlabs)));
+  setResult("new_tax", f(calcSlabTax(newTaxable, config.newSlabs)));
+  setResult("old_rebate", f(oldRebate));
+  setResult("new_rebate", f(newRebate));
+  setResult("old_surcharge", f(oldSurcharge));
+  setResult("new_surcharge", f(newSurcharge));
+  setResult("old_cess", f(oldCess));
+  setResult("new_cess", f(newCess));
+  setResult("old_totalTax", f(oldTotal));
+  setResult("new_totalTax", f(newTotal));
+
+  // Monthly in-hand (gross - tax - PF)
+  const monthlyBasicForPF = Math.min(basicAnnual / 12, 15000);
+  const annualEmployeePF = monthlyBasicForPF * 0.12 * 12;
+  const oldInHand = Math.round((gross - oldTotal - annualEmployeePF) / 12);
+  const newInHand = Math.round((gross - newTotal - annualEmployeePF) / 12);
+  setResult("old_inhand", f(oldInHand));
+  setResult("new_inhand", f(newInHand));
+
+  // Highlight winner column
+  const cells = document.querySelectorAll("#old_totalTax, #new_totalTax");
+  cells.forEach(c => c.classList.remove("winner"));
+  if (oldTotal < newTotal) {
+    document.getElementById("old_totalTax").classList.add("winner");
+    document.getElementById("old_inhand").classList.add("winner");
+  } else if (newTotal < oldTotal) {
+    document.getElementById("new_totalTax").classList.add("winner");
+    document.getElementById("new_inhand").classList.add("winner");
+  }
+
+  var _sf = () => { const tax = document.getElementById("totalTax"); return tax ? "Estimated total tax liability: " + tax.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+});
+
+if (restoreFromURL("calcForm")) {
+  document.getElementById("calculateBtn").click();
+}
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

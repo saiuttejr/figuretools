@@ -1,0 +1,170 @@
+---
+title: "Age Calculator"
+metaTitle: "Age Calculator — Exact Age Online | figuretools.com"
+metaDescription: "Free age calculator. Enter your date of birth and get your exact age in years, months, and days. Also shows zodiac sign and next birthday countdown."
+description: "Calculate your exact age in years, months, and days from your date of birth. Also shows your zodiac sign and next birthday countdown."
+icon: ""
+lastUpdated: "2026-03-30"
+category: utility
+permalink: /utility/age-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="dob">Date of Birth</label>
+  <input type="date" id="dob">
+  <span class="error-msg" id="dob-error"></span>
+</div>
+<div class="form-group">
+  <label for="ageAtDate">Calculate age as of (optional)</label>
+  <input type="date" id="ageAtDate">
+  <span class="input-hint">Leave blank to use today's date</span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Your Age</div>
+    <div class="result-value" id="ageYears">—</div>
+    <div class="result-note" id="ageDetail"></div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Zodiac Sign</div>
+    <div class="result-value" id="zodiac">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Days Lived</div>
+    <div class="result-value" id="totalDays">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Next Birthday In</div>
+    <div class="result-value" id="nextBday">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the Age Calculator</h2>
+<p>Enter your date of birth and click Calculate. The tool computes your exact age in years, months, and days. Optionally, you can set a specific date to calculate your age as of that date — useful for checking eligibility for exams, jobs, or insurance.</p>
+
+<h2>What Does This Tool Calculate?</h2>
+<p>The age calculator gives you your exact age broken down into years, months, and days. It also shows the total number of days you have lived, your Western zodiac sign, and a countdown to your next birthday. The calculation accounts for varying month lengths and leap years.</p>
+
+<h2>Age Calculation for Indian Government Forms</h2>
+<p>Many Indian competitive exams (UPSC, SSC, banking) and government jobs have strict age limits calculated as of a specific cut-off date. Use the "Calculate age as of" field to enter the cut-off date and verify your eligibility. This tool uses the same method — completed years, months, and days from the date of birth.</p>
+
+<h2>Zodiac Signs by Date Range</h2>
+<p>Your zodiac sign is determined by your birth date. This tool shows the Western zodiac sign (Aries through Pisces) based on the standard date ranges used internationally.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function getZodiac(month, day) {
+  const signs = [
+    { sign: "Capricorn", emoji: "♑", from: [1,1], to: [1,19] },
+    { sign: "Aquarius", emoji: "♒", from: [1,20], to: [2,18] },
+    { sign: "Pisces", emoji: "♓", from: [2,19], to: [3,20] },
+    { sign: "Aries", emoji: "♈", from: [3,21], to: [4,19] },
+    { sign: "Taurus", emoji: "♉", from: [4,20], to: [5,20] },
+    { sign: "Gemini", emoji: "♊", from: [5,21], to: [6,20] },
+    { sign: "Cancer", emoji: "♋", from: [6,21], to: [7,22] },
+    { sign: "Leo", emoji: "♌", from: [7,23], to: [8,22] },
+    { sign: "Virgo", emoji: "♍", from: [8,23], to: [9,22] },
+    { sign: "Libra", emoji: "♎", from: [9,23], to: [10,22] },
+    { sign: "Scorpio", emoji: "♏", from: [10,23], to: [11,21] },
+    { sign: "Sagittarius", emoji: "♐", from: [11,22], to: [12,21] },
+    { sign: "Capricorn", emoji: "♑", from: [12,22], to: [12,31] },
+  ];
+  for (const s of signs) {
+    const afterFrom = month > s.from[0] || (month === s.from[0] && day >= s.from[1]);
+    const beforeTo = month < s.to[0] || (month === s.to[0] && day <= s.to[1]);
+    if (afterFrom && beforeTo) return s.emoji + " " + s.sign;
+  }
+  return "♑ Capricorn";
+}
+
+function calcAge(dob, asOf) {
+  let years = asOf.getFullYear() - dob.getFullYear();
+  let months = asOf.getMonth() - dob.getMonth();
+  let days = asOf.getDate() - dob.getDate();
+
+  if (days < 0) {
+    months--;
+    const prevMonth = new Date(asOf.getFullYear(), asOf.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+  return { years, months, days };
+}
+
+function calculate() {
+  const dobVal = getVal("dob");
+  if (!dobVal) {
+    const el = document.getElementById("dob");
+    el.classList.add("input-error");
+    const err = document.getElementById("dob-error");
+    if (err) { err.textContent = "Please enter your date of birth"; err.classList.add("visible"); }
+    return;
+  }
+  document.getElementById("dob").classList.remove("input-error");
+  const errEl = document.getElementById("dob-error");
+  if (errEl) errEl.classList.remove("visible");
+
+  const dob = new Date(dobVal + "T00:00:00");
+  const asOfVal = getVal("ageAtDate");
+  const asOf = asOfVal ? new Date(asOfVal + "T00:00:00") : new Date();
+
+  if (dob > asOf) {
+    setResult("ageYears", "Invalid");
+    setResult("ageDetail", "Date of birth cannot be in the future");
+    var _sf = () => { const r = document.getElementById("ageYears"); return r ? "You are " + r.textContent + " old." : ""; };
+    setResult("resultSummary", _sf());
+    show("results");
+    return;
+  }
+
+  const age = calcAge(dob, asOf);
+  const totalDays = Math.floor((asOf - dob) / (1000 * 60 * 60 * 24));
+
+  setResult("ageYears", age.years + " years");
+  setResult("ageDetail", age.years + " years, " + age.months + " months, " + age.days + " days");
+  setResult("zodiac", getZodiac(dob.getMonth() + 1, dob.getDate()));
+  setResult("totalDays", formatNumber(totalDays) + " days");
+
+  // Next birthday
+  const today = new Date();
+  let nextBday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+  if (nextBday <= today) {
+    nextBday = new Date(today.getFullYear() + 1, dob.getMonth(), dob.getDate());
+  }
+  const daysUntil = Math.ceil((nextBday - today) / (1000 * 60 * 60 * 24));
+  setResult("nextBday", daysUntil === 0 ? "Today!" : daysUntil + " days");
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+
+// Set max date to today to prevent future dates
+(function() {
+  const dobInput = document.getElementById("dob");
+  if (dobInput) {
+    const today = new Date();
+    dobInput.max = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+  }
+})();
+
+if (restoreFromURL("calcForm")) {
+  calculate();
+}
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

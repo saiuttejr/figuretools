@@ -1,0 +1,152 @@
+---
+title: "BMI Calculator (Indian Scale)"
+metaTitle: "BMI Calculator for Indians — Indian Cutoffs | figuretools.com"
+metaDescription: "Free BMI calculator with Indian-adjusted cutoffs. WHO norms underestimate health risk for Indians — get accurate BMI classification for your body type."
+description: "Calculate your Body Mass Index using Indian-population-adjusted cutoffs. WHO and Indian thresholds differ — this tool uses the correct ones for Indians."
+icon: ""
+lastUpdated: "2026-03-30"
+category: health
+permalink: /health/bmi-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolFormula %}
+<div class="formula-quick-ref">
+  <h4>Quick Reference</h4>
+  <div class="formula-expr">BMI = Weight (kg) &divide; Height (m)&sup2;</div>
+  <ul class="formula-ranges">
+    <li><span>Underweight</span><span>&lt; 18.5</span></li>
+    <li><span>Normal</span><span>18.5 – 22.9</span></li>
+    <li><span>Overweight</span><span>23.0 – 24.9</span></li>
+    <li><span>Obese</span><span>&ge; 25.0</span></li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="weight">Weight</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="weight" placeholder="e.g. 70" min="1" max="500" step="0.1">
+    <span class="input-unit-right">kg</span>
+  </div>
+  <span class="error-msg" id="weight-error"></span>
+</div>
+<div class="form-group">
+  <label for="heightCm">Height</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="heightCm" placeholder="e.g. 170" min="50" max="300" step="0.1">
+    <span class="input-unit-right">cm</span>
+  </div>
+  <span class="error-msg" id="heightCm-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Your BMI</div>
+    <div class="result-value" id="bmiValue">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Category (Indian Scale)</div>
+    <div class="result-value" id="bmiCategory">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">WHO Category</div>
+    <div class="result-value" id="bmiWho">—</div>
+    <div class="result-note">Standard international classification</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Healthy Weight Range</div>
+    <div class="result-value" id="healthyRange">—</div>
+    <div class="result-note">For your height (Indian scale)</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the BMI Calculator</h2>
+<p>Enter your weight in kilograms and height in centimetres. Click Calculate to see your BMI value with both Indian and WHO classifications. The tool also shows the healthy weight range for your height based on Indian cutoffs.</p>
+
+<h2>What is BMI?</h2>
+<p>Body Mass Index (BMI) is a simple measure of body fat based on height and weight. It is calculated by dividing weight in kilograms by the square of height in metres.</p>
+<div class="formula-box">BMI = Weight (kg) / Height (m)²</div>
+
+<h2>Why Indian Cutoffs Are Different</h2>
+<p>Research shows that Indians have higher body fat percentage at lower BMI values compared to Western populations. The Indian Council of Medical Research (ICMR) and several studies recommend lower cutoffs for Indians. Under WHO standards, someone with a BMI of 24 is "normal" — but for an Indian adult, this falls in the "overweight" range and carries increased risk for type 2 diabetes and cardiovascular disease.</p>
+
+<h2>BMI Classification (Indian vs WHO)</h2>
+<table class="comparison-table">
+  <thead><tr><th>Category</th><th>Indian Scale</th><th>WHO Scale</th></tr></thead>
+  <tbody>
+    <tr><td>Underweight</td><td>&lt; 18.5</td><td>&lt; 18.5</td></tr>
+    <tr><td>Normal</td><td>18.5 – 22.9</td><td>18.5 – 24.9</td></tr>
+    <tr><td>Overweight</td><td>23.0 – 24.9</td><td>25.0 – 29.9</td></tr>
+    <tr><td>Obese</td><td>≥ 25.0</td><td>≥ 30.0</td></tr>
+  </tbody>
+</table>
+
+<h2>Limitations of BMI</h2>
+<p>BMI does not distinguish between muscle and fat mass. Athletes and people with high muscle mass may show a high BMI despite being healthy. It is best used as a screening tool, not a definitive diagnosis. Consult a healthcare professional for personalised advice.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function getIndianCategory(bmi) {
+  if (bmi < 18.5) return { label: "Underweight", color: "negative" };
+  if (bmi < 23) return { label: "Normal", color: "positive" };
+  if (bmi < 25) return { label: "Overweight", color: "" };
+  return { label: "Obese", color: "negative" };
+}
+
+function getWhoCategory(bmi) {
+  if (bmi < 18.5) return "Underweight";
+  if (bmi < 25) return "Normal";
+  if (bmi < 30) return "Overweight";
+  return "Obese";
+}
+
+function calculate() {
+  const wOk = validateNum("weight", { min: 1, max: 500, required: true });
+  const hOk = validateNum("heightCm", { min: 50, max: 300, required: true });
+  if (!wOk || !hOk) return;
+
+  const weight = getNum("weight");
+  const heightCm = getNum("heightCm");
+  const heightM = heightCm / 100;
+  const bmi = weight / (heightM * heightM);
+
+  const indian = getIndianCategory(bmi);
+  const who = getWhoCategory(bmi);
+
+  // Healthy weight range for this height (Indian: 18.5–22.9)
+  const minWeight = Math.round(18.5 * heightM * heightM);
+  const maxWeight = Math.round(22.9 * heightM * heightM);
+
+  setResult("bmiValue", formatNumber(bmi, 1));
+  const bmiEl = document.getElementById("bmiCategory");
+  if (bmiEl) {
+    bmiEl.textContent = indian.label;
+    bmiEl.className = "result-value " + indian.color;
+  }
+  setResult("bmiWho", who);
+  setResult("healthyRange", minWeight + " – " + maxWeight + " kg");
+
+  var _sf = () => { const v = document.getElementById("bmiResult"); const c = document.getElementById("bmiCategory"); return v && c ? "Your BMI is " + v.textContent + " \u2014 " + c.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

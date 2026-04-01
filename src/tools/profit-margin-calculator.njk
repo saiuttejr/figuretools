@@ -1,0 +1,159 @@
+---
+title: Profit Margin Calculator
+metaTitle: "Profit Margin Calculator – Gross & Net Margin | Free Online Tool"
+metaDescription: "Calculate gross margin, net margin, markup percentage and selling price from cost and revenue. Free online profit margin calculator with formula."
+description: "Calculate gross profit margin, net profit margin, and markup percentage from cost price and revenue. Supports reverse calculation to find selling price from target margin."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/profit-margin-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="mode">Calculation Mode</label>
+  <select id="mode" class="select-input" onchange="toggleMode()">
+    <option value="margin">Calculate Margin from Cost &amp; Revenue</option>
+    <option value="price">Calculate Selling Price from Cost &amp; Margin</option>
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="costPrice">Cost Price (₹)</label>
+  <input type="number" id="costPrice" placeholder="e.g. 500" min="0" step="any" />
+  <span class="error-msg" id="costPriceError"></span>
+</div>
+
+<div class="form-group" id="revenueGroup">
+  <label for="revenue">Selling Price / Revenue (₹)</label>
+  <input type="number" id="revenue" placeholder="e.g. 800" min="0" step="any" />
+  <span class="error-msg" id="revenueError"></span>
+</div>
+
+<div class="form-group" id="targetMarginGroup" style="display:none;">
+  <label for="targetMargin">Target Gross Margin (%)</label>
+  <input type="number" id="targetMargin" placeholder="e.g. 40" min="0" max="100" step="any" />
+  <span class="error-msg" id="targetMarginError"></span>
+</div>
+
+<div class="form-group">
+  <label for="expenses">Operating Expenses (₹) <small>(optional, for net margin)</small></label>
+  <input type="number" id="expenses" placeholder="e.g. 50" min="0" step="any" />
+  <span class="error-msg" id="expensesError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Gross Profit</div>
+    <div class="result-value" id="grossProfit">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Gross Margin</div>
+    <div class="result-value" id="grossMargin">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Net Profit</div>
+    <div class="result-value" id="netProfit">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Net Margin</div>
+    <div class="result-value" id="netMargin">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Markup</div>
+    <div class="result-value" id="markup">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Profit Margin?</h2>
+<p>Profit margin measures how much of every rupee in revenue a business keeps as profit. It is one of the most important financial metrics for evaluating business performance and pricing strategy.</p>
+
+<h2>Gross Margin vs Net Margin</h2>
+<p>Gross margin considers only direct costs (cost of goods sold), while net margin accounts for all operating expenses, taxes, and overheads. A healthy business typically has a strong gross margin and a reasonable net margin.</p>
+<div class="formula-box">
+  <p><strong>Gross Profit</strong> = Revenue − Cost Price</p>
+  <p><strong>Gross Margin</strong> = (Gross Profit / Revenue) × 100</p>
+  <p><strong>Net Profit</strong> = Revenue − Cost Price − Expenses</p>
+  <p><strong>Net Margin</strong> = (Net Profit / Revenue) × 100</p>
+</div>
+
+<h2>Margin vs Markup</h2>
+<p>Margin is calculated as a percentage of selling price, while markup is calculated as a percentage of cost price. For example, a 50% markup on ₹100 cost gives a selling price of ₹150, but the margin is only 33.3%.</p>
+<div class="formula-box">
+  <p><strong>Markup</strong> = (Gross Profit / Cost Price) × 100</p>
+</div>
+
+<h2>Benchmark Margins by Industry</h2>
+<p>Average profit margins vary significantly by industry. Retail businesses often have margins of 2–5%, while software companies may see margins above 60%. Understanding your industry benchmark helps you set competitive prices.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/markup-calculator/">Markup Calculator</a> – Convert between markup and margin</li>
+  <li><a href="/business/roi-calculator/">ROI Calculator</a> – Calculate return on investment</li>
+  <li><a href="/business/operating-margin-calculator/">Operating Margin Calculator</a> – Calculate EBIT margin</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function toggleMode() {
+    var mode = getVal("mode");
+    document.getElementById("revenueGroup").style.display = mode === "margin" ? "block" : "none";
+    document.getElementById("targetMarginGroup").style.display = mode === "price" ? "block" : "none";
+  }
+
+  function calculate() {
+    var mode = getVal("mode");
+    var cost = getNum("costPrice");
+
+    if (!validateNum(cost, "costPriceError", "Cost price is required")) return;
+
+    var revenue, grossProfit, grossMarginPct, netProfit, netMarginPct, markupPct;
+    var expenses = getNum("expenses") || 0;
+
+    if (mode === "margin") {
+      revenue = getNum("revenue");
+      if (!validateNum(revenue, "revenueError", "Revenue is required")) return;
+      if (revenue === 0) { document.getElementById("revenueError").textContent = "Revenue cannot be zero"; return; }
+
+      grossProfit = revenue - cost;
+      grossMarginPct = (grossProfit / revenue) * 100;
+      netProfit = revenue - cost - expenses;
+      netMarginPct = (netProfit / revenue) * 100;
+      markupPct = cost > 0 ? (grossProfit / cost) * 100 : 0;
+    } else {
+      var targetMargin = getNum("targetMargin");
+      if (!validateNum(targetMargin, "targetMarginError", "Target margin is required")) return;
+      if (targetMargin >= 100) { document.getElementById("targetMarginError").textContent = "Margin must be less than 100%"; return; }
+
+      revenue = cost / (1 - targetMargin / 100);
+      grossProfit = revenue - cost;
+      grossMarginPct = targetMargin;
+      netProfit = revenue - cost - expenses;
+      netMarginPct = (netProfit / revenue) * 100;
+      markupPct = cost > 0 ? (grossProfit / cost) * 100 : 0;
+    }
+
+    setResult("grossProfit", formatINR(grossProfit));
+    setResult("grossMargin", formatNumber(grossMarginPct, 2) + "%");
+    setResult("netProfit", formatINR(netProfit));
+    setResult("netMargin", formatNumber(netMarginPct, 2) + "%");
+    setResult("markup", formatNumber(markupPct, 2) + "%");
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("marginResult"); return r ? "Profit margin: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

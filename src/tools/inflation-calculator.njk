@@ -1,0 +1,118 @@
+---
+title: "Inflation Calculator"
+metaTitle: "Inflation Calculator – Future Cost & Purchasing Power | Toolsz"
+metaDescription: "Calculate how inflation erodes your money's value over time. Find the future cost of goods and the present value of future money in India."
+description: "See how inflation impacts your money. Calculate the future cost of expenses and the purchasing power of your savings over time."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/inflation-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="currentAmount">Current Amount</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="currentAmount" placeholder="e.g. 100000" min="1">
+  </div>
+  <span class="error-msg" id="currentAmount-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="inflationRate">Expected Inflation Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="inflationRate" placeholder="e.g. 6" min="0.1" max="50" step="0.1">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="inflationRate-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="years">Time Period (Years)</label>
+  <div class="input-wrapper">
+    <input type="number" id="years" placeholder="e.g. 10" min="1" max="100">
+  </div>
+  <span class="error-msg" id="years-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Future Cost (Inflated)</span>
+    <span class="result-value" id="futureCost">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Present Value Today</span>
+    <span class="result-value" id="presentValue">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Purchasing Power Lost</span>
+    <span class="result-value" id="powerLost">—</span>
+  </div>
+</div>
+<p class="result-note" id="futureNote" style="margin-top:1rem;font-size:0.9rem;color:var(--color-text-muted);"></p>
+<p class="result-note" id="presentNote" style="font-size:0.9rem;color:var(--color-text-muted);"></p>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is Inflation?</h2>
+<p>Inflation is the rate at which the general level of prices for goods and services rises, causing your money's purchasing power to fall. If inflation is 6% per year, something that costs ₹100 today would cost about ₹179 in 10 years. Understanding inflation is crucial for long-term financial planning — your savings must grow faster than inflation to build real wealth.</p>
+
+<h2>India's Average Inflation Rate</h2>
+<p>India's Consumer Price Index (CPI) inflation has averaged about 5–6% over the last decade. The Reserve Bank of India (RBI) targets an inflation rate of 4% (with a tolerance band of ±2%). Food inflation in India often runs higher, sometimes exceeding 8-10% in certain years. For conservative financial planning, using 6-7% is a prudent estimate.</p>
+
+<h2>RBI Inflation Targets & Policy</h2>
+<p>The RBI uses the repo rate as its primary tool to control inflation. When inflation rises above the 6% upper band, the RBI typically raises interest rates to slow down spending. This directly affects your borrowing costs — check our <a href="/finance/emi-calculator/">EMI Calculator</a> to see how rate changes impact your loan payments.</p>
+
+<h2>How to Beat Inflation</h2>
+<p>To preserve and grow your wealth, invest in assets that historically outpace inflation. Equity mutual funds have delivered 12-15% CAGR over long periods. Use our <a href="/finance/sip-calculator/">SIP Calculator</a> to plan systematic investments, or explore <a href="/finance/ppf-calculator/">PPF</a> and <a href="/finance/fd-calculator/">FD options</a> for safer alternatives. The key is to ensure your real return (nominal return minus inflation) remains positive.</p>
+
+<h2>Planning for the Future</h2>
+<p>Whether you're saving for your child's education, retirement, or a major purchase, always factor in inflation. A ₹50 lakh retirement corpus today might need to be ₹1.6 crore in 20 years at 6% inflation. Use our <a href="/finance/lumpsum-calculator/">Lumpsum Calculator</a> or <a href="/finance/compound-interest-calculator/">Compound Interest Calculator</a> to plan investments that account for rising costs.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  const v1 = validateNum("currentAmount", { min: 1, required: true });
+  const v2 = validateNum("inflationRate", { min: 0.1, max: 50, required: true });
+  const v3 = validateNum("years", { min: 1, max: 100, required: true });
+  if (!v1 || !v2 || !v3) return;
+
+  const amount = getNum("currentAmount");
+  const rate = getNum("inflationRate");
+  const years = getNum("years");
+
+  const factor = Math.pow(1 + rate / 100, years);
+  const futureCost = amount * factor;
+  const presentValue = amount / factor;
+  const powerLost = ((1 - 1 / factor) * 100);
+
+  setResult("futureCost", formatCurrency(futureCost));
+  setResult("presentValue", formatCurrency(presentValue));
+  setResult("powerLost", formatNumber(powerLost, 2) + "%");
+
+  document.getElementById("futureNote").textContent =
+    "₹" + formatINR(amount) + " today will cost ₹" + formatINR(Math.round(futureCost)) + " in " + years + " years due to inflation.";
+  document.getElementById("presentNote").textContent =
+    "To maintain ₹" + formatINR(amount) + " of purchasing power, you will need ₹" + formatINR(Math.round(futureCost)) + " in " + years + " years.";
+
+  var _sf = () => { const fv = document.getElementById("futureValue"); return fv ? "Future value after inflation: " + fv.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

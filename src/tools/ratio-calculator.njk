@@ -1,0 +1,217 @@
+---
+title: Ratio Calculator
+metaTitle: Ratio Calculator - Simplify, Divide & Compare Ratios | Free Online Tool
+metaDescription: Simplify ratios, divide amounts by ratio, and compare ratios instantly. Free online ratio calculator for math, cooking, and business.
+description: Simplify ratios to lowest terms, divide an amount by ratio parts, and compare two ratios for equality.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/ratio-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="ratioMode">Mode</label>
+    <select id="ratioMode" class="select-input">
+        <option value="simplify">Simplify Ratio</option>
+        <option value="divide">Divide Amount by Ratio</option>
+        <option value="compare">Compare Ratios</option>
+    </select>
+</div>
+
+<div id="simplifyInputs">
+    <div class="form-group">
+        <label for="simpA">A</label>
+        <input type="number" id="simpA" class="text-input" placeholder="Enter A" step="any">
+        <span class="error-msg" id="simpAError"></span>
+    </div>
+    <div class="form-group">
+        <label for="simpB">B</label>
+        <input type="number" id="simpB" class="text-input" placeholder="Enter B" step="any">
+        <span class="error-msg" id="simpBError"></span>
+    </div>
+    <div class="form-group">
+        <label for="simpC">C (optional, for 3-part ratio)</label>
+        <input type="number" id="simpC" class="text-input" placeholder="Enter C (optional)" step="any">
+    </div>
+</div>
+
+<div id="divideInputs" style="display:none;">
+    <div class="form-group">
+        <label for="divTotal">Total Amount</label>
+        <input type="number" id="divTotal" class="text-input" placeholder="Total amount" step="any">
+        <span class="error-msg" id="divTotalError"></span>
+    </div>
+    <div class="form-group">
+        <label for="divA">Ratio Part A</label>
+        <input type="number" id="divA" class="text-input" placeholder="A" step="any">
+        <span class="error-msg" id="divAError"></span>
+    </div>
+    <div class="form-group">
+        <label for="divB">Ratio Part B</label>
+        <input type="number" id="divB" class="text-input" placeholder="B" step="any">
+        <span class="error-msg" id="divBError"></span>
+    </div>
+    <div class="form-group">
+        <label for="divC">Ratio Part C (optional)</label>
+        <input type="number" id="divC" class="text-input" placeholder="C (optional)" step="any">
+    </div>
+</div>
+
+<div id="compareInputs" style="display:none;">
+    <div class="form-group">
+        <label for="compA1">Ratio 1 — A</label>
+        <input type="number" id="compA1" class="text-input" placeholder="A₁" step="any">
+        <span class="error-msg" id="compA1Error"></span>
+    </div>
+    <div class="form-group">
+        <label for="compB1">Ratio 1 — B</label>
+        <input type="number" id="compB1" class="text-input" placeholder="B₁" step="any">
+        <span class="error-msg" id="compB1Error"></span>
+    </div>
+    <div class="form-group">
+        <label for="compA2">Ratio 2 — A</label>
+        <input type="number" id="compA2" class="text-input" placeholder="A₂" step="any">
+        <span class="error-msg" id="compA2Error"></span>
+    </div>
+    <div class="form-group">
+        <label for="compB2">Ratio 2 — B</label>
+        <input type="number" id="compB2" class="text-input" placeholder="B₂" step="any">
+        <span class="error-msg" id="compB2Error"></span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Result</span>
+        <span class="result-value" id="mainResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Detail</span>
+        <span class="result-value" id="detailResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Additional Info</span>
+        <span class="result-value" id="additionalResult">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is a Ratio?</h2>
+<p>A <strong>ratio</strong> compares two or more quantities. It is written as A : B or A : B : C. Ratios can be simplified by dividing all parts by their GCD.</p>
+
+<h2>Simplifying Ratios</h2>
+<div class="formula-box">
+    Simplified Ratio = A/GCD : B/GCD : C/GCD<br>
+    Example: 12 : 18 = 2 : 3 (GCD = 6)
+</div>
+
+<h2>Dividing an Amount by Ratio</h2>
+<p>To divide a total by a ratio A : B, calculate total parts = A + B, then each share = (part / total parts) × amount.</p>
+
+<h2>Comparing Ratios</h2>
+<p>Two ratios A₁ : B₁ and A₂ : B₂ are equal if A₁ × B₂ = A₂ × B₁ (cross multiplication).</p>
+
+<h2>Related Tools</h2>
+<p>Try our <a href="/math/proportion-calculator/">Proportion Calculator</a> for Rule of Three problems, or the <a href="/utility/percentage-calculator/">Percentage Calculator</a> for quick conversions.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b !== 0) { var t = b; b = a % b; a = t; }
+    return a;
+}
+
+function toggleMode() {
+    var mode = getVal("ratioMode");
+    document.getElementById("simplifyInputs").style.display = mode === "simplify" ? "" : "none";
+    document.getElementById("divideInputs").style.display = mode === "divide" ? "" : "none";
+    document.getElementById("compareInputs").style.display = mode === "compare" ? "" : "none";
+}
+document.getElementById("ratioMode").addEventListener("change", toggleMode);
+toggleMode();
+
+function calculate() {
+    var mode = getVal("ratioMode");
+
+    if (mode === "simplify") {
+        if (!validateNum("simpA") || !validateNum("simpB")) return;
+        var a = getNum("simpA");
+        var b = getNum("simpB");
+        var cVal = document.getElementById("simpC").value.trim();
+
+        if (cVal !== "" && !isNaN(Number(cVal))) {
+            var c = Number(cVal);
+            var g = gcd(gcd(Math.abs(Math.round(a)), Math.abs(Math.round(b))), Math.abs(Math.round(c)));
+            if (g === 0) g = 1;
+            setResult("mainResult", (a / g) + " : " + (b / g) + " : " + (c / g));
+            setResult("detailResult", "Scale factor: " + g);
+            setResult("additionalResult", "Original: " + a + " : " + b + " : " + c);
+        } else {
+            var g2 = gcd(Math.abs(Math.round(a)), Math.abs(Math.round(b)));
+            if (g2 === 0) g2 = 1;
+            setResult("mainResult", (a / g2) + " : " + (b / g2));
+            setResult("detailResult", "Scale factor: " + g2);
+            setResult("additionalResult", "Original: " + a + " : " + b);
+        }
+    } else if (mode === "divide") {
+        if (!validateNum("divTotal") || !validateNum("divA") || !validateNum("divB")) return;
+        var total = getNum("divTotal");
+        var da = getNum("divA");
+        var db = getNum("divB");
+        var dcVal = document.getElementById("divC").value.trim();
+        var totalParts, shares;
+
+        if (dcVal !== "" && !isNaN(Number(dcVal))) {
+            var dc = Number(dcVal);
+            totalParts = da + db + dc;
+            if (totalParts === 0) { document.getElementById("divAError").textContent = "Total parts cannot be zero."; return; }
+            var shareA = (da / totalParts) * total;
+            var shareB = (db / totalParts) * total;
+            var shareC = (dc / totalParts) * total;
+            setResult("mainResult", formatNumber(shareA, 2) + " : " + formatNumber(shareB, 2) + " : " + formatNumber(shareC, 2));
+            setResult("detailResult", "Part A = " + formatNumber(shareA, 2) + ", Part B = " + formatNumber(shareB, 2) + ", Part C = " + formatNumber(shareC, 2));
+            setResult("additionalResult", "Total parts: " + totalParts + ", Each unit = " + formatNumber(total / totalParts, 4));
+        } else {
+            totalParts = da + db;
+            if (totalParts === 0) { document.getElementById("divAError").textContent = "Total parts cannot be zero."; return; }
+            var sA = (da / totalParts) * total;
+            var sB = (db / totalParts) * total;
+            setResult("mainResult", formatNumber(sA, 2) + " : " + formatNumber(sB, 2));
+            setResult("detailResult", "Part A = " + formatNumber(sA, 2) + ", Part B = " + formatNumber(sB, 2));
+            setResult("additionalResult", "Total parts: " + totalParts + ", Each unit = " + formatNumber(total / totalParts, 4));
+        }
+    } else {
+        if (!validateNum("compA1") || !validateNum("compB1") || !validateNum("compA2") || !validateNum("compB2")) return;
+        var a1 = getNum("compA1"), b1 = getNum("compB1");
+        var a2 = getNum("compA2"), b2 = getNum("compB2");
+        if (b1 === 0 || b2 === 0) {
+            document.getElementById("compB1Error").textContent = "B values cannot be zero.";
+            return;
+        }
+        var dec1 = a1 / b1;
+        var dec2 = a2 / b2;
+        var areEqual = Math.abs(dec1 - dec2) < 1e-10;
+        setResult("mainResult", areEqual ? "Equal ✓" : "Not Equal ✗");
+        setResult("detailResult", a1 + ":" + b1 + " = " + formatNumber(dec1, 6) + " | " + a2 + ":" + b2 + " = " + formatNumber(dec2, 6));
+        setResult("additionalResult", "Cross products: " + formatNumber(a1 * b2, 4) + " vs " + formatNumber(a2 * b1, 4));
+    }
+
+    show("resultsCard");
+    var _sf = () => { return "Ratio calculation complete."; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

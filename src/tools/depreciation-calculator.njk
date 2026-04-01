@@ -1,0 +1,170 @@
+---
+title: Depreciation Calculator
+metaTitle: "Depreciation Calculator – SLM & WDV Methods | Free Online Tool"
+metaDescription: "Calculate depreciation using Straight Line (SLM) and Written Down Value (WDV) methods. View year-by-year depreciation schedule with this free calculator."
+description: "Calculate asset depreciation using Straight Line Method (SLM) and Written Down Value (WDV) method. Includes year-by-year depreciation schedule table."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/depreciation-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="assetCost">Asset Cost (₹)</label>
+  <input type="number" id="assetCost" placeholder="e.g. 500000" min="0" step="any" />
+  <span class="error-msg" id="assetCostError"></span>
+</div>
+
+<div class="form-group">
+  <label for="salvageValue">Salvage / Scrap Value (₹)</label>
+  <input type="number" id="salvageValue" placeholder="e.g. 50000" min="0" step="any" />
+  <span class="error-msg" id="salvageValueError"></span>
+</div>
+
+<div class="form-group">
+  <label for="usefulLife">Useful Life (Years)</label>
+  <input type="number" id="usefulLife" placeholder="e.g. 10" min="1" step="1" />
+  <span class="error-msg" id="usefulLifeError"></span>
+</div>
+
+<div class="form-group">
+  <label for="wdvRate">WDV Depreciation Rate (%)</label>
+  <input type="number" id="wdvRate" placeholder="e.g. 15" min="0" max="100" step="any" value="15" />
+  <span class="error-msg" id="wdvRateError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">SLM Annual Depreciation</div>
+    <div class="result-value" id="slmAnnual">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">WDV Year-1 Depreciation</div>
+    <div class="result-value" id="wdvYear1">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">SLM Depreciation Rate</div>
+    <div class="result-value" id="slmRate">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Total Depreciation</div>
+    <div class="result-value" id="totalDep">—</div>
+  </div>
+</div>
+<div id="scheduleTable"></div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Depreciation?</h2>
+<p>Depreciation is the accounting method of allocating the cost of a tangible asset over its useful life. It reflects the wear and tear, obsolescence, or decline in value of the asset over time.</p>
+
+<h2>SLM vs WDV Methods</h2>
+<div class="formula-box">
+  <p><strong>Straight Line Method (SLM):</strong></p>
+  <p>Annual Depreciation = (Asset Cost − Salvage Value) / Useful Life</p>
+  <p>Depreciation Rate = (Annual Depreciation / Asset Cost) × 100</p>
+  <p><strong>Written Down Value (WDV):</strong></p>
+  <p>Year N Depreciation = Book Value at Start of Year × WDV Rate%</p>
+  <p>New Book Value = Old Book Value − Depreciation</p>
+</div>
+
+<h2>Indian Income Tax Depreciation Rates</h2>
+<p>Under the Indian Income Tax Act, common WDV depreciation rates include:</p>
+<ul>
+  <li>Buildings: 10%</li>
+  <li>Furniture &amp; Fittings: 10%</li>
+  <li>Plant &amp; Machinery (general): 15%</li>
+  <li>Motor Vehicles: 15%</li>
+  <li>Computers &amp; Software: 40%</li>
+  <li>Intangible Assets: 25%</li>
+</ul>
+
+<h2>Choosing a Method</h2>
+<p>SLM is simpler and spreads cost evenly. WDV better reflects how assets like vehicles and electronics lose value faster in early years. Businesses should choose based on asset type and tax regulations.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/roi-calculator/">ROI Calculator</a> – Calculate return on investment</li>
+  <li><a href="/business/payback-period-calculator/">Payback Period Calculator</a> – Determine investment payback time</li>
+  <li><a href="/business/operating-margin-calculator/">Operating Margin Calculator</a> – Calculate EBIT margin</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    var cost = getNum("assetCost");
+    var salvage = getNum("salvageValue");
+    var life = getNum("usefulLife");
+    var wdvRate = getNum("wdvRate");
+
+    if (!validateNum(cost, "assetCostError", "Asset cost is required")) return;
+    if (!validateNum(salvage, "salvageValueError", "Salvage value is required", true)) return;
+    if (!validateNum(life, "usefulLifeError", "Useful life is required")) return;
+    if (life < 1) { document.getElementById("usefulLifeError").textContent = "Useful life must be at least 1 year"; return; }
+    if (!validateNum(wdvRate, "wdvRateError", "WDV rate is required", true)) return;
+
+    var slmAnnual = (cost - salvage) / life;
+    var slmRatePct = cost > 0 ? (slmAnnual / cost) * 100 : 0;
+    var totalDep = cost - salvage;
+
+    var wdvBookValue = cost;
+    var wdvYear1Dep = wdvBookValue * (wdvRate / 100);
+
+    setResult("slmAnnual", formatINR(slmAnnual));
+    setResult("wdvYear1", formatINR(wdvYear1Dep));
+    setResult("slmRate", formatNumber(slmRatePct, 2) + "%");
+    setResult("totalDep", formatINR(totalDep));
+
+    // Build depreciation schedule table
+    var rows = Math.min(life, 50);
+    var html = '<h3 style="margin-top:1.5rem;">Depreciation Schedule</h3>';
+    html += '<div style="overflow-x:auto;"><table class="data-table"><thead><tr>';
+    html += '<th>Year</th><th>SLM Depreciation</th><th>SLM Book Value</th>';
+    html += '<th>WDV Depreciation</th><th>WDV Book Value</th></tr></thead><tbody>';
+
+    var slmBook = cost;
+    var wdvBook = cost;
+    var maxVisible = life <= 15 ? life : 10;
+
+    for (var i = 1; i <= rows; i++) {
+      var slmDep = slmAnnual;
+      slmBook = Math.max(slmBook - slmDep, salvage);
+      if (i === life) slmBook = salvage;
+
+      var wdvDep = wdvBook * (wdvRate / 100);
+      wdvBook = wdvBook - wdvDep;
+
+      var hideStyle = i > maxVisible ? ' style="display:none;" class="extra-row"' : '';
+      html += '<tr' + hideStyle + '>';
+      html += '<td>' + i + '</td>';
+      html += '<td>' + formatINR(slmDep) + '</td>';
+      html += '<td>' + formatINR(slmBook) + '</td>';
+      html += '<td>' + formatINR(wdvDep) + '</td>';
+      html += '<td>' + formatINR(wdvBook) + '</td>';
+      html += '</tr>';
+    }
+    html += '</tbody></table></div>';
+
+    if (life > 15) {
+      html += '<button type="button" class="btn btn-sm" id="showAllRows" onclick="document.querySelectorAll(\'.extra-row\').forEach(function(r){r.style.display=\'table-row\';});this.style.display=\'none\';">Show all ' + life + ' years</button>';
+    }
+
+    document.getElementById("scheduleTable").innerHTML = html;
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("annualDep"); return r ? "Annual depreciation: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

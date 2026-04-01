@@ -1,0 +1,135 @@
+---
+title: Ideal Weight Calculator
+metaTitle: Ideal Weight Calculator – Devine, Robinson, Miller & Hamwi Formulas
+metaDescription: Calculate your ideal body weight using 4 scientifically recognized formulas – Devine, Robinson, Miller, and Hamwi. Compare results instantly.
+description: Find your ideal body weight using four established medical formulas based on your height and gender.
+icon: ""
+lastUpdated: "2026-03-31"
+category: health
+permalink: /health/ideal-weight-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="gender">Gender</label>
+  <select id="gender" class="select-input">
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="height">Height</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="height" min="100" max="250" step="0.1" placeholder="e.g. 170" />
+    <span class="unit-right">cm</span>
+  </div>
+  <span class="error-msg" id="heightError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Devine Formula</div>
+    <div class="result-value" id="devineResult">—</div>
+    <div class="result-note">kg</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Robinson Formula</div>
+    <div class="result-value" id="robinsonResult">—</div>
+    <div class="result-note">kg</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Miller Formula</div>
+    <div class="result-value" id="millerResult">—</div>
+    <div class="result-note">kg</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Hamwi Formula</div>
+    <div class="result-value" id="hamwiResult">—</div>
+    <div class="result-note">kg</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Average</div>
+    <div class="result-value" id="avgResult">—</div>
+    <div class="result-note">kg (mean of all 4)</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is Ideal Body Weight?</h2>
+<p>Ideal body weight (IBW) is the estimated weight at which a person is considered healthiest based on their height and gender. Several formulas have been developed over the decades for clinical use, particularly for drug dosing and nutritional assessments.</p>
+
+<h2>The Four Formulas</h2>
+<div class="formula-box">
+  <p><strong>Devine (1974):</strong> Male = 50 + 2.3 × (inches over 60) | Female = 45.5 + 2.3 × (inches over 60)</p>
+  <p><strong>Robinson (1983):</strong> Male = 52 + 1.9 × (inches over 60) | Female = 49 + 1.7 × (inches over 60)</p>
+  <p><strong>Miller (1983):</strong> Male = 56.2 + 1.41 × (inches over 60) | Female = 53.1 + 1.36 × (inches over 60)</p>
+  <p><strong>Hamwi (1964):</strong> Male = 48 + 2.7 × (inches over 60) | Female = 45.4 + 2.2 × (inches over 60)</p>
+</div>
+
+<h2>How Height is Converted</h2>
+<p>All formulas use inches internally. Your height in centimetres is converted to inches (height ÷ 2.54), and then the inches above 60 (i.e. 5 feet) are used in the calculations. These formulas are designed for adults taller than 5 feet (152.4 cm).</p>
+
+<h2>Limitations</h2>
+<p>Ideal weight formulas do not account for body composition, muscle mass, bone density, or ethnicity. They provide a rough reference point and should not be used as the sole indicator of health. Consult a healthcare professional for personalised advice.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/health/bmi-calculator/">BMI Calculator</a> – Calculate your Body Mass Index</li>
+  <li><a href="/health/body-fat-calculator/">Body Fat Calculator</a> – Estimate your body fat percentage</li>
+  <li><a href="/health/calorie-calculator/">Calorie Calculator</a> – Daily calorie needs by goal</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    if (!validateNum("height", 100, 250)) return;
+
+    const gender = getVal("gender");
+    const heightCm = getNum("height");
+    const inches = heightCm / 2.54;
+    const inchesOver5ft = inches - 60;
+
+    if (inchesOver5ft < 0) {
+      alert("These formulas are designed for heights above 152.4 cm (5 feet).");
+      return;
+    }
+
+    let devine, robinson, miller, hamwi;
+
+    if (gender === "male") {
+      devine = 50 + 2.3 * inchesOver5ft;
+      robinson = 52 + 1.9 * inchesOver5ft;
+      miller = 56.2 + 1.41 * inchesOver5ft;
+      hamwi = 48 + 2.7 * inchesOver5ft;
+    } else {
+      devine = 45.5 + 2.3 * inchesOver5ft;
+      robinson = 49 + 1.7 * inchesOver5ft;
+      miller = 53.1 + 1.36 * inchesOver5ft;
+      hamwi = 45.4 + 2.2 * inchesOver5ft;
+    }
+
+    const avg = (devine + robinson + miller + hamwi) / 4;
+
+    setResult("devineResult", formatNumber(devine, 1));
+    setResult("robinsonResult", formatNumber(robinson, 1));
+    setResult("millerResult", formatNumber(miller, 1));
+    setResult("hamwiResult", formatNumber(hamwi, 1));
+    setResult("avgResult", formatNumber(avg, 1));
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("idealWeight"); return r ? "Your ideal weight range: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

@@ -1,0 +1,144 @@
+---
+title: "GST Calculator"
+metaTitle: "GST Calculator — Inclusive & Exclusive | figuretools.com"
+metaDescription: "Free GST calculator for India. Calculate GST-inclusive and exclusive prices for 5%, 12%, 18%, and 28% rates. Shows CGST and SGST breakup instantly."
+description: "Calculate GST-inclusive or GST-exclusive price. Supports all Indian GST rates — 5%, 12%, 18%, and 28%. Shows CGST and SGST breakup."
+icon: ""
+lastUpdated: "2026-03-30"
+category: finance
+permalink: /finance/gst-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="amount">Amount</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="amount" placeholder="e.g. 10000" min="0" step="any">
+  </div>
+  <span class="error-msg" id="amount-error"></span>
+</div>
+<div class="form-group">
+  <label for="gstRate">GST Rate</label>
+  <select id="gstRate">
+    <option value="5">5%</option>
+    <option value="12">12%</option>
+    <option value="18" selected>18%</option>
+    <option value="28">28%</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="mode">Calculation Mode</label>
+  <select id="mode">
+    <option value="exclusive">Add GST (I have the base price)</option>
+    <option value="inclusive">Remove GST (I have the total price)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label" id="resultPriceLabel">Total Price (with GST)</div>
+    <div class="result-value" id="resultPrice">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">GST Amount</div>
+    <div class="result-value" id="gstAmount">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label" id="basePriceLabel">Base Price (without GST)</div>
+    <div class="result-value" id="basePrice">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">CGST + SGST Breakup</div>
+    <div class="result-value" id="cgstSgst">—</div>
+    <div class="result-note" id="cgstSgstNote"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the GST Calculator</h2>
+<p>Enter the amount, select the GST rate (5%, 12%, 18%, or 28%), and choose whether you want to add GST to a base price or extract GST from a total price. Click Calculate for an instant breakup including CGST and SGST components.</p>
+
+<h2>What is GST?</h2>
+<p>GST (Goods and Services Tax) is a comprehensive indirect tax levied on the supply of goods and services in India. Introduced on 1 July 2017, it replaced multiple cascading taxes like VAT, service tax, and excise duty. GST is split equally into CGST (Central GST) and SGST (State GST) for intra-state transactions, or charged as IGST for inter-state transactions.</p>
+
+<h2>GST Calculation Formulas</h2>
+<div class="formula-box">Add GST (Exclusive):
+  GST Amount = Base Price × GST Rate / 100
+  Total Price = Base Price + GST Amount
+
+Remove GST (Inclusive):
+  Base Price = Total Price × 100 / (100 + GST Rate)
+  GST Amount = Total Price − Base Price
+
+CGST = SGST = GST Amount / 2</div>
+
+<h2>GST Rate Slab Guide</h2>
+<ul>
+  <li><strong>5% GST:</strong> Essential items — packaged food, footwear under ₹1,000, transport</li>
+  <li><strong>12% GST:</strong> Processed food, business class air tickets, smartphones</li>
+  <li><strong>18% GST:</strong> Most goods and services — electronics, IT services, restaurants (non-AC)</li>
+  <li><strong>28% GST:</strong> Luxury items — cars, AC restaurants, cement, tobacco</li>
+</ul>
+
+<h2>Why Businesses Need This</h2>
+<p>Small businesses, freelancers, and professionals registered under GST need to calculate tax components for every invoice. This tool gives you the exact CGST/SGST split needed for GST invoicing. For inter-state transactions, the total GST amount shown is your IGST amount.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("amount", { min: 0, required: true })) return;
+
+  const amount = getNum("amount");
+  const rate = parseFloat(getVal("gstRate"));
+  const mode = getVal("mode");
+
+  let basePrice, gstAmt, totalPrice;
+
+  if (mode === "exclusive") {
+    basePrice = amount;
+    gstAmt = amount * rate / 100;
+    totalPrice = amount + gstAmt;
+  } else {
+    totalPrice = amount;
+    basePrice = amount * 100 / (100 + rate);
+    gstAmt = totalPrice - basePrice;
+  }
+
+  const cgst = gstAmt / 2;
+
+  if (mode === "exclusive") {
+    setResult("resultPriceLabel", "Total Price (with GST)");
+    setResult("basePriceLabel", "Base Price (entered)");
+  } else {
+    setResult("resultPriceLabel", "Total Price (entered)");
+    setResult("basePriceLabel", "Base Price (without GST)");
+  }
+
+  setResult("resultPrice", formatCurrency(Math.round(totalPrice * 100) / 100));
+  setResult("gstAmount", formatCurrency(Math.round(gstAmt * 100) / 100));
+  setResult("basePrice", formatCurrency(Math.round(basePrice * 100) / 100));
+  setResult("cgstSgst", formatCurrency(Math.round(cgst * 100) / 100) + " each");
+  setResult("cgstSgstNote", "CGST @" + (rate / 2) + "% + SGST @" + (rate / 2) + "%");
+
+  var _sf = () => { const total = document.getElementById("totalAmount"); const gst = document.getElementById("gstAmount"); return total && gst ? "Total amount: " + total.textContent + " (GST: " + gst.textContent + ")." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

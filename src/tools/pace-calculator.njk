@@ -1,0 +1,188 @@
+---
+title: Pace Calculator
+metaTitle: Pace Calculator – Running Pace, Speed & Finish Time | Free Online
+metaDescription: Calculate your running pace, speed, and finish time for any distance. Get pace in min/km and min/mile with common race distance references.
+description: Calculate your running pace, speed, and estimated finish time based on distance and time. Supports km and miles.
+icon: ""
+lastUpdated: "2026-03-31"
+category: health
+permalink: /health/pace-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="distance">Distance</label>
+  <div class="input-wrapper">
+    <input type="number" id="distance" min="0.01" step="0.01" placeholder="e.g. 5" />
+  </div>
+  <span class="error-msg" id="distanceError"></span>
+</div>
+<div class="form-group">
+  <label for="distanceUnit">Distance Unit</label>
+  <select id="distanceUnit" class="select-input">
+    <option value="km" selected>Kilometres (km)</option>
+    <option value="miles">Miles</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="hours">Time – Hours</label>
+  <div class="input-wrapper">
+    <input type="number" id="hours" min="0" max="99" value="0" placeholder="0" />
+  </div>
+  <span class="error-msg" id="hoursError"></span>
+</div>
+<div class="form-group">
+  <label for="minutes">Time – Minutes</label>
+  <div class="input-wrapper">
+    <input type="number" id="minutes" min="0" max="59" value="30" placeholder="30" />
+  </div>
+  <span class="error-msg" id="minutesError"></span>
+</div>
+<div class="form-group">
+  <label for="seconds">Time – Seconds</label>
+  <div class="input-wrapper">
+    <input type="number" id="seconds" min="0" max="59" value="0" placeholder="0" />
+  </div>
+  <span class="error-msg" id="secondsError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label" id="paceLabel">Pace</div>
+    <div class="result-value" id="paceResult">—</div>
+    <div class="result-note" id="paceNote">min:sec per km</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label" id="altPaceLabel">Pace (alternate)</div>
+    <div class="result-value" id="altPaceResult">—</div>
+    <div class="result-note" id="altPaceNote">min:sec per mile</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Speed</div>
+    <div class="result-value" id="speedResult">—</div>
+    <div class="result-note" id="speedNote">km/h</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Finish Time</div>
+    <div class="result-value" id="finishResult">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Pace vs Speed</h2>
+<p>Pace is the time it takes to cover a unit of distance (e.g., minutes per kilometre), while speed is the distance covered per unit of time (e.g., kilometres per hour). Runners typically use pace, while cyclists prefer speed.</p>
+<div class="formula-box">
+  <p><strong>Total Seconds = Hours × 3600 + Minutes × 60 + Seconds</strong></p>
+  <p><strong>Pace (sec/unit) = Total Seconds ÷ Distance</strong></p>
+  <p><strong>Speed = Distance ÷ (Total Seconds ÷ 3600)</strong></p>
+  <p>1 mile = 1.60934 km</p>
+</div>
+
+<h2>Common Race Distances</h2>
+<p><strong>5K:</strong> 5 kilometres – a popular beginner-friendly distance. <strong>10K:</strong> 10 kilometres – a common intermediate race. <strong>Half Marathon:</strong> 21.0975 km (13.1 miles). <strong>Marathon:</strong> 42.195 km (26.2 miles).</p>
+
+<h2>Improving Your Pace</h2>
+<p>To improve your running pace, incorporate interval training, tempo runs, and long slow distance runs into your routine. Consistency and gradual progression are key. Monitor your heart rate zones using our <a href="/health/heart-rate-zone-calculator/">Heart Rate Zone Calculator</a> to train at the right intensity.</p>
+
+<h2>Nutrition for Runners</h2>
+<p>Proper fuelling is crucial for performance. Use our <a href="/health/calorie-calculator/">Calorie Calculator</a> to determine your daily energy needs, and ensure adequate carbohydrate and protein intake for training and recovery.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/health/heart-rate-zone-calculator/">Heart Rate Zone Calculator</a> – Training heart rate zones</li>
+  <li><a href="/health/calorie-calculator/">Calorie Calculator</a> – Daily calorie needs</li>
+  <li><a href="/health/bmi-calculator/">BMI Calculator</a> – Body Mass Index</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function formatPace(totalSecs) {
+    const m = Math.floor(totalSecs / 60);
+    const s = Math.round(totalSecs % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function formatTime(totalSecs) {
+    const h = Math.floor(totalSecs / 3600);
+    const m = Math.floor((totalSecs % 3600) / 60);
+    const s = Math.round(totalSecs % 60);
+    let result = "";
+    if (h > 0) result += h + "h ";
+    result += m + "m " + (s < 10 ? "0" : "") + s + "s";
+    return result;
+  }
+
+  function calculate() {
+    if (!validateNum("distance", 0.01, 99999)) return;
+    if (!validateNum("hours", 0, 99)) return;
+    if (!validateNum("minutes", 0, 59)) return;
+    if (!validateNum("seconds", 0, 59)) return;
+
+    const distance = getNum("distance");
+    const unit = getVal("distanceUnit");
+    const h = getNum("hours");
+    const m = getNum("minutes");
+    const s = getNum("seconds");
+
+    const totalSeconds = h * 3600 + m * 60 + s;
+
+    if (totalSeconds <= 0) {
+      alert("Total time must be greater than zero.");
+      return;
+    }
+
+    const MILE_TO_KM = 1.60934;
+    const paceSecsPerUnit = totalSeconds / distance;
+    const speedPerHour = distance / (totalSeconds / 3600);
+
+    let distKm, distMiles;
+    if (unit === "km") {
+      distKm = distance;
+      distMiles = distance / MILE_TO_KM;
+    } else {
+      distMiles = distance;
+      distKm = distance * MILE_TO_KM;
+    }
+
+    const pacePerKm = totalSeconds / distKm;
+    const pacePerMile = totalSeconds / distMiles;
+
+    if (unit === "km") {
+      setResult("paceResult", formatPace(pacePerKm));
+      document.getElementById("paceNote").textContent = "min:sec per km";
+      document.getElementById("paceLabel").textContent = "Pace (per km)";
+      setResult("altPaceResult", formatPace(pacePerMile));
+      document.getElementById("altPaceNote").textContent = "min:sec per mile";
+      document.getElementById("altPaceLabel").textContent = "Pace (per mile)";
+      setResult("speedResult", formatNumber(speedPerHour, 2));
+      document.getElementById("speedNote").textContent = "km/h";
+    } else {
+      setResult("paceResult", formatPace(pacePerMile));
+      document.getElementById("paceNote").textContent = "min:sec per mile";
+      document.getElementById("paceLabel").textContent = "Pace (per mile)";
+      setResult("altPaceResult", formatPace(pacePerKm));
+      document.getElementById("altPaceNote").textContent = "min:sec per km";
+      document.getElementById("altPaceLabel").textContent = "Pace (per km)";
+      setResult("speedResult", formatNumber(speedPerHour, 2));
+      document.getElementById("speedNote").textContent = "mph";
+    }
+
+    setResult("finishResult", formatTime(totalSeconds));
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("paceResult"); return r ? "Your pace: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

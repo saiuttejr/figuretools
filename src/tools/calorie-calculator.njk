@@ -1,0 +1,161 @@
+---
+title: Calorie Calculator
+metaTitle: Calorie Calculator – Daily Calorie Needs by Goal | Free Online
+metaDescription: Calculate your daily calorie needs based on age, weight, height, activity level, and fitness goal. Get maintenance, weight loss, and weight gain calorie targets.
+description: Calculate how many calories you need per day based on your body stats, activity level, and weight management goal.
+icon: ""
+lastUpdated: "2026-03-31"
+category: health
+permalink: /health/calorie-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="gender">Gender</label>
+  <select id="gender" class="select-input">
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="age">Age</label>
+  <div class="input-wrapper">
+    <input type="number" id="age" min="1" max="120" placeholder="e.g. 25" />
+  </div>
+  <span class="error-msg" id="ageError"></span>
+</div>
+<div class="form-group">
+  <label for="weight">Weight</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="weight" min="1" max="500" step="0.1" placeholder="e.g. 70" />
+    <span class="unit-right">kg</span>
+  </div>
+  <span class="error-msg" id="weightError"></span>
+</div>
+<div class="form-group">
+  <label for="height">Height</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="height" min="1" max="300" step="0.1" placeholder="e.g. 170" />
+    <span class="unit-right">cm</span>
+  </div>
+  <span class="error-msg" id="heightError"></span>
+</div>
+<div class="form-group">
+  <label for="activity">Activity Level</label>
+  <select id="activity" class="select-input">
+    <option value="1.2">Sedentary (little or no exercise)</option>
+    <option value="1.375">Lightly Active (1–3 days/week)</option>
+    <option value="1.55" selected>Moderately Active (3–5 days/week)</option>
+    <option value="1.725">Very Active (6–7 days/week)</option>
+    <option value="1.9">Extra Active (very hard exercise/physical job)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="goal">Goal</label>
+  <select id="goal" class="select-input">
+    <option value="lose">Lose Weight</option>
+    <option value="maintain" selected>Maintain Weight</option>
+    <option value="gain">Gain Weight</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Maintenance Calories</div>
+    <div class="result-value" id="maintenanceResult">—</div>
+    <div class="result-note">kcal/day (TDEE)</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Goal Calories</div>
+    <div class="result-value" id="goalResult">—</div>
+    <div class="result-note" id="goalNote">kcal/day</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Protein Target</div>
+    <div class="result-value" id="proteinResult">—</div>
+    <div class="result-note">grams/day (approx)</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Calorie Needs Are Calculated</h2>
+<p>Your daily calorie requirement is based on your TDEE (Total Daily Energy Expenditure), which combines your BMR (Basal Metabolic Rate) with an activity multiplier. This calculator uses the Mifflin-St Jeor equation for BMR.</p>
+<div class="formula-box">
+  <p><strong>Maintenance:</strong> TDEE = BMR × Activity Factor</p>
+  <p><strong>Weight Loss:</strong> TDEE − 500 kcal/day (≈0.45 kg/week loss)</p>
+  <p><strong>Weight Gain:</strong> TDEE + 500 kcal/day (≈0.45 kg/week gain)</p>
+</div>
+
+<h2>Understanding Calorie Deficit & Surplus</h2>
+<p>A calorie deficit means you consume fewer calories than you burn, leading to weight loss. A calorie surplus means you consume more than you burn, leading to weight gain. A deficit of 500 calories per day roughly translates to losing about 0.45 kg (1 pound) per week.</p>
+
+<h2>Protein Guidelines</h2>
+<p>Protein intake is important for preserving muscle during weight loss or building muscle during weight gain. A general guideline is 1.6–2.2 g of protein per kg of body weight for active individuals.</p>
+
+<h2>Tips for Managing Calories</h2>
+<p>Track your food intake consistently, prioritise whole foods, maintain adequate protein, and adjust your intake every 2–4 weeks based on progress. Avoid going below 1200 kcal/day (women) or 1500 kcal/day (men) without medical supervision.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/health/tdee-calculator/">TDEE Calculator</a> – Total Daily Energy Expenditure</li>
+  <li><a href="/health/macro-calculator/">Macro Calculator</a> – Find your macronutrient split</li>
+  <li><a href="/health/protein-intake-calculator/">Protein Intake Calculator</a> – Daily protein needs</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function calculate() {
+    if (!validateNum("age", 1, 120)) return;
+    if (!validateNum("weight", 1, 500)) return;
+    if (!validateNum("height", 1, 300)) return;
+
+    const gender = getVal("gender");
+    const age = getNum("age");
+    const weight = getNum("weight");
+    const height = getNum("height");
+    const activity = parseFloat(getVal("activity"));
+    const goal = getVal("goal");
+
+    let bmr;
+    if (gender === "male") {
+      bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+    } else {
+      bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+    }
+
+    const tdee = bmr * activity;
+    let goalCals = tdee;
+    let goalLabel = "kcal/day (maintenance)";
+
+    if (goal === "lose") {
+      goalCals = tdee - 500;
+      goalLabel = "kcal/day (−500 deficit)";
+    } else if (goal === "gain") {
+      goalCals = tdee + 500;
+      goalLabel = "kcal/day (+500 surplus)";
+    }
+
+    const protein = weight * 1.8;
+
+    setResult("maintenanceResult", formatNumber(tdee, 0));
+    setResult("goalResult", formatNumber(goalCals, 0));
+    setResult("proteinResult", formatNumber(protein, 0));
+    document.getElementById("goalNote").textContent = goalLabel;
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("dailyCalories"); return r ? "Recommended daily calories: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

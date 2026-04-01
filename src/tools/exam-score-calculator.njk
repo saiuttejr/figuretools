@@ -1,0 +1,148 @@
+---
+title: Exam Score Calculator
+metaTitle: "Exam Score Calculator: Find Required Final Exam Score"
+metaDescription: "Calculate the score you need on your final exam to achieve your target grade. Free exam score calculator with achievability check."
+description: "Find out what score you need on your final exam to reach your target overall grade. Instantly check if your target is achievable."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/exam-score-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="currentScore">Current Score / Grade (%)</label>
+  <input type="number" id="currentScore" min="0" max="100" step="0.01" placeholder="e.g. 75" required>
+  <span class="error-msg" id="currentScoreError"></span>
+</div>
+<div class="form-group">
+  <label for="currentWeight">Current Weight (%)</label>
+  <input type="number" id="currentWeight" min="0" max="100" step="0.1" placeholder="e.g. 60" required>
+  <span class="error-msg" id="currentWeightError"></span>
+  <span class="result-note">Weight of all completed work (assignments, midterms, etc.)</span>
+</div>
+<div class="form-group">
+  <label for="targetGrade">Target Overall Grade (%)</label>
+  <input type="number" id="targetGrade" min="0" max="100" step="0.01" placeholder="e.g. 80" required>
+  <span class="error-msg" id="targetGradeError"></span>
+</div>
+<div class="form-group">
+  <label for="finalWeight">Final Exam Weight (%)</label>
+  <input type="number" id="finalWeight" min="0" max="100" step="0.1" placeholder="Auto-calculated or override" required>
+  <span class="error-msg" id="finalWeightError"></span>
+  <span class="result-note">Default: 100 − Current Weight. Override if different.</span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Required Final Exam Score</div>
+    <div class="result-value" id="requiredResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Achievability</div>
+    <div class="result-value" id="achievableResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Current Weighted Contribution</div>
+    <div class="result-value" id="contributionResult">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>How to Calculate Required Final Exam Score</h2>
+  <p>This calculator uses the weighted average formula to determine the minimum score you need on your final exam to achieve your desired overall grade.</p>
+  <div class="formula-box">
+    Required Score = (Target Grade − Current Score × Current Weight / 100) / (Final Weight / 100)
+  </div>
+  <p>If the required score exceeds 100%, the target grade is mathematically impossible to achieve.</p>
+</section>
+
+<section>
+  <h2>Understanding Weighted Grades</h2>
+  <p>Most courses split your grade across multiple components: assignments, midterms, quizzes, and a final exam. Each component has a weight (percentage) that determines how much it contributes to your overall grade. For example, if assignments are worth 30% and the midterm is worth 30%, your "current weight" would be 60%.</p>
+</section>
+
+<section>
+  <h2>Strategies to Improve Your Grade</h2>
+  <ul>
+    <li>Focus on understanding concepts that appeared in midterms — they often reappear on finals</li>
+    <li>Review all homework problems and practice additional examples</li>
+    <li>Form study groups for collaborative learning</li>
+    <li>Visit your professor during office hours for targeted help</li>
+    <li>Use past exam papers for practice if available</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/grade-calculator/">Grade Calculator</a> — Calculate weighted grade average</li>
+    <li><a href="/education/marks-percentage-calculator/">Marks Percentage Calculator</a> — Convert marks to percentage</li>
+    <li><a href="/education/gpa-calculator/">GPA Calculator</a> — Calculate GPA on 4.0 or 10.0 scale</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  const currentWeightInput = document.getElementById("currentWeight");
+  const finalWeightInput = document.getElementById("finalWeight");
+
+  currentWeightInput.addEventListener("change", function() {
+    const cw = parseFloat(this.value);
+    if (!isNaN(cw) && cw >= 0 && cw <= 100) {
+      finalWeightInput.value = (100 - cw).toFixed(1);
+    }
+  });
+
+  function calculate() {
+    const currentScore = getNum("currentScore");
+    const currentWeight = getNum("currentWeight");
+    const targetGrade = getNum("targetGrade");
+    const finalWeight = getNum("finalWeight");
+
+    if (!validateNum(currentScore, 0, 100, "currentScoreError", "Enter a score between 0 and 100")) return;
+    if (!validateNum(currentWeight, 0, 100, "currentWeightError", "Enter weight between 0 and 100")) return;
+    if (!validateNum(targetGrade, 0, 100, "targetGradeError", "Enter target between 0 and 100")) return;
+    if (!validateNum(finalWeight, 0.1, 100, "finalWeightError", "Enter final exam weight")) return;
+
+    const contribution = currentScore * (currentWeight / 100);
+    const required = (targetGrade - contribution) / (finalWeight / 100);
+
+    setResult("contributionResult", formatNumber(contribution) + "%");
+
+    if (required <= 100 && required >= 0) {
+      setResult("requiredResult", formatNumber(required) + "%");
+      const resultEl = document.getElementById("achievableResult");
+      resultEl.textContent = "Achievable";
+      resultEl.className = "result-value positive";
+    } else if (required > 100) {
+      setResult("requiredResult", formatNumber(required) + "%");
+      const resultEl = document.getElementById("achievableResult");
+      resultEl.textContent = "Not Achievable";
+      resultEl.className = "result-value negative";
+    } else {
+      setResult("requiredResult", "0%");
+      const resultEl = document.getElementById("achievableResult");
+      resultEl.textContent = "Already achieved!";
+      resultEl.className = "result-value positive";
+    }
+
+    var _sf = () => { const r = document.getElementById("requiredScore"); return r ? "Required final exam score: " + r.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

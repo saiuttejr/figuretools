@@ -1,0 +1,173 @@
+---
+title: Electricity Bill Calculator
+metaTitle: "Electricity Bill Calculator - State-wise Bill Estimator | Toolsz"
+metaDescription: "Estimate your electricity bill based on units consumed, state tariff slabs, fixed charges, and electricity duty. Supports Delhi, Maharashtra, Karnataka, Tamil Nadu, UP, Gujarat."
+description: "Estimate your electricity bill with state-wise slab rates, fixed charges, and electricity duty for major Indian states."
+icon: ""
+lastUpdated: "2026-03-31"
+category: utility
+permalink: /utility/electricity-bill-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="unitsConsumed">Units Consumed (kWh)</label>
+    <input type="number" id="unitsConsumed" min="0" step="1" placeholder="Enter units consumed" required>
+    <span class="error-msg" id="unitsConsumedError"></span>
+</div>
+
+<div class="form-group">
+    <label for="stateSelect">State</label>
+    <select id="stateSelect" class="select-input">
+        <option value="delhi">Delhi (BSES)</option>
+        <option value="maharashtra">Maharashtra (MSEDCL)</option>
+        <option value="karnataka">Karnataka (BESCOM)</option>
+        <option value="tamilnadu">Tamil Nadu (TANGEDCO)</option>
+        <option value="up">Uttar Pradesh</option>
+        <option value="gujarat">Gujarat</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="categorySelect">Category</label>
+    <select id="categorySelect" class="select-input">
+        <option value="domestic">Domestic</option>
+        <option value="commercial">Commercial</option>
+    </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <div class="result-label">Energy Charges</div>
+        <div class="result-value" id="energyCharges">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Fixed Charges</div>
+        <div class="result-value" id="fixedCharges">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Electricity Duty (5%)</div>
+        <div class="result-value" id="elecDuty">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Total Bill</div>
+        <div class="result-value" id="totalBill">₹0</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Avg Rate per Unit</div>
+        <div class="result-value" id="avgRate">₹0</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Electricity Bills are Calculated</h2>
+<p>Electricity bills in India follow a slab-based tariff system. The per-unit rate increases as consumption rises. Your total bill includes energy charges, fixed charges, and electricity duty.</p>
+
+<div class="formula-box">
+    <p><strong>Energy Charges = Sum of (units in slab × slab rate)</strong></p>
+    <p><strong>Total Bill = Energy Charges + Fixed Charges + Electricity Duty (5%)</strong></p>
+    <p><strong>Avg Rate = Total Bill ÷ Units Consumed</strong></p>
+</div>
+
+<h2>Understanding the Slab System</h2>
+<p>Each state electricity board defines rate slabs. Lower consumption attracts lower per-unit rates. As you consume more units, higher slabs with higher rates apply incrementally. This progressive pricing encourages energy conservation.</p>
+
+<h2>Tips to Reduce Your Electricity Bill</h2>
+<ul>
+    <li>Switch to LED bulbs and BEE 5-star rated appliances</li>
+    <li>Use fans and natural ventilation when possible</li>
+    <li>Set AC temperature to 24°C or higher</li>
+    <li>Unplug devices when not in use</li>
+    <li>Consider solar panels for long-term savings</li>
+</ul>
+
+<h2>Disclaimer</h2>
+<p>The tariff rates used in this calculator are approximate and based on 2025-26 data. Actual rates vary by distribution company, connection type, and are revised periodically. Please check your state electricity board's website for the latest tariffs.</p>
+
+<h2>Related Calculators</h2>
+<ul>
+    <li><a href="/utility/rain-water-harvesting-calculator/">Rain Water Harvesting Calculator</a> — Estimate rainwater collection potential</li>
+    <li><a href="/utility/lpg-subsidy-calculator/">LPG Subsidy Calculator</a> — Check LPG cylinder costs and subsidy</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+const slabData = {
+    delhi: {
+        domestic: { slabs: [[200,3],[200,4.5],[400,6.5],[Infinity,8]], fixed: 25 },
+        commercial: { slabs: [[Infinity,9]], fixed: 100 }
+    },
+    maharashtra: {
+        domestic: { slabs: [[100,4],[200,8],[200,10],[Infinity,12]], fixed: 50 },
+        commercial: { slabs: [[Infinity,11]], fixed: 100 }
+    },
+    karnataka: {
+        domestic: { slabs: [[50,4],[50,5.5],[100,7],[Infinity,8.5]], fixed: 40 },
+        commercial: { slabs: [[Infinity,8.5]], fixed: 80 }
+    },
+    tamilnadu: {
+        domestic: { slabs: [[100,0],[100,2.5],[300,5],[Infinity,7]], fixed: 30 },
+        commercial: { slabs: [[Infinity,8]], fixed: 90 }
+    },
+    up: {
+        domestic: { slabs: [[150,4],[150,5],[200,6.5],[Infinity,7.5]], fixed: 40 },
+        commercial: { slabs: [[Infinity,8]], fixed: 80 }
+    },
+    gujarat: {
+        domestic: { slabs: [[50,3.5],[150,4.5],[300,5.5],[Infinity,6.5]], fixed: 35 },
+        commercial: { slabs: [[Infinity,7]], fixed: 75 }
+    }
+};
+
+function calculateEnergy(units, slabs) {
+    let remaining = units;
+    let charges = 0;
+    for (const [limit, rate] of slabs) {
+        const unitsInSlab = Math.min(remaining, limit);
+        charges += unitsInSlab * rate;
+        remaining -= unitsInSlab;
+        if (remaining <= 0) break;
+    }
+    return charges;
+}
+
+function calculate() {
+    const units = validateNum("unitsConsumed", "unitsConsumedError", "Please enter valid units consumed");
+    if (units === null) return;
+
+    const state = getVal("stateSelect");
+    const category = getVal("categorySelect");
+
+    const data = slabData[state][category];
+    const energy = calculateEnergy(units, data.slabs);
+    const fixed = data.fixed;
+    const subtotal = energy + fixed;
+    const duty = subtotal * 0.05;
+    const total = subtotal + duty;
+    const avg = units > 0 ? total / units : 0;
+
+    setResult("energyCharges", formatINR(energy));
+    setResult("fixedCharges", formatINR(fixed));
+    setResult("elecDuty", formatINR(duty));
+    setResult("totalBill", formatINR(total));
+    setResult("avgRate", formatINR(avg));
+
+    var _sf = () => { const bill = document.getElementById("totalBill"); return bill ? "Estimated electricity bill: " + bill.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    show("resultsSection");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

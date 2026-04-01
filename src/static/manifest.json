@@ -1,0 +1,16 @@
+{
+  "name": "figuretools.com — Free Online Calculators & Tools",
+  "short_name": "figuretools",
+  "description": "Free online calculators and tools for India — tax, EMI, SIP, GST, BMI and more.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#1a56db",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

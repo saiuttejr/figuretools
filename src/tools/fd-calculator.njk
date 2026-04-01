@@ -1,0 +1,134 @@
+---
+title: "FD Calculator"
+metaTitle: "Fixed Deposit Calculator – Calculate FD Maturity & Interest Online"
+metaDescription: "Free FD calculator to estimate maturity amount, interest earned and effective rate for any Indian bank fixed deposit with monthly, quarterly or yearly compounding."
+description: "Calculate fixed deposit maturity amount, interest earned and effective annual rate based on principal, rate, tenure and compounding frequency."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/fd-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="principal">Deposit Amount</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="principal" placeholder="e.g. 100000" min="1" step="1">
+  </div>
+  <span class="error-msg" id="principal-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="rate">Annual Interest Rate</label>
+  <div class="input-wrapper has-unit-right">
+    <input type="number" id="rate" placeholder="e.g. 7.1" min="0.1" max="15" step="0.01">
+    <span class="input-unit-right">%</span>
+  </div>
+  <span class="error-msg" id="rate-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="tenure">Tenure (Months)</label>
+  <input type="number" id="tenure" placeholder="e.g. 12" min="1" max="120" step="1">
+  <span class="error-msg" id="tenure-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="compounding">Compounding Frequency</label>
+  <select id="compounding">
+    <option value="4">Quarterly</option>
+    <option value="12">Monthly</option>
+    <option value="2">Half-Yearly</option>
+    <option value="1">Yearly</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Maturity Amount</span>
+    <span class="result-value" id="maturityAmount">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Interest Earned</span>
+    <span class="result-value" id="interestEarned">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Effective Annual Rate</span>
+    <span class="result-value" id="effectiveRate">—</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the FD Calculator</h2>
+<p>Enter your deposit amount, the annual interest rate offered by your bank, the tenure in months and the compounding frequency. Click <strong>Calculate</strong> to see your maturity amount, total interest earned and the effective annual rate after compounding.</p>
+
+<h2>What Is a Fixed Deposit?</h2>
+<p>A Fixed Deposit (FD) is one of the safest investment options in India. You deposit a lump sum with a bank or NBFC for a fixed period at a predetermined interest rate. At maturity you receive the principal plus accumulated interest. FDs are insured up to ₹5,00,000 per depositor per bank under DICGC.</p>
+
+<h2>FD Interest Formula</h2>
+<p>The maturity amount of a fixed deposit with compound interest is calculated as:</p>
+<p><strong>A = P × (1 + r/n)<sup>n×t</sup></strong></p>
+<ul>
+  <li><strong>P</strong> — Principal (deposit amount)</li>
+  <li><strong>r</strong> — Annual interest rate (decimal)</li>
+  <li><strong>n</strong> — Compounding frequency per year</li>
+  <li><strong>t</strong> — Tenure in years</li>
+</ul>
+<p>The effective annual rate accounts for compounding and is higher than the nominal rate when compounding is more frequent.</p>
+
+<h2>TDS on Fixed Deposits</h2>
+<p>Interest earned on FDs is fully taxable. Banks deduct TDS at 10% if total FD interest in a financial year exceeds ₹40,000 (₹50,000 for senior citizens). You can submit Form 15G/15H if your total income is below the taxable limit to avoid TDS. Use our <a href="/finance/tds-calculator/">TDS Calculator</a> to estimate the deduction.</p>
+
+<h2>Tips for Better FD Returns</h2>
+<ul>
+  <li>Compare rates across banks — small finance banks often offer 0.5–1% higher rates.</li>
+  <li>Senior citizens get an additional 0.25–0.50% on most bank FDs.</li>
+  <li>Consider a <a href="/finance/rd-calculator/">Recurring Deposit</a> if you want to invest monthly instead of a lump sum.</li>
+  <li>For equity-linked growth, compare with a <a href="/finance/sip-calculator/">SIP investment</a>.</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  if (!validateNum("principal", { min: 1, required: true })) return;
+  if (!validateNum("rate", { min: 0.1, max: 15, required: true })) return;
+  if (!validateNum("tenure", { min: 1, max: 120, required: true })) return;
+
+  const P = getNum("principal");
+  const annualRate = getNum("rate");
+  const tenureMonths = getNum("tenure");
+  const n = parseInt(getVal("compounding"));
+
+  const r = annualRate / 100;
+  const t = tenureMonths / 12;
+
+  const maturity = P * Math.pow(1 + r / n, n * t);
+  const interest = maturity - P;
+  const effectiveRate = (Math.pow(1 + r / n, n) - 1) * 100;
+
+  setResult("maturityAmount", formatCurrency(Math.round(maturity)));
+  setResult("interestEarned", formatCurrency(Math.round(interest)));
+  setResult("effectiveRate", formatNumber(effectiveRate, 2) + "%");
+
+  var _sf = () => { const mat = document.getElementById("maturity"); const interest = document.getElementById("totalInterest"); return mat && interest ? "Maturity amount: " + mat.textContent + ". Interest earned: " + interest.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

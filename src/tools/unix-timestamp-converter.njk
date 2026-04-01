@@ -1,0 +1,165 @@
+---
+title: Unix Timestamp Converter
+metaTitle: "Unix Timestamp Converter – Convert Epoch to Date and Date to Timestamp"
+metaDescription: "Convert Unix epoch timestamps to human-readable dates and vice versa. Supports IST, UTC, ISO 8601, and millisecond timestamps."
+description: "Convert Unix epoch timestamps to readable dates (IST & UTC) or convert any date and time to a Unix timestamp."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/unix-timestamp-converter/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="convMode">Conversion Mode</label>
+  <select id="convMode" class="select-input" onchange="toggleMode()">
+    <option value="toDate">Timestamp to Date</option>
+    <option value="toTimestamp">Date to Timestamp</option>
+  </select>
+</div>
+<div class="form-group" id="timestampGroup">
+  <label for="timestampInput">Unix Timestamp (seconds)</label>
+  <input type="number" id="timestampInput" placeholder="e.g. 1700000000">
+  <span class="error-msg" id="timestampInputError"></span>
+</div>
+<div class="form-group" id="dateGroup" style="display:none;">
+  <label for="dateInput">Date</label>
+  <input type="date" id="dateInput">
+  <span class="error-msg" id="dateInputError"></span>
+</div>
+<div class="form-group" id="timeGroup" style="display:none;">
+  <label for="timeInput">Time</label>
+  <input type="time" id="timeInput">
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label" id="primaryLabel">Date & Time (IST)</div>
+    <div class="result-value" id="primaryResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label" id="secondaryLabel">Date & Time (UTC)</div>
+    <div class="result-value" id="secondaryResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label" id="tertiaryLabel">Relative</div>
+    <div class="result-value" id="tertiaryResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label" id="extraLabel">Milliseconds</div>
+    <div class="result-value" id="extraResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Current Unix Timestamp</div>
+    <div class="result-value" id="currentTimestamp">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is a Unix Timestamp?</h2>
+<p>A Unix timestamp (also called epoch time) is the number of seconds that have elapsed since January 1, 1970, 00:00:00 UTC. It is widely used in programming, databases, and APIs to store and transmit date-time values as a single integer.</p>
+
+<div class="formula-box">
+  <strong>Timestamp → Date:</strong> new Date(timestamp × 1000)<br>
+  <strong>Date → Timestamp:</strong> Math.floor(date.getTime() / 1000)<br>
+  <strong>Epoch:</strong> January 1, 1970 00:00:00 UTC
+</div>
+
+<h2>The Y2K38 Problem</h2>
+<p>32-bit systems store timestamps as signed integers, which will overflow on January 19, 2038 at 03:14:07 UTC. This is similar to the Y2K bug. Modern 64-bit systems use 64-bit timestamps, which are safe for billions of years.</p>
+
+<h2>Seconds vs Milliseconds</h2>
+<p>Unix timestamps are traditionally in seconds, but JavaScript's <code>Date.getTime()</code> returns milliseconds. Many APIs use seconds (10 digits like 1700000000) while JavaScript uses milliseconds (13 digits). This tool accepts seconds and also shows the millisecond equivalent.</p>
+
+<h2>Related Tools</h2>
+<p>View dates in multiple formats with the <a href="/datetime/date-formatter/">Date Formatter</a>. Convert between time zones using the <a href="/datetime/time-zone-converter/">Time Zone Converter</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function toggleMode() {
+  var mode = document.getElementById("convMode").value;
+  if (mode === "toDate") {
+    document.getElementById("timestampGroup").style.display = "";
+    document.getElementById("dateGroup").style.display = "none";
+    document.getElementById("timeGroup").style.display = "none";
+  } else {
+    document.getElementById("timestampGroup").style.display = "none";
+    document.getElementById("dateGroup").style.display = "";
+    document.getElementById("timeGroup").style.display = "";
+  }
+}
+
+function calculate() {
+  var mode = document.getElementById("convMode").value;
+  var currentTs = Math.floor(Date.now() / 1000);
+  setResult("currentTimestamp", formatNumber(currentTs, 0));
+
+  if (mode === "toDate") {
+    var tsVal = document.getElementById("timestampInput").value;
+    if (!tsVal) { document.getElementById("timestampInputError").textContent = "Please enter a timestamp"; return; }
+    document.getElementById("timestampInputError").textContent = "";
+
+    var ts = parseInt(tsVal);
+    var d = new Date(ts * 1000);
+
+    var istOptions = { timeZone: "Asia/Kolkata", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true };
+    var utcOptions = { timeZone: "UTC", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true };
+
+    var istStr = d.toLocaleString("en-IN", istOptions);
+    var utcStr = d.toLocaleString("en-US", utcOptions);
+
+    var diffSec = currentTs - ts;
+    var relStr;
+    var absDiff = Math.abs(diffSec);
+    if (absDiff < 60) relStr = absDiff + " seconds " + (diffSec > 0 ? "ago" : "from now");
+    else if (absDiff < 3600) relStr = Math.floor(absDiff / 60) + " minutes " + (diffSec > 0 ? "ago" : "from now");
+    else if (absDiff < 86400) relStr = Math.floor(absDiff / 3600) + " hours " + (diffSec > 0 ? "ago" : "from now");
+    else relStr = Math.floor(absDiff / 86400) + " days " + (diffSec > 0 ? "ago" : "from now");
+
+    document.getElementById("primaryLabel").textContent = "Date & Time (IST)";
+    document.getElementById("secondaryLabel").textContent = "Date & Time (UTC)";
+    document.getElementById("tertiaryLabel").textContent = "Relative";
+    document.getElementById("extraLabel").textContent = "Milliseconds";
+
+    setResult("primaryResult", istStr);
+    setResult("secondaryResult", utcStr);
+    setResult("tertiaryResult", relStr);
+    setResult("extraResult", formatNumber(ts * 1000, 0));
+  } else {
+    var dateVal = document.getElementById("dateInput").value;
+    if (!dateVal) { document.getElementById("dateInputError").textContent = "Please select a date"; return; }
+    document.getElementById("dateInputError").textContent = "";
+
+    var timeVal = document.getElementById("timeInput").value || "00:00";
+    var d = new Date(dateVal + "T" + timeVal + ":00");
+    var ts = Math.floor(d.getTime() / 1000);
+    var iso = d.toISOString();
+
+    document.getElementById("primaryLabel").textContent = "Unix Timestamp (seconds)";
+    document.getElementById("secondaryLabel").textContent = "Milliseconds";
+    document.getElementById("tertiaryLabel").textContent = "ISO 8601";
+    document.getElementById("extraLabel").textContent = "Current Timestamp";
+
+    setResult("primaryResult", formatNumber(ts, 0));
+    setResult("secondaryResult", formatNumber(ts * 1000, 0));
+    setResult("tertiaryResult", iso);
+    setResult("extraResult", formatNumber(currentTs, 0));
+  }
+
+  show("resultsCard");
+  var _sf = () => { return "Timestamp converted."; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

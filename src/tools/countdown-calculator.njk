@@ -1,0 +1,136 @@
+---
+title: Countdown Calculator
+metaTitle: "Countdown Calculator – Days Until Any Date or Indian Festival"
+metaDescription: "Count days remaining until any target date. Quick picks for New Year, Diwali, Holi, Independence Day, and Christmas."
+description: "Find how many days, weeks, hours, and minutes are left until any date. Quick picks for New Year, Diwali 2026, Holi 2026, Independence Day, and Christmas."
+icon: ""
+lastUpdated: "2026-03-31"
+category: datetime
+permalink: /datetime/countdown-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="targetDate">Target Date</label>
+  <input type="date" id="targetDate" required>
+  <span class="error-msg" id="targetDateError"></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+  <button type="button" class="btn btn-sm" onclick="quickPick('2027-01-01')">New Year</button>
+  <button type="button" class="btn btn-sm" onclick="quickPick('2026-10-20')">Diwali 2026</button>
+  <button type="button" class="btn btn-sm" onclick="quickPick('2026-03-18')">Holi 2026</button>
+  <button type="button" class="btn btn-sm" onclick="quickPick('2026-08-15')">Independence Day</button>
+  <button type="button" class="btn btn-sm" onclick="quickPick('2026-12-25')">Christmas</button>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Days Remaining</div>
+    <div class="result-value" id="daysRemaining">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Breakdown</div>
+    <div class="result-value" id="breakdown">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Hours Remaining</div>
+    <div class="result-value" id="hoursRemaining">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Minutes Remaining</div>
+    <div class="result-value" id="minutesRemaining">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Is Weekend?</div>
+    <div class="result-value" id="isWeekend">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Day of Week</div>
+    <div class="result-value" id="targetDay">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How the Countdown Works</h2>
+<p>The countdown calculator computes the difference between today and your target date in days, then breaks it down into months, weeks, and days. It also shows the total in hours and minutes for a more granular view.</p>
+
+<div class="formula-box">
+  <strong>Days Remaining =</strong> ⌈(Target Date − Now) / 86,400,000⌉<br>
+  <strong>Hours =</strong> Days × 24<br>
+  <strong>Minutes =</strong> Days × 1,440
+</div>
+
+<h2>Quick Picks for Indian Festivals</h2>
+<p>The quick-pick buttons pre-fill popular dates. Diwali 2026 is expected around 20 October (exact date depends on the lunar calendar). Holi 2026 is around 18 March. Independence Day and Republic Day are fixed dates every year.</p>
+
+<h2>Past Dates</h2>
+<p>If the target date is in the past, the calculator shows how many days ago it was, so you can use this tool to look back as well as forward.</p>
+
+<h2>Related Tools</h2>
+<p>Calculate the exact duration between two dates with the <a href="/datetime/date-difference-calculator/">Date Difference Calculator</a>. Find your exact age with the <a href="/utility/age-calculator/">Age Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function quickPick(dateStr) {
+  document.getElementById("targetDate").value = dateStr;
+  calculate();
+}
+
+function calculate() {
+  var dateVal = document.getElementById("targetDate").value;
+  if (!dateVal) { document.getElementById("targetDateError").textContent = "Please select a target date"; return; }
+  document.getElementById("targetDateError").textContent = "";
+
+  var target = new Date(dateVal + "T00:00:00");
+  var now = new Date();
+  now.setHours(0,0,0,0);
+
+  var diffMs = target - now;
+  var diffDays = Math.ceil(diffMs / 86400000);
+  var isPast = diffDays < 0;
+  var absDays = Math.abs(diffDays);
+
+  var dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var dow = target.getDay();
+  var isWeekend = dow === 0 || dow === 6;
+
+  // Breakdown into months, weeks, remaining days
+  var months = Math.floor(absDays / 30);
+  var weeks = Math.floor((absDays % 30) / 7);
+  var days = absDays % 7;
+  var parts = [];
+  if (months > 0) parts.push(months + (months === 1 ? " month" : " months"));
+  if (weeks > 0) parts.push(weeks + (weeks === 1 ? " week" : " weeks"));
+  if (days > 0 || parts.length === 0) parts.push(days + (days === 1 ? " day" : " days"));
+
+  if (isPast) {
+    setResult("daysRemaining", absDays + " days ago");
+  } else if (diffDays === 0) {
+    setResult("daysRemaining", "Today!");
+  } else {
+    setResult("daysRemaining", formatNumber(diffDays, 0) + " days");
+  }
+
+  setResult("breakdown", parts.join(", "));
+  setResult("hoursRemaining", formatNumber(absDays * 24, 0));
+  setResult("minutesRemaining", formatNumber(absDays * 1440, 0));
+  setResult("isWeekend", isWeekend ? "Yes (" + dayNames[dow] + ")" : "No");
+  setResult("targetDay", dayNames[dow]);
+
+  show("resultsCard");
+  var _sf = () => { const r = document.getElementById("countdownResult"); return r ? r.textContent : ""; };
+  setResult("resultSummary", _sf());
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

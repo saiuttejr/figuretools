@@ -1,0 +1,111 @@
+---
+title: "CAGR Calculator"
+metaTitle: "CAGR Calculator – Compound Annual Growth Rate | Toolsz"
+metaDescription: "Calculate Compound Annual Growth Rate (CAGR) for your investments. Find annualised returns, absolute growth, and compare investment performance easily."
+description: "Calculate the Compound Annual Growth Rate (CAGR) of your investments. Know how your money has grown on an annualised basis."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/cagr-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="beginValue">Beginning Value</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="beginValue" placeholder="e.g. 100000" min="1">
+  </div>
+  <span class="error-msg" id="beginValue-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="endValue">Ending Value</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="endValue" placeholder="e.g. 250000" min="1">
+  </div>
+  <span class="error-msg" id="endValue-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="years">Number of Years</label>
+  <div class="input-wrapper">
+    <input type="number" id="years" placeholder="e.g. 5" min="1" max="100" step="0.1">
+  </div>
+  <span class="error-msg" id="years-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">CAGR</span>
+    <span class="result-value" id="cagrResult">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Absolute Return</span>
+    <span class="result-value" id="absoluteReturn">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Growth</span>
+    <span class="result-value" id="totalGrowth">—</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is CAGR?</h2>
+<p>Compound Annual Growth Rate (CAGR) is the annualised rate of return that an investment would have needed to grow from its beginning value to its ending value over a given time period, assuming profits were reinvested each year. Unlike simple average returns, CAGR smooths out the volatility of year-to-year growth to give you a single, comparable figure.</p>
+<p>The formula is: <strong>CAGR = (Ending Value / Beginning Value)<sup>(1/Years)</sup> – 1</strong></p>
+
+<h2>CAGR vs Absolute Returns</h2>
+<p>Absolute return simply tells you the total percentage gain or loss. If you invested ₹1,00,000 and got back ₹2,50,000, your absolute return is 150%. But this doesn't tell you <em>when</em> that return was earned. CAGR brings the time dimension in — a 150% return over 5 years is a CAGR of about 20.11%, while over 10 years it's about 9.60%. This makes CAGR ideal for comparing investments held for different durations.</p>
+
+<h2>Historical CAGR of Nifty 50</h2>
+<p>The Nifty 50 index has delivered a CAGR of approximately 11–13% over 20+ year periods, though individual decades have varied widely. From 2003-2023, Nifty 50 delivered roughly a 14% CAGR. Remember, past performance does not guarantee future returns, but long-term equity investing has historically beaten inflation in India.</p>
+
+<h2>When to Use CAGR</h2>
+<p>Use CAGR to evaluate the performance of mutual funds, stocks, real estate, or any investment. It's especially useful when comparing two investments held for different time periods. For ongoing investments like SIPs, consider using our <a href="/finance/sip-calculator/">SIP Calculator</a> or <a href="/finance/compound-interest-calculator/">Compound Interest Calculator</a> instead.</p>
+
+<h2>Limitations of CAGR</h2>
+<p>CAGR doesn't capture risk or volatility — two investments with the same CAGR could have very different risk profiles. It also assumes a single lump-sum investment and doesn't account for additional contributions or withdrawals. For a more complete picture, pair CAGR analysis with our <a href="/finance/lumpsum-calculator/">Lumpsum Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  const v1 = validateNum("beginValue", { min: 1, required: true });
+  const v2 = validateNum("endValue", { min: 1, required: true });
+  const v3 = validateNum("years", { min: 0.1, max: 100, required: true });
+  if (!v1 || !v2 || !v3) return;
+
+  const beginValue = getNum("beginValue");
+  const endValue = getNum("endValue");
+  const years = getNum("years");
+
+  const cagr = (Math.pow(endValue / beginValue, 1 / years) - 1) * 100;
+  const absoluteReturn = ((endValue - beginValue) / beginValue) * 100;
+  const totalGrowth = endValue - beginValue;
+
+  setResult("cagrResult", formatNumber(cagr, 2) + "%");
+  setResult("absoluteReturn", formatNumber(absoluteReturn, 2) + "%");
+  setResult("totalGrowth", formatCurrency(totalGrowth));
+
+  var _sf = () => { const r = document.getElementById("cagrResult"); return r ? "Your investment grew at " + r.textContent + " per year." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

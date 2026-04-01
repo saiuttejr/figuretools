@@ -1,0 +1,196 @@
+---
+title: "Retirement Date Calculator"
+metaTitle: "Retirement Date Calculator – Know Your Retirement Date | Toolsz"
+metaDescription: "Calculate your exact retirement date based on your date of birth and employment type in India. Find years, months and days remaining until retirement."
+description: "Find your exact retirement date based on your date of birth and employment type. See years, months and days remaining until you retire."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/retirement-date-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="dob">Date of Birth</label>
+  <input type="date" id="dob">
+  <span class="error-msg" id="dob-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="employmentType">Employment Type</label>
+  <select id="employmentType">
+    <option value="central60">Central Government (60 years)</option>
+    <option value="state60">State Government (60 years)</option>
+    <option value="judiciary62">Judiciary (62 years)</option>
+    <option value="private58">Private Sector (58 years)</option>
+    <option value="custom">Custom Retirement Age</option>
+  </select>
+</div>
+
+<div class="form-group" id="customAgeGroup" style="display:none;">
+  <label for="customAge">Custom Retirement Age</label>
+  <div class="input-wrapper">
+    <input type="number" id="customAge" placeholder="e.g. 65" min="30" max="100">
+  </div>
+  <span class="error-msg" id="customAge-error"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Retirement Date</span>
+    <span class="result-value" id="retirementDate">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Years Remaining</span>
+    <span class="result-value" id="yearsRemaining">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Months Remaining</span>
+    <span class="result-value" id="monthsRemaining">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Days Remaining</span>
+    <span class="result-value" id="daysRemaining">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Service Days from Today</span>
+    <span class="result-value" id="totalServiceDays">—</span>
+  </div>
+</div>
+<p class="result-note" id="retirementNote" style="margin-top:1rem;font-size:0.9rem;color:var(--color-text-muted);"></p>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Retirement Ages in India</h2>
+<p>Retirement age in India varies by employment type. Central Government employees retire at 60 years (raised from 58 in 1998). State Government employees also typically retire at 60, though some states vary. High Court and Supreme Court judges retire at 62 and 65 respectively. Private sector companies usually set retirement at 58-60 years, though there's no universal mandate.</p>
+
+<h2>Government vs Private Sector Retirement</h2>
+<p>Government employees enjoy defined benefit pensions (under the old pension scheme, OPS) or contribute to the National Pension System (NPS). They also receive gratuity, leave encashment, and provident fund payouts at retirement. Private sector employees should actively plan their retirement corpus using tools like our <a href="/finance/sip-calculator/">SIP Calculator</a>, <a href="/finance/epf-calculator/">EPF Calculator</a>, and <a href="/finance/nps-calculator/">NPS Calculator</a>.</p>
+
+<h2>Early Retirement (FIRE)</h2>
+<p>The FIRE (Financial Independence, Retire Early) movement has gained popularity in India. To retire early, you need a corpus that generates enough passive income to cover expenses. A common rule: accumulate 25-30× your annual expenses. If your annual expenses are ₹12 lakh, you need ₹3-3.6 crore. Use our <a href="/finance/swp-calculator/">SWP Calculator</a> to plan withdrawal from your retirement corpus, and the <a href="/finance/inflation-calculator/">Inflation Calculator</a> to account for rising costs.</p>
+
+<h2>Planning for Retirement</h2>
+<p>Regardless of your retirement age, start investing early. The power of compounding means even small monthly investments can grow significantly over 20-30 years. Calculate your EPF accumulation with our <a href="/finance/epf-calculator/">EPF Calculator</a>, estimate your post-retirement income needs, and build additional wealth through SIPs. Use our <a href="/utility/age-calculator/">Age Calculator</a> to know your exact current age.</p>
+
+<h2>How Retirement Date is Calculated</h2>
+<p>For government employees, retirement typically occurs on the last day of the month in which they turn the retirement age. For private sector employees, the retirement date is usually their birthday on which they turn 58/60. This calculator uses the birthday method — your retirement date is set to the date you turn the specified retirement age.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var empSelect = document.getElementById("employmentType");
+var customGroup = document.getElementById("customAgeGroup");
+
+empSelect.addEventListener("change", function() {
+  if (empSelect.value === "custom") {
+    customGroup.style.display = "";
+  } else {
+    customGroup.style.display = "none";
+  }
+});
+
+function calculate() {
+  var dobInput = document.getElementById("dob");
+  if (!dobInput.value) {
+    document.getElementById("dob-error").textContent = "Please enter your date of birth.";
+    return;
+  }
+  document.getElementById("dob-error").textContent = "";
+
+  var empType = getVal("employmentType");
+  var retirementAge;
+
+  if (empType === "central60" || empType === "state60") {
+    retirementAge = 60;
+  } else if (empType === "judiciary62") {
+    retirementAge = 62;
+  } else if (empType === "private58") {
+    retirementAge = 58;
+  } else {
+    var vc = validateNum("customAge", { min: 30, max: 100, required: true });
+    if (!vc) return;
+    retirementAge = getNum("customAge");
+  }
+
+  var dob = new Date(dobInput.value);
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (dob >= today) {
+    document.getElementById("dob-error").textContent = "Date of birth must be in the past.";
+    return;
+  }
+
+  var retirementDate = new Date(dob);
+  retirementDate.setFullYear(dob.getFullYear() + retirementAge);
+
+  if (retirementDate <= today) {
+    setResult("retirementDate", formatDate(retirementDate));
+    setResult("yearsRemaining", "0");
+    setResult("monthsRemaining", "0");
+    setResult("daysRemaining", "0");
+    setResult("totalServiceDays", "0");
+    document.getElementById("retirementNote").textContent =
+      "You have already crossed the retirement age of " + retirementAge + " years. Congratulations on your service!";
+    var _sf = () => { const rd = document.getElementById("retirementDate"); return rd ? "Your retirement date: " + rd.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    show("results");
+    show("shareBar");
+    scrollToResults();
+    return;
+  }
+
+  var diffMs = retirementDate.getTime() - today.getTime();
+  var totalDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+  var years = retirementDate.getFullYear() - today.getFullYear();
+  var months = retirementDate.getMonth() - today.getMonth();
+  var days = retirementDate.getDate() - today.getDate();
+
+  if (days < 0) {
+    months--;
+    var prevMonth = new Date(retirementDate.getFullYear(), retirementDate.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  var totalMonths = years * 12 + months;
+
+  setResult("retirementDate", formatDate(retirementDate));
+  setResult("yearsRemaining", years + "y " + months + "m " + days + "d");
+  setResult("monthsRemaining", formatNumber(totalMonths, 0));
+  setResult("daysRemaining", formatNumber(totalDays, 0));
+  setResult("totalServiceDays", formatNumber(totalDays, 0));
+
+  var ageNow = today.getFullYear() - dob.getFullYear();
+  var m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) ageNow--;
+
+  document.getElementById("retirementNote").textContent =
+    "You are currently " + ageNow + " years old. You will retire at " + retirementAge +
+    " on " + formatDate(retirementDate) + ". That's " + formatNumber(totalDays, 0) + " days from today.";
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+function formatDate(d) {
+  var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

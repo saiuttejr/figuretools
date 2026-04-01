@@ -1,0 +1,146 @@
+---
+title: "Energy Converter"
+metaTitle: "Energy Converter — Joules, Calories, kWh, BTU & More | Free Online Tool"
+metaDescription: "Convert between joules, calories, kilocalories, kWh, BTU, electron volts, and more. Understand energy in electricity billing, food, and physics."
+description: "Convert energy units including joules, kilojoules, calories, kilocalories, kWh, BTU, eV, watt-hours, and foot-pounds."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/energy-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="energyValue">Energy Value</label>
+  <input type="number" id="energyValue" step="any" min="0" placeholder="e.g. 100" required>
+  <div class="error-message" id="energyValueError"></div>
+</div>
+<div class="form-group">
+  <label for="fromUnit">From Unit</label>
+  <select id="fromUnit">
+    <option value="J">Joule (J)</option>
+    <option value="kJ">Kilojoule (kJ)</option>
+    <option value="MJ">Megajoule (MJ)</option>
+    <option value="cal">Calorie (cal)</option>
+    <option value="kcal" selected>Kilocalorie / Food Calorie (kcal)</option>
+    <option value="Wh">Watt-hour (Wh)</option>
+    <option value="kWh">Kilowatt-hour (kWh)</option>
+    <option value="BTU">British Thermal Unit (BTU)</option>
+    <option value="eV">Electron Volt (eV)</option>
+    <option value="ft_lb">Foot-pound (ft·lb)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="toUnit">To Unit</label>
+  <select id="toUnit">
+    <option value="J" selected>Joule (J)</option>
+    <option value="kJ">Kilojoule (kJ)</option>
+    <option value="MJ">Megajoule (MJ)</option>
+    <option value="cal">Calorie (cal)</option>
+    <option value="kcal">Kilocalorie / Food Calorie (kcal)</option>
+    <option value="Wh">Watt-hour (Wh)</option>
+    <option value="kWh">Kilowatt-hour (kWh)</option>
+    <option value="BTU">British Thermal Unit (BTU)</option>
+    <option value="eV">Electron Volt (eV)</option>
+    <option value="ft_lb">Foot-pound (ft·lb)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label" id="convLabel">Converted Energy</div>
+    <div class="result-value" id="convResult">—</div>
+    <div class="result-note" id="convFormula"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Energy Conversion Works</h2>
+<p>All energy units convert through the <strong>joule (J)</strong>, the SI unit of energy. Each unit has a factor representing how many joules it equals. Formula: <code>result = value × (fromFactor / toFactor)</code>.</p>
+<ul>
+  <li>1 calorie = 4.184 joules (thermochemical)</li>
+  <li>1 kilocalorie (food Calorie) = 4,184 joules</li>
+  <li>1 kWh = 3,600,000 joules</li>
+  <li>1 BTU ≈ 1,055.06 joules</li>
+</ul>
+
+<h2>Energy in Electricity Billing (India)</h2>
+<p>Indian electricity boards charge per <strong>kWh (unit)</strong>. One "unit" of electricity = 1 kilowatt-hour = the energy consumed by a 1,000-watt appliance running for 1 hour.</p>
+<table>
+  <thead><tr><th>Appliance</th><th>Wattage</th><th>Daily Use (hrs)</th><th>Monthly kWh</th></tr></thead>
+  <tbody>
+    <tr><td>LED Bulb</td><td>10 W</td><td>8</td><td>2.4</td></tr>
+    <tr><td>Ceiling Fan</td><td>75 W</td><td>12</td><td>27</td></tr>
+    <tr><td>Refrigerator</td><td>150 W</td><td>24</td><td>108</td></tr>
+    <tr><td>AC (1.5 ton)</td><td>1,500 W</td><td>8</td><td>360</td></tr>
+    <tr><td>Washing Machine</td><td>500 W</td><td>1</td><td>15</td></tr>
+    <tr><td>Geyser</td><td>2,000 W</td><td>0.5</td><td>30</td></tr>
+  </tbody>
+</table>
+<p>Typical domestic electricity rate in India: ₹3–₹8 per kWh (varies by state and slab).</p>
+
+<h2>Food Calories vs Physics Calories</h2>
+<p>The "Calorie" on food labels is actually a <strong>kilocalorie (kcal)</strong>. 1 food Calorie = 1,000 physics calories = 4,184 joules. A typical Indian thali provides about 600–800 kcal, while daily requirement is about 2,000 kcal for adults.</p>
+
+<h2>Related Converters</h2>
+<p>For temperature changes related to energy, use the <a href="/converters/temperature-converter/">Temperature Converter</a>. For data and computing energy, check the <a href="/converters/data-storage-converter/">Data Storage Converter</a>. Calculate your electricity cost savings with the <a href="/finance/emi-calculator/">EMI Calculator</a> for solar panel financing.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var energyFactors = {
+  J: 1, kJ: 1000, MJ: 1000000,
+  cal: 4.184, kcal: 4184,
+  Wh: 3600, kWh: 3600000,
+  BTU: 1055.06, eV: 1.60218e-19, ft_lb: 1.35582
+};
+
+var energyLabels = {
+  J: "J", kJ: "kJ", MJ: "MJ",
+  cal: "cal", kcal: "kcal",
+  Wh: "Wh", kWh: "kWh",
+  BTU: "BTU", eV: "eV", ft_lb: "ft·lb"
+};
+
+function calculate() {
+  if (!validateNum("energyValue", { required: true, min: 0 })) return;
+  var value = getNum("energyValue");
+  var from = getVal("fromUnit");
+  var to = getVal("toUnit");
+  var joules = value * energyFactors[from];
+  var result = joules / energyFactors[to];
+
+  var decimals;
+  if (Math.abs(result) < 1e-10) decimals = 2;
+  else if (Math.abs(result) < 0.001) decimals = 8;
+  else if (Math.abs(result) < 1) decimals = 6;
+  else if (result > 1e10) decimals = 2;
+  else decimals = 4;
+
+  var resultStr;
+  if (result > 1e12 || (result > 0 && result < 1e-6)) {
+    resultStr = result.toExponential(4);
+  } else {
+    resultStr = formatNumber(result, decimals);
+  }
+
+  setResult("convResult", formatNumber(value, 4) + " " + energyLabels[from] + " = " + resultStr + " " + energyLabels[to]);
+  setResult("convFormula", "Converted via base unit (joules): " + (joules > 1e12 || (joules > 0 && joules < 1e-6) ? joules.toExponential(4) : formatNumber(joules, 4)) + " J");
+  var _sf = () => { const r = document.getElementById("convertedValue"); return r ? "Converted energy: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.njk" %}
+
+{% set isToolPage = true %}
+{% set thisCat = categories | findCategory(category) %}
+{# Resolve extra tool data (faqs, keywords, badge, subcategory) from tools.json #}
+{% set toolData = null %}
+{% for t in tools %}
+  {% if t.slug == page.fileSlug %}{% set toolData = t %}{% endif %}
+{% endfor %}
+{% set slug = page.fileSlug %}
+{% set toolFaqs = toolData.faqs if toolData else [] %}
+
+{% block seoSchema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "{{ title }}",
+  "url": "{{ site.siteUrl }}/{{ category }}/{{ slug }}/",
+  "description": "{{ description }}",
+  "applicationCategory": "CalculatorApplication",
+  "operatingSystem": "All",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "inLanguage": "en-IN",
+  "dateModified": "{{ lastUpdated }}"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site.siteUrl }}/" },
+    { "@type": "ListItem", "position": 2, "name": "{{ thisCat.label if thisCat else (category | capitalize) }}", "item": "{{ site.siteUrl }}/{{ category }}/" },
+    { "@type": "ListItem", "position": 3, "name": "{{ title }}" }
+  ]
+}
+</script>
+{% if toolFaqs and toolFaqs | length %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for faq in toolFaqs %}
+    {
+      "@type": "Question",
+      "name": "{{ faq.q }}",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "{{ faq.a }}"
+      }
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/{{ category }}/">{{ thisCat.label if thisCat else (category | capitalize) }}</a></li>
+    <li aria-current="page">{{ title }}</li>
+  </ol>
+</nav>
+<div class="tool-layout" data-category="{{ category }}">
+  <article class="tool-main-col">
+    <div class="tool-header">
+      <span class="category-label">{% if thisCat and thisCat.icon %}{{ thisCat.icon | safe }} {% endif %}{{ thisCat.tagline if thisCat else (category | upper) }}</span>
+      <h1>{{ title }}</h1>
+      <p class="tool-description">{{ description }}</p>
+      {% if toolData and toolData.badge %}<span class="badge badge-hot">{{ toolData.badge }}</span>{% endif %}
+      <span class="tool-verified-badge">✓ Runs in your browser{% if lastUpdated %} · Updated {{ lastUpdated }}{% endif %}</span>
+    </div>
+
+    <div class="tool-body">
+      <div class="tool-form-col">
+        <section class="tool-calculator" id="calculator">
+          <form class="calc-form" id="calcForm" onsubmit="return false;">
+            {% block toolInputs %}{% endblock %}
+            <button type="button" class="btn btn-primary" id="calculateBtn">{{ toolData.ctaLabel if toolData and toolData.ctaLabel else "Calculate" }}</button>
+            <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="tool-results-col">
+        <div class="calc-results" id="results" aria-live="polite" tabindex="-1" {% if toolData and toolData.defaults %}data-has-defaults="true"{% endif %}>
+          <div class="results-placeholder" id="resultsPlaceholder">
+            <p>Enter values and click <strong>{{ toolData.ctaLabel if toolData and toolData.ctaLabel else "Calculate" }}</strong> to see results</p>
+          </div>
+          <div class="results-content hidden" id="resultsContent">
+            <p class="result-summary" id="resultSummary"></p>
+            {% block toolResults %}{% endblock %}
+          </div>
+        </div>
+
+        <div class="share-bar hidden" id="shareBar">
+          <button class="btn btn-secondary btn-sm" id="copyLinkBtn" title="Copy shareable link">Copy Link</button>
+          <a class="btn btn-primary btn-sm" id="whatsappBtn" target="_blank" rel="noopener" title="Share on WhatsApp">↗ Share</a>
+        </div>
+      </div>
+    </div>
+
+    {% block toolExtra %}{% endblock %}
+
+    <div class="tool-info-bar">
+      <div class="info-tabs" role="tablist">
+        <button class="info-tab active" role="tab" aria-selected="true" data-panel="panelRelated">Related Tools</button>
+        <button class="info-tab" role="tab" aria-selected="false" data-panel="panelAbout">About</button>
+        <button class="info-tab" role="tab" aria-selected="false" data-panel="panelFormula">Formula</button>
+      </div>
+      <div class="info-panels">
+        <div class="info-panel active" id="panelRelated" role="tabpanel">
+          {% set relatedShown = 0 %}
+          <div class="related-tools-grid">
+          {%- for tool in tools -%}
+            {%- if tool.category == category and tool.slug != slug and relatedShown < 5 -%}
+            <a href="/{{ tool.category }}/{{ tool.slug }}/" class="related-tool-link">
+              <span>{{ tool.shortTitle }}<small>{{ tool.categoryLabel }}</small></span>
+            </a>
+            {% set relatedShown = relatedShown + 1 %}
+            {%- endif -%}
+          {%- endfor -%}
+          </div>
+        </div>
+        <div class="info-panel" id="panelAbout" role="tabpanel">
+          {% block toolSidebar %}
+          <p>{{ description }}</p>
+          {% if lastUpdated %}
+          <span class="badge badge-success">Updated: {{ lastUpdated }}</span>
+          {% endif %}
+          {% endblock %}
+        </div>
+        <div class="info-panel" id="panelFormula" role="tabpanel">
+          {% block toolFormula %}
+          <p class="text-muted">No formula reference available for this tool.</p>
+          {% endblock %}
+        </div>
+      </div>
+    </div>
+
+    <section class="tool-content">
+      {% block toolContent %}{% endblock %}
+
+      {% if toolFaqs and toolFaqs | length %}
+      <h2>Frequently Asked Questions</h2>
+      <div class="tool-faqs">
+        {% for faq in toolFaqs %}
+        <details>
+          <summary>{{ faq.q }}</summary>
+          <p>{{ faq.a }}</p>
+        </details>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+  </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/utils.js"></script>
+<script>initInfoTabs();</script>
+{% if toolData and toolData.defaults %}<script>var toolDefaults = {{ toolData.defaults | dump | safe }};</script>{% endif %}
+{% block toolScript %}{% endblock %}
+{% endblock %}

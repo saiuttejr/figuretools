@@ -1,0 +1,154 @@
+---
+title: "HRA Exemption Calculator"
+metaTitle: "HRA Exemption Calculator — Tax Exemption | figuretools.com"
+metaDescription: "Free HRA exemption calculator for salaried employees in India. Uses the min-of-three rule for metro and non-metro cities with full breakup shown."
+description: "Calculate your HRA tax exemption using the min-of-three rule. Supports metro and non-metro cities with full breakup."
+icon: ""
+lastUpdated: "2026-03-30"
+category: finance
+permalink: /finance/hra-calculator/
+---
+{% extends "tool.njk" %}
+{% block toolInputs %}
+<div class="form-group">
+  <label for="basicAnnual">Annual Basic Salary</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="basicAnnual" placeholder="e.g. 600000" min="0" step="1000">
+  </div>
+  <span class="error-msg" id="basicAnnual-error"></span>
+</div>
+<div class="form-group">
+  <label for="hraReceived">HRA Received (Annual)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="hraReceived" placeholder="e.g. 300000" min="0" step="1000">
+  </div>
+  <span class="error-msg" id="hraReceived-error"></span>
+</div>
+<div class="form-group">
+  <label for="rentPaid">Total Rent Paid (Annual)</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="rentPaid" placeholder="e.g. 240000" min="0" step="1000">
+  </div>
+  <span class="error-msg" id="rentPaid-error"></span>
+</div>
+<div class="form-group">
+  <label for="isMetro">City Type</label>
+  <select id="isMetro">
+    <option value="metro">Metro (Delhi, Mumbai, Chennai, Kolkata)</option>
+    <option value="non-metro">Non-Metro</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label">HRA Exemption (Tax-Free)</div>
+    <div class="result-value positive" id="hraExemption">—</div>
+    <div class="result-note" id="hraNote"></div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Taxable HRA</div>
+    <div class="result-value" id="taxableHRA">—</div>
+    <div class="result-note">HRA received − Exemption</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Monthly Tax Saving (approx)</div>
+    <div class="result-value positive" id="monthlySaving">—</div>
+    <div class="result-note">At 30% slab rate</div>
+  </div>
+</div>
+
+<div style="margin-top:1.5rem;">
+  <h3 style="font-size:0.9375rem;font-weight:600;margin-bottom:0.75rem;">Min-of-Three Rule Breakdown</h3>
+  <table class="comparison-table">
+    <thead><tr><th>Rule</th><th>Amount</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>A. Actual HRA received</td><td id="ruleA">—</td><td id="ruleA_flag"></td></tr>
+      <tr><td id="ruleBLabel">B. 50%/40% of Basic Salary</td><td id="ruleB">—</td><td id="ruleB_flag"></td></tr>
+      <tr><td>C. Rent Paid − 10% of Basic</td><td id="ruleC">—</td><td id="ruleC_flag"></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Use the HRA Calculator</h2>
+<p>Enter your annual basic salary, HRA received from employer, total annual rent paid, and select your city type (metro or non-metro). The calculator applies the min-of-three rule and shows your exact HRA exemption amount.</p>
+
+<h2>What is HRA Exemption?</h2>
+<p>House Rent Allowance (HRA) is a component of salary given to employees for accommodation expenses. Under Section 10(13A) of the Income Tax Act, a portion of HRA is exempt from tax if you are paying rent. The exemption is the minimum of three calculated values — this is known as the "min-of-three rule".</p>
+
+<h2>Min-of-Three Rule</h2>
+<div class="formula-box">HRA Exemption = Minimum of:
+  A. Actual HRA received from employer
+  B. 50% of Basic Salary (Metro) or 40% of Basic Salary (Non-Metro)
+  C. Rent Paid − 10% of Basic Salary</div>
+<p>Metro cities are Delhi, Mumbai, Chennai, and Kolkata. All other cities get the 40% rate.</p>
+
+<h2>Important Points</h2>
+<ul>
+  <li>You must actually pay rent to claim HRA exemption — merely receiving HRA is not enough</li>
+  <li>If rent paid exceeds ₹1,00,000 per year, you must provide your landlord's PAN</li>
+  <li>HRA exemption is only available under the Old Tax Regime. The New Regime does not allow this deduction</li>
+  <li>If you live in your own house or don't pay rent, the entire HRA is taxable</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+document.getElementById("calculateBtn").addEventListener("click", () => {
+  const bOk = validateNum("basicAnnual", { min: 0, required: true });
+  const hOk = validateNum("hraReceived", { min: 0, required: true });
+  const rOk = validateNum("rentPaid", { min: 0, required: true });
+  if (!bOk || !hOk || !rOk) return;
+
+  const basic = getNum("basicAnnual");
+  const hra = getNum("hraReceived");
+  const rent = getNum("rentPaid");
+  const isMetro = getVal("isMetro") === "metro";
+
+  const ruleA = hra;
+  const ruleB = (isMetro ? 0.50 : 0.40) * basic;
+  const ruleC = Math.max(0, rent - 0.10 * basic);
+
+  const exemption = Math.min(ruleA, ruleB, ruleC);
+  const taxableHRA = Math.max(0, hra - exemption);
+  const monthlySaving = Math.round(exemption * 0.30 / 12);
+
+  // Determine which rule is the minimum
+  const minVal = exemption;
+
+  setResult("hraExemption", formatCurrency(Math.round(exemption)));
+  setResult("hraNote", "Minimum of the three values below");
+  setResult("taxableHRA", formatCurrency(Math.round(taxableHRA)));
+  setResult("monthlySaving", formatCurrency(monthlySaving));
+
+  setResult("ruleA", formatCurrency(Math.round(ruleA)));
+  setResult("ruleBLabel", "B. " + (isMetro ? "50%" : "40%") + " of Basic Salary");
+  setResult("ruleB", formatCurrency(Math.round(ruleB)));
+  setResult("ruleC", formatCurrency(Math.round(ruleC)));
+
+  // Flag the winning (minimum) rule
+  setResult("ruleA_flag", ruleA === minVal ? "← Minimum" : "");
+  setResult("ruleB_flag", ruleB === minVal && ruleA !== minVal ? "← Minimum" : "");
+  setResult("ruleC_flag", ruleC === minVal && ruleA !== minVal && ruleB !== minVal ? "← Minimum" : "");
+
+  var _sf = () => { const ex = document.getElementById("hraExemption"); return ex ? "Maximum HRA exemption: " + ex.textContent + " per year." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+});
+
+if (restoreFromURL("calcForm")) {
+  document.getElementById("calculateBtn").click();
+}
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

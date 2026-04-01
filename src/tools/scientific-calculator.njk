@@ -1,0 +1,192 @@
+---
+title: Scientific Calculator
+metaTitle: Scientific Calculator - Trigonometry, Logarithms, Powers | Free Online Tool
+metaDescription: Free online scientific calculator with sin, cos, tan, log, ln, square root, exponents, and more. Evaluate complex math expressions instantly.
+description: Evaluate complex mathematical expressions with trigonometric, logarithmic, power, and factorial functions.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/scientific-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="expression">Expression</label>
+    <input type="text" id="expression" class="text-input" placeholder="e.g. sin(45) + log(100)" style="font-size:1.2rem;">
+    <span class="error-msg" id="expressionError"></span>
+</div>
+<div class="sci-btn-grid" id="sciButtons">
+    <button type="button" class="sci-btn" data-val="sin(">sin</button>
+    <button type="button" class="sci-btn" data-val="cos(">cos</button>
+    <button type="button" class="sci-btn" data-val="tan(">tan</button>
+    <button type="button" class="sci-btn" data-val="π">π</button>
+    <button type="button" class="sci-btn" data-val="e">e</button>
+
+    <button type="button" class="sci-btn" data-val="log(">log</button>
+    <button type="button" class="sci-btn" data-val="ln(">ln</button>
+    <button type="button" class="sci-btn" data-val="√(">√</button>
+    <button type="button" class="sci-btn" data-val="^2">x²</button>
+    <button type="button" class="sci-btn" data-val="^">xⁿ</button>
+
+    <button type="button" class="sci-btn" data-val="(">(</button>
+    <button type="button" class="sci-btn" data-val=")">)</button>
+    <button type="button" class="sci-btn" data-val="!">!</button>
+    <button type="button" class="sci-btn" data-val="^">^</button>
+    <button type="button" class="sci-btn" data-val="%">%</button>
+
+    <button type="button" class="sci-btn" data-val="7">7</button>
+    <button type="button" class="sci-btn" data-val="8">8</button>
+    <button type="button" class="sci-btn" data-val="9">9</button>
+    <button type="button" class="sci-btn" data-val="/">÷</button>
+    <button type="button" class="sci-btn" data-action="backspace">←</button>
+
+    <button type="button" class="sci-btn" data-val="4">4</button>
+    <button type="button" class="sci-btn" data-val="5">5</button>
+    <button type="button" class="sci-btn" data-val="6">6</button>
+    <button type="button" class="sci-btn" data-val="*">×</button>
+    <button type="button" class="sci-btn" data-action="clear">C</button>
+
+    <button type="button" class="sci-btn" data-val="1">1</button>
+    <button type="button" class="sci-btn" data-val="2">2</button>
+    <button type="button" class="sci-btn" data-val="3">3</button>
+    <button type="button" class="sci-btn" data-val="-">−</button>
+    <button type="button" class="sci-btn sci-btn-eq" data-action="equals">=</button>
+
+    <button type="button" class="sci-btn" data-val="0">0</button>
+    <button type="button" class="sci-btn" data-val=".">.</button>
+    <button type="button" class="sci-btn" data-action="ans">Ans</button>
+    <button type="button" class="sci-btn" data-val="+">+</button>
+    <button type="button" class="sci-btn" data-val="">&nbsp;</button>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Result</span>
+        <span class="result-value" id="calcResult">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Expression</span>
+        <span class="result-value" id="echoExpression">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Available Functions</h2>
+<p>This scientific calculator supports: <strong>sin, cos, tan</strong> (in degrees), <strong>log</strong> (base 10), <strong>ln</strong> (natural log), <strong>√</strong> (square root), <strong>^</strong> (power), <strong>!</strong> (factorial), <strong>π</strong> and <strong>e</strong> constants.</p>
+
+<h2>Trigonometric Functions</h2>
+<p>All trig functions use <strong>degrees</strong>, not radians. For example, sin(90) = 1, cos(0) = 1, tan(45) = 1.</p>
+
+<h2>Using the Calculator</h2>
+<p>Type expressions directly or use the button grid. Use parentheses for grouping. Examples: <code>sin(30) + cos(60)</code>, <code>log(1000)</code>, <code>2^10</code>, <code>√(144)</code>, <code>5!</code>.</p>
+
+<h2>Related Tools</h2>
+<p>Explore our <a href="/math/matrix-calculator/">Matrix Calculator</a> for linear algebra operations, or the <a href="/math/square-root-calculator/">Square Root Calculator</a> for detailed root computations.</p>
+{% endblock %}
+
+{% block toolScript %}
+<style>
+.sci-btn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;margin:12px 0}
+.sci-btn{padding:12px 4px;border:1px solid var(--border-color,#ccc);border-radius:6px;background:var(--card-bg,#f5f5f5);cursor:pointer;font-size:1rem;text-align:center;transition:background .15s}
+.sci-btn:hover{background:var(--accent-color,#4f46e5);color:#fff}
+.sci-btn-eq{background:var(--accent-color,#4f46e5);color:#fff}
+</style>
+<script>
+var lastAnswer = 0;
+
+function factorial(n) {
+    if (n < 0 || n !== Math.floor(n)) return NaN;
+    if (n > 170) return Infinity;
+    var r = 1;
+    for (var i = 2; i <= n; i++) r *= i;
+    return r;
+}
+
+function sanitizeExpr(expr) {
+    var s = expr;
+    s = s.replace(/π/g, "Math.PI");
+    s = s.replace(/\be\b/g, "Math.E");
+    s = s.replace(/sin\(/g, "Math.sin(DEG2RAD*");
+    s = s.replace(/cos\(/g, "Math.cos(DEG2RAD*");
+    s = s.replace(/tan\(/g, "Math.tan(DEG2RAD*");
+    s = s.replace(/log\(/g, "Math.log10(");
+    s = s.replace(/ln\(/g, "Math.log(");
+    s = s.replace(/√\(/g, "Math.sqrt(");
+    s = s.replace(/(\d+)!/g, "factorial($1)");
+    s = s.replace(/\^/g, "**");
+    s = s.replace(/%/g, "/100");
+
+    if (!/^[\d\s\+\-\*\/\.\(\)\,Math\.sincoqrtlgabPIEepu10fDEG2RADactorial]*$/.test(s.replace(/factorial/g, "").replace(/DEG2RAD/g, ""))) {
+        var allowed = /^[\d\s\+\-\*\/\.\(\)\,\*]+$/;
+        var cleaned = s.replace(/Math\.\w+/g, "").replace(/factorial/g, "").replace(/DEG2RAD/g, "").replace(/\*/g, "");
+        if (/[a-zA-Z_$]/.test(cleaned)) {
+            return null;
+        }
+    }
+
+    return s;
+}
+
+function calculate() {
+    var expr = getVal("expression").trim();
+    if (!expr) {
+        document.getElementById("expressionError").textContent = "Please enter an expression.";
+        return;
+    }
+    document.getElementById("expressionError").textContent = "";
+
+    var DEG2RAD = Math.PI / 180;
+    var processed = sanitizeExpr(expr);
+
+    if (processed === null) {
+        document.getElementById("expressionError").textContent = "Invalid characters in expression.";
+        return;
+    }
+
+    try {
+        var fn = new Function("DEG2RAD", "factorial", '"use strict"; return (' + processed + ');');
+        var result = fn(DEG2RAD, factorial);
+        if (typeof result !== "number" || isNaN(result)) {
+            document.getElementById("expressionError").textContent = "Invalid expression.";
+            return;
+        }
+        lastAnswer = result;
+        setResult("calcResult", formatNumber(result, 10));
+        setResult("echoExpression", expr);
+        show("resultsCard");
+        scrollToResults();
+    } catch (e) {
+        document.getElementById("expressionError").textContent = "Error: " + e.message;
+    }
+}
+
+var exprInput = document.getElementById("expression");
+document.getElementById("sciButtons").addEventListener("click", function(e) {
+    var btn = e.target.closest(".sci-btn");
+    if (!btn) return;
+
+    var action = btn.getAttribute("data-action");
+    if (action === "clear") {
+        exprInput.value = "";
+    } else if (action === "backspace") {
+        exprInput.value = exprInput.value.slice(0, -1);
+    } else if (action === "equals") {
+        calculate();
+    } else if (action === "ans") {
+        exprInput.value += lastAnswer;
+    } else {
+        var val = btn.getAttribute("data-val");
+        if (val) exprInput.value += val;
+    }
+    exprInput.focus();
+});
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

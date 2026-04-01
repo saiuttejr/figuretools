@@ -1,0 +1,135 @@
+---
+title: "Angle Converter"
+metaTitle: "Angle Converter — Degrees, Radians, Gradians | Free Online Tool"
+metaDescription: "Convert between degrees, radians, and gradians instantly. Includes common angle values and trigonometry reference table."
+description: "Convert angles between degrees (°), radians (rad), and gradians (grad) with formula explanations and a common angles table."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/angle-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="angleValue">Angle Value</label>
+  <input type="number" id="angleValue" step="any" placeholder="e.g. 90" required>
+  <div class="error-message" id="angleValueError"></div>
+</div>
+<div class="form-group">
+  <label for="fromUnit">From Unit</label>
+  <select id="fromUnit">
+    <option value="deg" selected>Degrees (°)</option>
+    <option value="rad">Radians (rad)</option>
+    <option value="grad">Gradians (grad)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="toUnit">To Unit</label>
+  <select id="toUnit">
+    <option value="deg">Degrees (°)</option>
+    <option value="rad" selected>Radians (rad)</option>
+    <option value="grad">Gradians (grad)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label" id="convLabel">Converted Angle</div>
+    <div class="result-value" id="convResult">—</div>
+    <div class="result-note" id="convFormula"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Angle Conversion Works</h2>
+<p>The three common angle units are related through these formulas:</p>
+<ul>
+  <li><strong>Degrees → Radians:</strong> rad = deg × π / 180</li>
+  <li><strong>Radians → Degrees:</strong> deg = rad × 180 / π</li>
+  <li><strong>Degrees → Gradians:</strong> grad = deg × 10 / 9</li>
+  <li><strong>Gradians → Degrees:</strong> deg = grad × 9 / 10</li>
+  <li><strong>Radians → Gradians:</strong> grad = rad × 200 / π</li>
+  <li><strong>Gradians → Radians:</strong> rad = grad × π / 200</li>
+</ul>
+<p>A full circle = 360° = 2π rad = 400 grad.</p>
+
+<h2>Common Angles Reference</h2>
+<table>
+  <thead><tr><th>Degrees</th><th>Radians</th><th>Gradians</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>0°</td><td>0</td><td>0</td><td>No rotation</td></tr>
+    <tr><td>30°</td><td>π/6 ≈ 0.5236</td><td>33.33</td><td>Common trig angle</td></tr>
+    <tr><td>45°</td><td>π/4 ≈ 0.7854</td><td>50</td><td>Half of right angle</td></tr>
+    <tr><td>60°</td><td>π/3 ≈ 1.0472</td><td>66.67</td><td>Equilateral triangle</td></tr>
+    <tr><td>90°</td><td>π/2 ≈ 1.5708</td><td>100</td><td>Right angle</td></tr>
+    <tr><td>180°</td><td>π ≈ 3.1416</td><td>200</td><td>Straight line</td></tr>
+    <tr><td>270°</td><td>3π/2 ≈ 4.7124</td><td>300</td><td>Three-quarter turn</td></tr>
+    <tr><td>360°</td><td>2π ≈ 6.2832</td><td>400</td><td>Full rotation</td></tr>
+  </tbody>
+</table>
+
+<h2>When to Use Each Unit</h2>
+<ul>
+  <li><strong>Degrees (°):</strong> Most common in daily life, geometry, navigation, and construction. Used in school maths in India (CBSE, ICSE, State Boards).</li>
+  <li><strong>Radians (rad):</strong> Standard in higher mathematics, physics, and programming. JavaScript's <code>Math.sin()</code>, <code>Math.cos()</code> etc. all expect radians.</li>
+  <li><strong>Gradians (grad):</strong> Used in surveying and some European engineering. A right angle = 100 gradians, making subdivision easier.</li>
+</ul>
+
+<h2>Related Converters</h2>
+<p>For physics calculations involving angles, see the <a href="/converters/speed-converter/">Speed Converter</a>. For mathematical utilities, check the <a href="/utility/percentage-calculator/">Percentage Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function toDeg(value, from) {
+  if (from === "deg") return value;
+  if (from === "rad") return value * 180 / Math.PI;
+  return value * 9 / 10;
+}
+
+function fromDeg(deg, to) {
+  if (to === "deg") return deg;
+  if (to === "rad") return deg * Math.PI / 180;
+  return deg * 10 / 9;
+}
+
+var formulaMap = {
+  "deg-rad": "rad = deg × π / 180",
+  "deg-grad": "grad = deg × 10 / 9",
+  "rad-deg": "deg = rad × 180 / π",
+  "rad-grad": "grad = rad × 200 / π",
+  "grad-deg": "deg = grad × 9 / 10",
+  "grad-rad": "rad = grad × π / 200"
+};
+
+var unitSymbols = { deg: "°", rad: "rad", grad: "grad" };
+
+function calculate() {
+  if (!validateNum("angleValue", { required: true })) return;
+  var value = getNum("angleValue");
+  var from = getVal("fromUnit");
+  var to = getVal("toUnit");
+  var deg = toDeg(value, from);
+  var result = fromDeg(deg, to);
+  var decimals = Math.abs(result) < 0.001 ? 8 : Math.abs(result) < 1 ? 6 : 6;
+  setResult("convResult", formatNumber(value, 4) + " " + unitSymbols[from] + " = " + formatNumber(result, decimals) + " " + unitSymbols[to]);
+  var key = from + "-" + to;
+  setResult("convFormula", from === to ? "Same unit — no conversion needed" : formulaMap[key]);
+  var _sf = () => { const r = document.getElementById("convertedValue"); return r ? "Converted angle: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

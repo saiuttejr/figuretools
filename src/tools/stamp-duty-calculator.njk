@@ -1,0 +1,147 @@
+---
+title: "Stamp Duty Calculator"
+metaTitle: "Stamp Duty Calculator – State-wise Rates India 2026 | Toolsz"
+metaDescription: "Calculate stamp duty and registration charges for property purchase across Indian states. Get accurate costs for Maharashtra, Karnataka, Delhi and more."
+description: "Calculate stamp duty and registration charges for your property purchase. State-wise rates for India with discounts for women buyers."
+icon: ""
+lastUpdated: "2026-03-31"
+category: finance
+permalink: /finance/stamp-duty-calculator/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="propertyValue">Property Value</label>
+  <div class="input-wrapper has-unit-left">
+    <span class="input-unit">₹</span>
+    <input type="number" id="propertyValue" placeholder="e.g. 5000000" min="1">
+  </div>
+  <span class="error-msg" id="propertyValue-error"></span>
+</div>
+
+<div class="form-group">
+  <label for="state">State</label>
+  <select id="state">
+    <option value="maharashtra">Maharashtra</option>
+    <option value="karnataka">Karnataka</option>
+    <option value="delhi">Delhi</option>
+    <option value="tamilnadu">Tamil Nadu</option>
+    <option value="uttarpradesh">Uttar Pradesh</option>
+    <option value="rajasthan">Rajasthan</option>
+    <option value="gujarat">Gujarat</option>
+    <option value="telangana">Telangana</option>
+    <option value="westbengal">West Bengal</option>
+    <option value="kerala">Kerala</option>
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="gender">Buyer Gender</label>
+  <select id="gender">
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+    <option value="joint">Joint (Male + Female)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <span class="result-label">Stamp Duty</span>
+    <span class="result-value" id="stampDuty">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Registration Charges</span>
+    <span class="result-value" id="regCharges">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Government Charges</span>
+    <span class="result-value" id="totalGovt">—</span>
+  </div>
+  <div class="result-card">
+    <span class="result-label">Total Property Cost</span>
+    <span class="result-value" id="totalCost">—</span>
+  </div>
+</div>
+<p class="result-note" id="rateNote" style="margin-top:1rem;font-size:0.9rem;color:var(--color-text-muted);"></p>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What is Stamp Duty?</h2>
+<p>Stamp duty is a tax levied by the state government on the transfer of property. It's a mandatory charge that must be paid when you buy a house, flat, land, or any immovable property. The duty is calculated as a percentage of the property's market value or agreement value, whichever is higher. It's a one-time payment made during property registration.</p>
+
+<h2>State-wise Stamp Duty Rates in India</h2>
+<p>Stamp duty rates vary significantly across Indian states. Maharashtra charges 6% for men and 5% for women. Delhi charges 6% for men and 4% for women. Tamil Nadu has a flat 7% rate, while Gujarat is more affordable at 4.9%. Kerala has the highest at 8%. These rates are approximate and may change — always verify with the local sub-registrar office before purchase.</p>
+
+<h2>Discount for Women Buyers</h2>
+<p>Several Indian states offer stamp duty concessions to women property buyers to encourage female property ownership. In Maharashtra, women save 1% (5% vs 6%). In Delhi, the discount is even higher at 2% (4% vs 6%). In Rajasthan and West Bengal, women save 1%. Some states like Tamil Nadu and Kerala do not offer a gender-based discount. Registering property in a woman's name can save thousands to lakhs of rupees.</p>
+
+<h2>Registration Charges</h2>
+<p>Apart from stamp duty, you need to pay registration charges to register the sale deed. This is typically 1% of the property value, capped at ₹30,000 in many states. Registration is mandatory under the Registration Act, 1908, for properties above ₹100. Both stamp duty and registration must be paid before taking possession.</p>
+
+<h2>Plan Your Property Purchase Budget</h2>
+<p>When budgeting for a home, add 7-10% on top of the property price for stamp duty, registration, brokerage, and legal fees. Check your <a href="/finance/home-loan-eligibility-calculator/">Home Loan Eligibility</a> to know how much you can borrow, and use our <a href="/finance/emi-calculator/">EMI Calculator</a> to plan your monthly payments. Don't forget to account for GST on under-construction properties (5% for non-affordable, 1% for affordable housing).</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+  var v1 = validateNum("propertyValue", { min: 1, required: true });
+  if (!v1) return;
+
+  var propertyValue = getNum("propertyValue");
+  var state = getVal("state");
+  var gender = getVal("gender");
+
+  var rates = {
+    maharashtra: { male: 6, female: 5, joint: 5, reg: 1, regCap: 30000 },
+    karnataka:   { male: 5.6, female: 5.6, joint: 5.6, reg: 1, regCap: 30000 },
+    delhi:       { male: 6, female: 4, joint: 5, reg: 1, regCap: 30000 },
+    tamilnadu:   { male: 7, female: 7, joint: 7, reg: 1, regCap: 30000 },
+    uttarpradesh:{ male: 7, female: 6, joint: 6.5, reg: 1, regCap: 30000 },
+    rajasthan:   { male: 6, female: 5, joint: 5.5, reg: 1, regCap: 30000 },
+    gujarat:     { male: 4.9, female: 4.9, joint: 4.9, reg: 1, regCap: 30000 },
+    telangana:   { male: 6, female: 6, joint: 6, reg: 0.5, regCap: 30000 },
+    westbengal:  { male: 7, female: 6, joint: 6.5, reg: 1, regCap: 30000 },
+    kerala:      { male: 8, female: 8, joint: 8, reg: 2, regCap: 50000 }
+  };
+
+  var stateData = rates[state];
+  var dutyRate = stateData[gender] || stateData.male;
+  var stampDuty = propertyValue * dutyRate / 100;
+  var regCharges = Math.min(propertyValue * stateData.reg / 100, stateData.regCap);
+  var totalGovt = stampDuty + regCharges;
+  var totalCost = propertyValue + totalGovt;
+
+  setResult("stampDuty", formatCurrency(stampDuty));
+  setResult("regCharges", formatCurrency(regCharges));
+  setResult("totalGovt", formatCurrency(totalGovt));
+  setResult("totalCost", formatCurrency(totalCost));
+
+  var stateNames = {
+    maharashtra: "Maharashtra", karnataka: "Karnataka", delhi: "Delhi",
+    tamilnadu: "Tamil Nadu", uttarpradesh: "Uttar Pradesh", rajasthan: "Rajasthan",
+    gujarat: "Gujarat", telangana: "Telangana", westbengal: "West Bengal", kerala: "Kerala"
+  };
+  document.getElementById("rateNote").textContent =
+    "Stamp duty rate applied: " + dutyRate + "% for " + gender + " buyer in " + stateNames[state] +
+    ". Registration: " + stateData.reg + "% (capped at ₹" + formatINR(stateData.regCap) + ").";
+
+  var _sf = () => { const sd = document.getElementById("stampDuty"); const total = document.getElementById("totalCost"); return sd && total ? "Stamp duty: " + sd.textContent + ". Total cost: " + total.textContent + "." : ""; };
+
+  setResult("resultSummary", _sf());
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

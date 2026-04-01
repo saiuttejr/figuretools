@@ -1,0 +1,114 @@
+---
+title: "Speed Converter"
+metaTitle: "Speed Converter — km/h, mph, m/s, Knots, Mach | Free Online Tool"
+metaDescription: "Convert between km/h, mph, m/s, knots, Mach, and more. Includes Indian speed limit references and common speed comparisons."
+description: "Convert speed units between m/s, km/h, mph, knots, ft/s, cm/s, and Mach number."
+icon: ""
+lastUpdated: "2026-03-31"
+category: converters
+permalink: /converters/speed-converter/
+---
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="speedValue">Speed Value</label>
+  <input type="number" id="speedValue" step="any" min="0" placeholder="e.g. 120" required>
+  <div class="error-message" id="speedValueError"></div>
+</div>
+<div class="form-group">
+  <label for="fromUnit">From Unit</label>
+  <select id="fromUnit">
+    <option value="m_s">Metre per second (m/s)</option>
+    <option value="km_h" selected>Kilometre per hour (km/h)</option>
+    <option value="mph">Miles per hour (mph)</option>
+    <option value="knots">Knots (kn)</option>
+    <option value="ft_s">Feet per second (ft/s)</option>
+    <option value="cm_s">Centimetre per second (cm/s)</option>
+    <option value="mach">Mach (Ma)</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="toUnit">To Unit</label>
+  <select id="toUnit">
+    <option value="m_s">Metre per second (m/s)</option>
+    <option value="km_h">Kilometre per hour (km/h)</option>
+    <option value="mph" selected>Miles per hour (mph)</option>
+    <option value="knots">Knots (kn)</option>
+    <option value="ft_s">Feet per second (ft/s)</option>
+    <option value="cm_s">Centimetre per second (cm/s)</option>
+    <option value="mach">Mach (Ma)</option>
+  </select>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight full-width">
+    <div class="result-label" id="convLabel">Converted Speed</div>
+    <div class="result-value" id="convResult">—</div>
+    <div class="result-note" id="convFormula"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How Speed Conversion Works</h2>
+<p>All speed units convert through <strong>metres per second (m/s)</strong> as the base unit. Each unit has a factor that represents how many m/s it equals. For example, 1 km/h ≈ 0.27778 m/s, and Mach 1 ≈ 343 m/s (speed of sound at sea level, 20°C).</p>
+
+<h2>Speed Limits in India</h2>
+<table>
+  <thead><tr><th>Road Type</th><th>Cars (km/h)</th><th>Trucks (km/h)</th></tr></thead>
+  <tbody>
+    <tr><td>Expressways (e.g., Yamuna Expressway)</td><td>120</td><td>80</td></tr>
+    <tr><td>National Highways</td><td>100</td><td>80</td></tr>
+    <tr><td>State Highways</td><td>80</td><td>65</td></tr>
+    <tr><td>City Roads</td><td>50–70</td><td>40–50</td></tr>
+    <tr><td>Residential / School Zones</td><td>25–30</td><td>25</td></tr>
+  </tbody>
+</table>
+<p>Indian expressways like the Mumbai-Pune Expressway have a max speed of 80–100 km/h. The upcoming Delhi-Mumbai Expressway will allow 120 km/h for cars.</p>
+
+<h2>Understanding Mach Number</h2>
+<p><strong>Mach number</strong> is the ratio of an object's speed to the speed of sound. Mach 1 ≈ 343 m/s or 1,235 km/h at sea level. Fighter jets like the Rafale (used by IAF) can reach Mach 1.8. Commercial aircraft cruise at about Mach 0.8 (860 km/h). Knots are standard in aviation and maritime — 1 knot = 1.852 km/h.</p>
+
+<h2>Related Converters</h2>
+<p>For distance calculations, use the <a href="/converters/length-converter/">Length Converter</a>. For physics and energy comparisons, check the <a href="/converters/energy-converter/">Energy Converter</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+var speedFactors = {
+  m_s: 1, km_h: 0.277778, mph: 0.44704,
+  knots: 0.514444, ft_s: 0.3048, cm_s: 0.01, mach: 343
+};
+
+var speedLabels = {
+  m_s: "m/s", km_h: "km/h", mph: "mph",
+  knots: "kn", ft_s: "ft/s", cm_s: "cm/s", mach: "Ma"
+};
+
+function calculate() {
+  if (!validateNum("speedValue", { required: true, min: 0 })) return;
+  var value = getNum("speedValue");
+  var from = getVal("fromUnit");
+  var to = getVal("toUnit");
+  var ms = value * speedFactors[from];
+  var result = ms / speedFactors[to];
+  var decimals = result < 0.01 ? 6 : result < 1 ? 4 : 4;
+  setResult("convResult", formatNumber(value, 4) + " " + speedLabels[from] + " = " + formatNumber(result, decimals) + " " + speedLabels[to]);
+  setResult("convFormula", "Converted via base unit (m/s): " + formatNumber(ms, 4) + " m/s");
+  var _sf = () => { const r = document.getElementById("convertedValue"); return r ? "Converted speed: " + r.textContent + "." : ""; };
+  setResult("resultSummary", _sf());
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+initShareButtons("calcForm");
+initResetButton("calcForm");
+</script>
+{% endblock %}

@@ -1,0 +1,150 @@
+---
+title: Square Root Calculator
+metaTitle: Square Root Calculator - Roots, Powers & Nth Root | Free Online Tool
+metaDescription: Calculate square root, cube root, nth root, and powers of any number. Find perfect squares and simplify radical expressions with our free calculator.
+description: Calculate square roots, cube roots, nth roots, squares, cubes, and arbitrary powers of any number.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/square-root-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="number">Number</label>
+    <input type="number" id="number" class="text-input" placeholder="Enter a number" step="any">
+    <span class="error-msg" id="numberError"></span>
+</div>
+<div class="form-group">
+    <label for="operation">Operation</label>
+    <select id="operation" class="select-input">
+        <option value="sqrt">Square Root (√x)</option>
+        <option value="cbrt">Cube Root (∛x)</option>
+        <option value="nthroot">Nth Root (ⁿ√x)</option>
+        <option value="square">Square (x²)</option>
+        <option value="cube">Cube (x³)</option>
+        <option value="power">Power (xⁿ)</option>
+    </select>
+</div>
+<div class="form-group" id="nValueGroup" style="display:none;">
+    <label for="nValue">N Value</label>
+    <input type="number" id="nValue" class="text-input" placeholder="Enter n" step="any">
+    <span class="error-msg" id="nValueError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Result</span>
+        <span class="result-value" id="resultValue">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Expression</span>
+        <span class="result-value" id="expressionResult">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Square Root and Roots</h2>
+<p>The <strong>square root</strong> of a number x is a value y such that y² = x. The <strong>cube root</strong> gives y such that y³ = x. The <strong>nth root</strong> finds y such that yⁿ = x.</p>
+<div class="formula-box">
+    √x = x^(1/2)<br>
+    ∛x = x^(1/3)<br>
+    ⁿ√x = x^(1/n)
+</div>
+
+<h2>Powers and Exponents</h2>
+<p>Raising a number to a power means multiplying it by itself a specified number of times. For example, 2³ = 2 × 2 × 2 = 8.</p>
+
+<h2>Perfect Squares (1–20)</h2>
+<p>1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 256, 289, 324, 361, 400</p>
+
+<h2>Related Tools</h2>
+<p>For complex mathematical expressions, try our <a href="/math/scientific-calculator/">Scientific Calculator</a>. For statistical analysis, use the <a href="/math/standard-deviation-calculator/">Standard Deviation Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function toggleNValue() {
+    var op = getVal("operation");
+    if (op === "nthroot" || op === "power") {
+        document.getElementById("nValueGroup").style.display = "";
+    } else {
+        document.getElementById("nValueGroup").style.display = "none";
+    }
+}
+
+document.getElementById("operation").addEventListener("change", toggleNValue);
+toggleNValue();
+
+function calculate() {
+    if (!validateNum("number")) return;
+
+    var x = getNum("number");
+    var op = getVal("operation");
+    var result, expression;
+
+    if (op === "nthroot" || op === "power") {
+        if (!validateNum("nValue")) return;
+        var n = getNum("nValue");
+        if (op === "nthroot" && n === 0) {
+            document.getElementById("nValueError").textContent = "N cannot be zero for nth root.";
+            return;
+        }
+    }
+
+    switch (op) {
+        case "sqrt":
+            if (x < 0) {
+                document.getElementById("numberError").textContent = "Cannot calculate square root of a negative number.";
+                return;
+            }
+            result = Math.sqrt(x);
+            expression = "√" + formatNumber(x, 4) + " = " + formatNumber(result, 8);
+            break;
+        case "cbrt":
+            result = Math.cbrt(x);
+            expression = "∛" + formatNumber(x, 4) + " = " + formatNumber(result, 8);
+            break;
+        case "nthroot":
+            var nv = getNum("nValue");
+            if (x < 0 && nv % 2 === 0) {
+                document.getElementById("numberError").textContent = "Cannot calculate even root of a negative number.";
+                return;
+            }
+            result = x < 0 ? -Math.pow(-x, 1 / nv) : Math.pow(x, 1 / nv);
+            expression = formatNumber(nv, 0) + "√" + formatNumber(x, 4) + " = " + formatNumber(result, 8);
+            break;
+        case "square":
+            result = x * x;
+            expression = formatNumber(x, 4) + "² = " + formatNumber(result, 8);
+            break;
+        case "cube":
+            result = x * x * x;
+            expression = formatNumber(x, 4) + "³ = " + formatNumber(result, 8);
+            break;
+        case "power":
+            var np = getNum("nValue");
+            result = Math.pow(x, np);
+            expression = formatNumber(x, 4) + "^" + formatNumber(np, 4) + " = " + formatNumber(result, 8);
+            break;
+    }
+
+    setResult("resultValue", formatNumber(result, 8));
+    setResult("expressionResult", expression);
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("rootResult"); return r ? "Result: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

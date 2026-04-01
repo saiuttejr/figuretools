@@ -1,0 +1,176 @@
+---
+title: Paint Calculator
+metaTitle: "Paint Calculator - Wall Paint Quantity Estimator | Toolsz"
+metaDescription: "Estimate how much paint you need for your room. Calculates wall area, deductions for doors and windows, paint litres required, and recommended can sizes."
+description: "Estimate wall paint quantity based on room dimensions, doors, windows, coats, and paint coverage. Get can size recommendations."
+icon: ""
+lastUpdated: "2026-03-31"
+category: utility
+permalink: /utility/paint-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="roomLength">Room Length (metres)</label>
+    <input type="number" id="roomLength" min="0" step="0.1" placeholder="Length in metres" required>
+    <span class="error-msg" id="roomLengthError"></span>
+</div>
+
+<div class="form-group">
+    <label for="roomWidth">Room Width (metres)</label>
+    <input type="number" id="roomWidth" min="0" step="0.1" placeholder="Width in metres" required>
+    <span class="error-msg" id="roomWidthError"></span>
+</div>
+
+<div class="form-group">
+    <label for="roomHeight">Room Height (metres)</label>
+    <input type="number" id="roomHeight" min="0" step="0.1" value="3" placeholder="Height in metres" required>
+    <span class="error-msg" id="roomHeightError"></span>
+</div>
+
+<div class="form-group">
+    <label for="numDoors">Number of Doors</label>
+    <input type="number" id="numDoors" min="0" step="1" value="1" placeholder="Doors">
+    <span class="error-msg" id="numDoorsError"></span>
+</div>
+
+<div class="form-group">
+    <label for="numWindows">Number of Windows</label>
+    <input type="number" id="numWindows" min="0" step="1" value="2" placeholder="Windows">
+    <span class="error-msg" id="numWindowsError"></span>
+</div>
+
+<div class="form-group">
+    <label for="numCoats">Number of Coats</label>
+    <select id="numCoats" class="select-input">
+        <option value="1">1 Coat</option>
+        <option value="2" selected>2 Coats</option>
+        <option value="3">3 Coats</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="paintCoverage">Paint Coverage (sq ft per litre)</label>
+    <input type="number" id="paintCoverage" min="1" step="1" value="110" placeholder="Coverage per litre" required>
+    <span class="error-msg" id="paintCoverageError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <div class="result-label">Total Wall Area</div>
+        <div class="result-value" id="totalWallArea">0 sq ft</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Door/Window Deduction</div>
+        <div class="result-value" id="deductions">0 sq ft</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Paintable Area</div>
+        <div class="result-value" id="paintableArea">0 sq ft</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Paint Required</div>
+        <div class="result-value" id="paintLitres">0 litres</div>
+    </div>
+    <div class="result-card">
+        <div class="result-label">Recommended Cans</div>
+        <div class="result-value" id="canRecommendation">-</div>
+        <div class="result-note">Available in 1L, 4L, 10L, 20L</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>How to Calculate Paint Quantity</h2>
+<p>Estimating paint quantity requires knowing the wall area, subtracting doors and windows, and factoring in the number of coats and the paint's coverage rate.</p>
+
+<div class="formula-box">
+    <p><strong>Wall Area = 2 × (Length + Width) × Height</strong> (in metres, then convert to sq ft × 10.764)</p>
+    <p><strong>Door Deduction = Doors × 21 sq ft</strong> (standard 7 × 3 ft door)</p>
+    <p><strong>Window Deduction = Windows × 15 sq ft</strong> (standard 5 × 3 ft window)</p>
+    <p><strong>Paintable Area = Wall Area − Deductions</strong></p>
+    <p><strong>Paint (litres) = (Paintable Area × Coats) ÷ Coverage per Litre</strong></p>
+</div>
+
+<h2>Understanding Paint Coverage</h2>
+<p>Most interior emulsion paints cover approximately 100–120 sq ft per litre per coat on smooth walls. Textured or rough surfaces may reduce coverage to 80–100 sq ft per litre. Always check the coverage mentioned on the paint can.</p>
+
+<h2>Types of Interior Paint</h2>
+<ul>
+    <li><strong>Distemper:</strong> Budget-friendly, basic finish — covers ~100 sq ft/litre</li>
+    <li><strong>Emulsion:</strong> Water-based, washable, smooth finish — covers ~110 sq ft/litre</li>
+    <li><strong>Premium Emulsion:</strong> Better durability and sheen — covers ~120 sq ft/litre</li>
+    <li><strong>Enamel:</strong> Oil-based, high gloss, for doors/windows — covers ~100 sq ft/litre</li>
+</ul>
+
+<h2>Tips for Painting</h2>
+<p>Always apply a primer coat before painting for better adhesion and coverage. Buy 5–10% extra paint to account for wastage and touch-ups. Two coats generally provide the best finish and colour depth.</p>
+
+<h2>Related Calculators</h2>
+<ul>
+    <li><a href="/converters/area-converter/">Area Converter</a> — Convert between sq ft, sq m, and other units</li>
+    <li><a href="/converters/length-converter/">Length Converter</a> — Convert metres, feet, inches</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+function calculate() {
+    const length = validateNum("roomLength", "roomLengthError", "Please enter room length");
+    const width = validateNum("roomWidth", "roomWidthError", "Please enter room width");
+    const height = validateNum("roomHeight", "roomHeightError", "Please enter room height");
+    const doors = validateNum("numDoors", "numDoorsError", "Please enter valid number of doors", 0);
+    const windows = validateNum("numWindows", "numWindowsError", "Please enter valid number of windows", 0);
+    const coverage = validateNum("paintCoverage", "paintCoverageError", "Please enter valid coverage", 1);
+
+    if (length === null || width === null || height === null || doors === null || windows === null || coverage === null) return;
+
+    const coats = parseInt(getVal("numCoats"));
+    const SQ_M_TO_SQ_FT = 10.764;
+
+    const wallAreaM2 = 2 * (length + width) * height;
+    const wallAreaSqFt = wallAreaM2 * SQ_M_TO_SQ_FT;
+    const doorDeduction = doors * 21;
+    const windowDeduction = windows * 15;
+    const totalDeduction = doorDeduction + windowDeduction;
+    const paintableArea = Math.max(0, wallAreaSqFt - totalDeduction);
+    const paintLitres = (paintableArea * coats) / coverage;
+
+    setResult("totalWallArea", formatNumber(wallAreaSqFt, 1) + " sq ft");
+    setResult("deductions", formatNumber(totalDeduction, 0) + " sq ft");
+    setResult("paintableArea", formatNumber(paintableArea, 1) + " sq ft");
+    setResult("paintLitres", formatNumber(paintLitres, 1) + " litres");
+
+    let remaining = paintLitres;
+    const cans20 = Math.floor(remaining / 20);
+    remaining -= cans20 * 20;
+    const cans10 = Math.floor(remaining / 10);
+    remaining -= cans10 * 10;
+    const cans4 = Math.floor(remaining / 4);
+    remaining -= cans4 * 4;
+    const cans1 = Math.ceil(remaining);
+
+    let parts = [];
+    if (cans20 > 0) parts.push(cans20 + "×20L");
+    if (cans10 > 0) parts.push(cans10 + "×10L");
+    if (cans4 > 0) parts.push(cans4 + "×4L");
+    if (cans1 > 0) parts.push(cans1 + "×1L");
+    setResult("canRecommendation", parts.length > 0 ? parts.join(" + ") : "Less than 1L");
+
+    var _sf = () => { const r = document.getElementById("paintNeeded"); return r ? "Paint needed: " + r.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    show("resultsSection");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+initAutoCalc("calcForm", calculate);
+if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

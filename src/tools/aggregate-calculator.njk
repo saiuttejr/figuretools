@@ -1,0 +1,296 @@
+---
+title: Aggregate Calculator
+metaTitle: "Aggregate Calculator: Multi-Semester Aggregate Percentage"
+metaDescription: "Calculate aggregate percentage across multiple semesters. Supports percentage and marks input with optional credit weightage. Free online aggregate calculator."
+description: "Calculate your aggregate percentage across multiple semesters using percentage or marks input with optional credit-based weighting."
+icon: ""
+lastUpdated: "2026-03-31"
+category: education
+permalink: /education/aggregate-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<fieldset class="tool-fieldset">
+  <legend>Settings</legend>
+  <div class="form-group">
+    <label for="semCount">Number of Semesters</label>
+    <select id="semCount" class="select-input">
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4" selected>4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="inputType">Input Type</label>
+    <select id="inputType" class="select-input">
+      <option value="percentage">Percentage</option>
+      <option value="marks">Marks</option>
+    </select>
+  </div>
+</fieldset>
+
+<fieldset class="tool-fieldset">
+  <legend>Semester Data</legend>
+  <div id="semesterRows">
+  <div class="form-group semester-row" data-sem="1">
+    <label>Semester 1</label>
+    <div class="pct-inputs">
+      <input type="number" id="semPct1" min="0" max="100" step="0.01" placeholder="Percentage (%)">
+      <input type="number" id="semCredits1" min="0" step="1" placeholder="Credits (optional)">
+    </div>
+    <div class="marks-inputs" style="display:none;">
+      <input type="number" id="semObt1" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="semTotal1" min="1" step="0.01" placeholder="Total Marks">
+    </div>
+  </div>
+  <div class="form-group semester-row" data-sem="2">
+    <label>Semester 2</label>
+    <div class="pct-inputs">
+      <input type="number" id="semPct2" min="0" max="100" step="0.01" placeholder="Percentage (%)">
+      <input type="number" id="semCredits2" min="0" step="1" placeholder="Credits (optional)">
+    </div>
+    <div class="marks-inputs" style="display:none;">
+      <input type="number" id="semObt2" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="semTotal2" min="1" step="0.01" placeholder="Total Marks">
+    </div>
+  </div>
+  <div class="form-group semester-row" data-sem="3">
+    <label>Semester 3</label>
+    <div class="pct-inputs">
+      <input type="number" id="semPct3" min="0" max="100" step="0.01" placeholder="Percentage (%)">
+      <input type="number" id="semCredits3" min="0" step="1" placeholder="Credits (optional)">
+    </div>
+    <div class="marks-inputs" style="display:none;">
+      <input type="number" id="semObt3" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="semTotal3" min="1" step="0.01" placeholder="Total Marks">
+    </div>
+  </div>
+  <div class="form-group semester-row" data-sem="4">
+    <label>Semester 4</label>
+    <div class="pct-inputs">
+      <input type="number" id="semPct4" min="0" max="100" step="0.01" placeholder="Percentage (%)">
+      <input type="number" id="semCredits4" min="0" step="1" placeholder="Credits (optional)">
+    </div>
+    <div class="marks-inputs" style="display:none;">
+      <input type="number" id="semObt4" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="semTotal4" min="1" step="0.01" placeholder="Total Marks">
+    </div>
+  </div>
+  <div class="form-group semester-row" data-sem="5" style="display:none;">
+    <label>Semester 5</label>
+    <div class="pct-inputs">
+      <input type="number" id="semPct5" min="0" max="100" step="0.01" placeholder="Percentage (%)">
+      <input type="number" id="semCredits5" min="0" step="1" placeholder="Credits (optional)">
+    </div>
+    <div class="marks-inputs" style="display:none;">
+      <input type="number" id="semObt5" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="semTotal5" min="1" step="0.01" placeholder="Total Marks">
+    </div>
+  </div>
+  <div class="form-group semester-row" data-sem="6" style="display:none;">
+    <label>Semester 6</label>
+    <div class="pct-inputs">
+      <input type="number" id="semPct6" min="0" max="100" step="0.01" placeholder="Percentage (%)">
+      <input type="number" id="semCredits6" min="0" step="1" placeholder="Credits (optional)">
+    </div>
+    <div class="marks-inputs" style="display:none;">
+      <input type="number" id="semObt6" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="semTotal6" min="1" step="0.01" placeholder="Total Marks">
+    </div>
+  </div>
+  <div class="form-group semester-row" data-sem="7" style="display:none;">
+    <label>Semester 7</label>
+    <div class="pct-inputs">
+      <input type="number" id="semPct7" min="0" max="100" step="0.01" placeholder="Percentage (%)">
+      <input type="number" id="semCredits7" min="0" step="1" placeholder="Credits (optional)">
+    </div>
+    <div class="marks-inputs" style="display:none;">
+      <input type="number" id="semObt7" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="semTotal7" min="1" step="0.01" placeholder="Total Marks">
+    </div>
+  </div>
+  <div class="form-group semester-row" data-sem="8" style="display:none;">
+    <label>Semester 8</label>
+    <div class="pct-inputs">
+      <input type="number" id="semPct8" min="0" max="100" step="0.01" placeholder="Percentage (%)">
+      <input type="number" id="semCredits8" min="0" step="1" placeholder="Credits (optional)">
+    </div>
+    <div class="marks-inputs" style="display:none;">
+      <input type="number" id="semObt8" min="0" step="0.01" placeholder="Marks Obtained">
+      <input type="number" id="semTotal8" min="1" step="0.01" placeholder="Total Marks">
+    </div>
+  </div>
+</div>
+</fieldset>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Aggregate Percentage</div>
+    <div class="result-value" id="aggregateResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Overall Grade</div>
+    <div class="result-value" id="gradeResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Highest Semester</div>
+    <div class="result-value" id="highestResult">-</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Lowest Semester</div>
+    <div class="result-value" id="lowestResult">-</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<section>
+  <h2>What is Aggregate Percentage?</h2>
+  <p>Aggregate percentage is the overall percentage calculated across all semesters or years of your academic program. It represents your cumulative academic performance.</p>
+  <div class="formula-box">
+    <strong>Simple Average:</strong> Aggregate = Σ (Semester Percentages) / Number of Semesters<br>
+    <strong>Weighted:</strong> Aggregate = Σ (Semester % × Credits) / Σ Credits<br>
+    <strong>Marks Mode:</strong> Aggregate = (Σ Obtained / Σ Total) × 100
+  </div>
+</section>
+
+<section>
+  <h2>Aggregate vs Simple Average</h2>
+  <p>A simple average treats all semesters equally, while a weighted aggregate considers the credit load of each semester. If your semesters have different numbers of credits, the weighted method gives a more accurate representation.</p>
+</section>
+
+<section>
+  <h2>Why Aggregate Matters</h2>
+  <p>Many employers and higher education institutions look at your aggregate percentage when evaluating applications. It provides a single number that summarizes your overall academic performance across all semesters.</p>
+</section>
+
+<section>
+  <h2>Related Calculators</h2>
+  <ul>
+    <li><a href="/education/marks-percentage-calculator/">Marks Percentage Calculator</a> — Convert marks to percentage</li>
+    <li><a href="/education/gpa-calculator/">GPA Calculator</a> — Calculate GPA on 4.0 or 10.0 scale</li>
+    <li><a href="/education/cgpa-to-percentage-calculator/">CGPA to Percentage Calculator</a> — Convert CGPA to percentage</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  const semCountSelect = document.getElementById("semCount");
+  const inputTypeSelect = document.getElementById("inputType");
+
+  function updateVisibility() {
+    const count = parseInt(getVal("semCount"));
+    const type = getVal("inputType");
+    for (let i = 1; i <= 8; i++) {
+      const row = document.querySelector('[data-sem="' + i + '"]');
+      if (!row) continue;
+      if (i <= count) {
+        show(row);
+      } else {
+        hide(row);
+      }
+      const pctInputs = row.querySelector(".pct-inputs");
+      const marksInputs = row.querySelector(".marks-inputs");
+      if (type === "percentage") {
+        show(pctInputs);
+        hide(marksInputs);
+      } else {
+        hide(pctInputs);
+        show(marksInputs);
+      }
+    }
+  }
+
+  semCountSelect.addEventListener("change", updateVisibility);
+  inputTypeSelect.addEventListener("change", updateVisibility);
+  updateVisibility();
+
+  function getGrade(pct) {
+    if (pct >= 75) return "Distinction";
+    if (pct >= 60) return "First Division";
+    if (pct >= 50) return "Second Division";
+    if (pct >= 40) return "Third Division";
+    return "Fail";
+  }
+
+  function calculate() {
+    const count = parseInt(getVal("semCount"));
+    const type = getVal("inputType");
+    let semPercentages = [];
+
+    if (type === "percentage") {
+      let totalWeighted = 0;
+      let totalCredits = 0;
+      let hasCredits = false;
+
+      for (let i = 1; i <= count; i++) {
+        const pct = parseFloat(document.getElementById("semPct" + i).value);
+        const credits = parseFloat(document.getElementById("semCredits" + i).value);
+        if (isNaN(pct)) continue;
+        semPercentages.push({ sem: i, pct: pct });
+
+        if (!isNaN(credits) && credits > 0) {
+          hasCredits = true;
+          totalWeighted += pct * credits;
+          totalCredits += credits;
+        } else {
+          totalWeighted += pct;
+          totalCredits += 1;
+        }
+      }
+
+      if (semPercentages.length === 0) return;
+
+      const aggregate = totalWeighted / totalCredits;
+      displayResults(aggregate, semPercentages);
+    } else {
+      let totalObt = 0;
+      let totalMax = 0;
+
+      for (let i = 1; i <= count; i++) {
+        const obt = parseFloat(document.getElementById("semObt" + i).value);
+        const tot = parseFloat(document.getElementById("semTotal" + i).value);
+        if (isNaN(obt) || isNaN(tot) || tot <= 0) continue;
+        totalObt += obt;
+        totalMax += tot;
+        semPercentages.push({ sem: i, pct: (obt / tot) * 100 });
+      }
+
+      if (totalMax === 0) return;
+
+      const aggregate = (totalObt / totalMax) * 100;
+      displayResults(aggregate, semPercentages);
+    }
+  }
+
+  function displayResults(aggregate, semPercentages) {
+    setResult("aggregateResult", formatNumber(aggregate) + "%");
+    setResult("gradeResult", getGrade(aggregate));
+
+    if (semPercentages.length > 0) {
+      const sorted = [...semPercentages].sort(function(a, b) { return b.pct - a.pct; });
+      setResult("highestResult", "Sem " + sorted[0].sem + " (" + formatNumber(sorted[0].pct) + "%)");
+      setResult("lowestResult", "Sem " + sorted[sorted.length - 1].sem + " (" + formatNumber(sorted[sorted.length - 1].pct) + "%)");
+    }
+
+    var _sf = () => { const r = document.getElementById("aggregateResult"); return r ? "Aggregate: " + r.textContent + "." : ""; };
+
+    setResult("resultSummary", _sf());
+
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}

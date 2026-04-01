@@ -1,0 +1,142 @@
+---
+title: Markup Calculator
+metaTitle: "Markup Calculator – Find Markup % & Selling Price | Free Online Tool"
+metaDescription: "Calculate markup percentage, selling price, profit, and equivalent margin. Free online markup calculator with margin-to-markup conversion."
+description: "Calculate markup percentage from cost and selling price, or find the selling price from a target markup. Includes margin-to-markup conversion."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/markup-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="mode">Calculation Mode</label>
+  <select id="mode" class="select-input" onchange="toggleMode()">
+    <option value="findMarkup">Find Markup %</option>
+    <option value="findSP">Find Selling Price</option>
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="costPrice">Cost Price (₹)</label>
+  <input type="number" id="costPrice" placeholder="e.g. 400" min="0" step="any" />
+  <span class="error-msg" id="costPriceError"></span>
+</div>
+
+<div class="form-group" id="sellingPriceGroup">
+  <label for="sellingPrice">Selling Price (₹)</label>
+  <input type="number" id="sellingPrice" placeholder="e.g. 600" min="0" step="any" />
+  <span class="error-msg" id="sellingPriceError"></span>
+</div>
+
+<div class="form-group" id="markupPctGroup" style="display:none;">
+  <label for="markupPct">Markup (%)</label>
+  <input type="number" id="markupPct" placeholder="e.g. 50" min="0" step="any" />
+  <span class="error-msg" id="markupPctError"></span>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Markup %</div>
+    <div class="result-value" id="resultMarkup">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Selling Price</div>
+    <div class="result-value" id="resultSP">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Profit</div>
+    <div class="result-value" id="resultProfit">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Equivalent Margin</div>
+    <div class="result-value" id="resultMargin">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Markup?</h2>
+<p>Markup is the percentage added to the cost price to determine the selling price. It represents how much more you charge over the cost to generate profit.</p>
+
+<h2>Markup Formulas</h2>
+<div class="formula-box">
+  <p><strong>Markup %</strong> = ((Selling Price − Cost Price) / Cost Price) × 100</p>
+  <p><strong>Selling Price</strong> = Cost Price × (1 + Markup% / 100)</p>
+  <p><strong>Equivalent Margin</strong> = Markup / (100 + Markup) × 100</p>
+</div>
+
+<h2>Markup vs Margin Conversion Table</h2>
+<p>A common point of confusion is the difference between markup and margin. Here are some quick conversions:</p>
+<ul>
+  <li>25% markup = 20% margin</li>
+  <li>50% markup = 33.3% margin</li>
+  <li>100% markup = 50% margin</li>
+  <li>200% markup = 66.7% margin</li>
+</ul>
+
+<h2>How to Set Markup</h2>
+<p>Consider your industry standards, competition, operating expenses, and desired profit margin when setting markup. Retail products typically carry 50–100% markup, while luxury goods may exceed 200%.</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate gross and net margins</li>
+  <li><a href="/business/cost-per-unit-calculator/">Cost per Unit Calculator</a> – Determine unit costs</li>
+  <li><a href="/business/break-even-calculator/">Break-Even Calculator</a> – Find your break-even point</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function toggleMode() {
+    var mode = getVal("mode");
+    document.getElementById("sellingPriceGroup").style.display = mode === "findMarkup" ? "block" : "none";
+    document.getElementById("markupPctGroup").style.display = mode === "findSP" ? "block" : "none";
+  }
+
+  function calculate() {
+    var mode = getVal("mode");
+    var cost = getNum("costPrice");
+
+    if (!validateNum(cost, "costPriceError", "Cost price is required")) return;
+    if (cost === 0) { document.getElementById("costPriceError").textContent = "Cost price cannot be zero"; return; }
+
+    var sp, markupPct, profit, marginPct;
+
+    if (mode === "findMarkup") {
+      sp = getNum("sellingPrice");
+      if (!validateNum(sp, "sellingPriceError", "Selling price is required")) return;
+
+      profit = sp - cost;
+      markupPct = (profit / cost) * 100;
+      marginPct = sp > 0 ? (profit / sp) * 100 : 0;
+    } else {
+      markupPct = getNum("markupPct");
+      if (!validateNum(markupPct, "markupPctError", "Markup % is required", true)) return;
+
+      sp = cost * (1 + markupPct / 100);
+      profit = sp - cost;
+      marginPct = sp > 0 ? (profit / sp) * 100 : 0;
+    }
+
+    setResult("resultMarkup", formatNumber(markupPct, 2) + "%");
+    setResult("resultSP", formatINR(sp));
+    setResult("resultProfit", formatINR(profit));
+    setResult("resultMargin", formatNumber(marginPct, 2) + "%");
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("markupResult"); return r ? "Markup: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

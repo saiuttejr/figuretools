@@ -1,0 +1,160 @@
+---
+title: Commission Calculator
+metaTitle: "Commission Calculator – Flat & Tiered Commission | Free Online Tool"
+metaDescription: "Calculate flat rate and tiered sales commission. Find commission amount, effective rate, and net amount. Free online commission calculator."
+description: "Calculate flat rate or tiered sales commission. Determine commission amount, effective commission rate, and net amount after commission deduction."
+icon: ""
+lastUpdated: "2026-03-31"
+category: business
+permalink: /business/commission-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+  <label for="mode">Commission Type</label>
+  <select id="mode" class="select-input" onchange="toggleMode()">
+    <option value="flat">Flat Rate</option>
+    <option value="tiered">Tiered</option>
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="salesAmount">Sales Amount (₹)</label>
+  <input type="number" id="salesAmount" placeholder="e.g. 500000" min="0" step="any" />
+  <span class="error-msg" id="salesAmountError"></span>
+</div>
+
+<div class="form-group" id="flatGroup">
+  <label for="flatRate">Commission Rate (%)</label>
+  <input type="number" id="flatRate" placeholder="e.g. 5" min="0" max="100" step="any" />
+  <span class="error-msg" id="flatRateError"></span>
+</div>
+
+<div id="tieredGroup" style="display:none;">
+  <h3>Tier 1</h3>
+  <div class="form-group">
+    <label for="tier1Limit">Up to (₹)</label>
+    <input type="number" id="tier1Limit" placeholder="e.g. 100000" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="tier1Rate">Rate (%)</label>
+    <input type="number" id="tier1Rate" placeholder="e.g. 3" min="0" max="100" step="any" />
+  </div>
+
+  <h3>Tier 2</h3>
+  <div class="form-group">
+    <label for="tier2Limit">Up to (₹)</label>
+    <input type="number" id="tier2Limit" placeholder="e.g. 500000" min="0" step="any" />
+  </div>
+  <div class="form-group">
+    <label for="tier2Rate">Rate (%)</label>
+    <input type="number" id="tier2Rate" placeholder="e.g. 5" min="0" max="100" step="any" />
+  </div>
+
+  <h3>Tier 3</h3>
+  <div class="form-group">
+    <label>Above Tier 2 limit</label>
+  </div>
+  <div class="form-group">
+    <label for="tier3Rate">Rate (%)</label>
+    <input type="number" id="tier3Rate" placeholder="e.g. 8" min="0" max="100" step="any" />
+  </div>
+</div>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <div class="result-label">Commission Amount</div>
+    <div class="result-value" id="commissionAmt">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Effective Rate</div>
+    <div class="result-value" id="effectiveRate">—</div>
+  </div>
+  <div class="result-card">
+    <div class="result-label">Net Amount after Commission</div>
+    <div class="result-value" id="netAmount">—</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>What Is Sales Commission?</h2>
+<p>Sales commission is a payment made to a salesperson or agent based on the sales they generate. It can be calculated as a flat percentage of the total sale or using a tiered structure where different rates apply to different sales bands.</p>
+
+<h2>Flat vs Tiered Commission</h2>
+<p><strong>Flat rate</strong> applies a single percentage to the entire sales amount. <strong>Tiered commission</strong> uses progressive rates—a lower rate on initial sales and higher rates as sales volume increases, incentivising higher performance.</p>
+<div class="formula-box">
+  <p><strong>Flat Commission</strong> = Sales Amount × Rate%</p>
+  <p><strong>Tiered Commission</strong> = (Tier 1 Amount × Rate 1) + (Tier 2 Amount × Rate 2) + (Remaining × Rate 3)</p>
+  <p><strong>Effective Rate</strong> = (Total Commission / Sales Amount) × 100</p>
+</div>
+
+<h2>Tiered Commission Example</h2>
+<p>If sales are ₹7,00,000 with tiers: up to ₹1L at 3%, ₹1L–₹5L at 5%, above ₹5L at 8%, the commission would be ₹3,000 + ₹20,000 + ₹16,000 = ₹39,000 (effective rate: 5.57%).</p>
+
+<h2>Related Tools</h2>
+<ul>
+  <li><a href="/business/profit-margin-calculator/">Profit Margin Calculator</a> – Calculate profit margins</li>
+  <li><a href="/business/partnership-profit-split-calculator/">Partnership Profit Split Calculator</a> – Split profits by capital ratio</li>
+  <li><a href="/business/markup-calculator/">Markup Calculator</a> – Calculate markup and selling price</li>
+</ul>
+{% endblock %}
+
+{% block toolScript %}
+<script>
+  function toggleMode() {
+    var mode = getVal("mode");
+    document.getElementById("flatGroup").style.display = mode === "flat" ? "block" : "none";
+    document.getElementById("tieredGroup").style.display = mode === "tiered" ? "block" : "none";
+  }
+
+  function calculate() {
+    var mode = getVal("mode");
+    var sales = getNum("salesAmount");
+
+    if (!validateNum(sales, "salesAmountError", "Sales amount is required")) return;
+
+    var commission = 0;
+
+    if (mode === "flat") {
+      var rate = getNum("flatRate");
+      if (!validateNum(rate, "flatRateError", "Commission rate is required", true)) return;
+      commission = sales * (rate / 100);
+    } else {
+      var t1Limit = getNum("tier1Limit") || 0;
+      var t1Rate = getNum("tier1Rate") || 0;
+      var t2Limit = getNum("tier2Limit") || 0;
+      var t2Rate = getNum("tier2Rate") || 0;
+      var t3Rate = getNum("tier3Rate") || 0;
+
+      if (sales <= t1Limit) {
+        commission = sales * (t1Rate / 100);
+      } else if (sales <= t2Limit) {
+        commission = (t1Limit * (t1Rate / 100)) + ((sales - t1Limit) * (t2Rate / 100));
+      } else {
+        commission = (t1Limit * (t1Rate / 100)) + ((t2Limit - t1Limit) * (t2Rate / 100)) + ((sales - t2Limit) * (t3Rate / 100));
+      }
+    }
+
+    var effectiveRate = sales > 0 ? (commission / sales) * 100 : 0;
+    var netAmount = sales - commission;
+
+    setResult("commissionAmt", formatINR(commission));
+    setResult("effectiveRate", formatNumber(effectiveRate, 2) + "%");
+    setResult("netAmount", formatINR(netAmount));
+
+    show("resultsCard");
+    var _sf = () => { const r = document.getElementById("commissionAmount"); return r ? "Commission earned: " + r.textContent + "." : ""; };
+    setResult("resultSummary", _sf());
+    scrollToResults();
+  }
+
+  document.getElementById("calculateBtn").addEventListener("click", calculate);
+  initAutoCalc("calcForm", calculate);
+  if (restoreFromURL("calcForm")) { calculate(); } else { applyDefaults("calcForm", calculate); }
+</script>
+{% endblock %}

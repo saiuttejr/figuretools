@@ -1,0 +1,232 @@
+---
+title: Matrix Calculator
+metaTitle: Matrix Calculator - Add, Multiply, Determinant, Inverse | Free Online Tool
+metaDescription: Perform matrix operations — addition, subtraction, multiplication, determinant, transpose, and inverse for 2×2 and 3×3 matrices. Free online calculator.
+description: Perform matrix operations including addition, subtraction, multiplication, determinant, transpose, and inverse for 2×2 and 3×3 matrices.
+icon: ""
+lastUpdated: "2026-03-31"
+category: math
+permalink: /math/matrix-calculator/
+---
+
+{% extends "tool.njk" %}
+
+{% block toolInputs %}
+<div class="form-group">
+    <label for="matrixSize">Matrix Size</label>
+    <select id="matrixSize" class="select-input">
+        <option value="2">2 × 2</option>
+        <option value="3">3 × 3</option>
+    </select>
+</div>
+<div class="form-group">
+    <label for="matrixOp">Operation</label>
+    <select id="matrixOp" class="select-input">
+        <option value="add">Add (A + B)</option>
+        <option value="subtract">Subtract (A − B)</option>
+        <option value="multiply">Multiply (A × B)</option>
+        <option value="determinant">Determinant (|A|)</option>
+        <option value="transpose">Transpose (Aᵀ)</option>
+        <option value="inverse">Inverse (A⁻¹)</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Matrix A</label>
+    <div id="matrixAGrid" class="matrix-grid"></div>
+</div>
+
+<div class="form-group" id="matrixBGroup">
+    <label>Matrix B</label>
+    <div id="matrixBGrid" class="matrix-grid"></div>
+</div>
+
+<span class="error-msg" id="matrixError"></span>
+{% endblock %}
+
+{% block toolResults %}
+<div class="result-grid">
+    <div class="result-card highlight">
+        <span class="result-label">Result</span>
+        <span class="result-value" id="matrixResult" style="white-space:pre-line;">—</span>
+    </div>
+    <div class="result-card">
+        <span class="result-label">Determinant</span>
+        <span class="result-value" id="detResult">—</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block toolContent %}
+<h2>Matrix Operations</h2>
+<p>This calculator supports basic matrix operations for <strong>2×2</strong> and <strong>3×3</strong> matrices.</p>
+
+<h2>Determinant</h2>
+<div class="formula-box">
+    2×2: det = a₁₁·a₂₂ − a₁₂·a₂₁<br>
+    3×3: det = a₁₁(a₂₂·a₃₃ − a₂₃·a₃₂) − a₁₂(a₂₁·a₃₃ − a₂₃·a₃₁) + a₁₃(a₂₁·a₃₂ − a₂₂·a₃₁)
+</div>
+
+<h2>Inverse Matrix</h2>
+<p>A matrix has an inverse only if its determinant is non-zero. The inverse satisfies A × A⁻¹ = I (identity matrix).</p>
+
+<h2>Singular Matrix</h2>
+<p>If the determinant equals 0, the matrix is <strong>singular</strong> and does not have an inverse.</p>
+
+<h2>Related Tools</h2>
+<p>For expression evaluation, try our <a href="/math/scientific-calculator/">Scientific Calculator</a>. For statistical operations, use the <a href="/math/standard-deviation-calculator/">Standard Deviation Calculator</a>.</p>
+{% endblock %}
+
+{% block toolScript %}
+<style>
+.matrix-grid{display:inline-grid;gap:4px;margin:4px 0}
+.matrix-grid input{width:60px;padding:6px;text-align:center;border:1px solid var(--border-color,#ccc);border-radius:4px}
+</style>
+<script>
+function buildGrid(containerId, prefix, size) {
+    var container = document.getElementById(containerId);
+    container.innerHTML = "";
+    container.style.gridTemplateColumns = "repeat(" + size + ", 60px)";
+    for (var i = 1; i <= size; i++) {
+        for (var j = 1; j <= size; j++) {
+            var inp = document.createElement("input");
+            inp.type = "number";
+            inp.id = prefix + i + j;
+            inp.placeholder = prefix + i + j;
+            inp.step = "any";
+            inp.value = "";
+            container.appendChild(inp);
+        }
+    }
+}
+
+function getMatrix(prefix, size) {
+    var m = [];
+    for (var i = 1; i <= size; i++) {
+        var row = [];
+        for (var j = 1; j <= size; j++) {
+            var v = parseFloat(document.getElementById(prefix + i + j).value);
+            if (isNaN(v)) return null;
+            row.push(v);
+        }
+        m.push(row);
+    }
+    return m;
+}
+
+function matToStr(m) {
+    return m.map(function(r) { return "[ " + r.map(function(v) { return formatNumber(v, 4); }).join("  ") + " ]"; }).join("\n");
+}
+
+function det2(m) { return m[0][0]*m[1][1] - m[0][1]*m[1][0]; }
+function det3(m) {
+    return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+         - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+         + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+}
+
+function toggleInputs() {
+    var size = parseInt(getVal("matrixSize"));
+    var op = getVal("matrixOp");
+    buildGrid("matrixAGrid", "a", size);
+    buildGrid("matrixBGrid", "b", size);
+    var needB = (op === "add" || op === "subtract" || op === "multiply");
+    document.getElementById("matrixBGroup").style.display = needB ? "" : "none";
+}
+
+document.getElementById("matrixSize").addEventListener("change", toggleInputs);
+document.getElementById("matrixOp").addEventListener("change", toggleInputs);
+toggleInputs();
+
+function calculate() {
+    var size = parseInt(getVal("matrixSize"));
+    var op = getVal("matrixOp");
+    document.getElementById("matrixError").textContent = "";
+
+    var A = getMatrix("a", size);
+    if (!A) { document.getElementById("matrixError").textContent = "Please fill all Matrix A values."; return; }
+
+    var needB = (op === "add" || op === "subtract" || op === "multiply");
+    var B = null;
+    if (needB) {
+        B = getMatrix("b", size);
+        if (!B) { document.getElementById("matrixError").textContent = "Please fill all Matrix B values."; return; }
+    }
+
+    var result, detVal = "—";
+
+    if (op === "add" || op === "subtract") {
+        result = [];
+        for (var i = 0; i < size; i++) {
+            var row = [];
+            for (var j = 0; j < size; j++) {
+                row.push(op === "add" ? A[i][j] + B[i][j] : A[i][j] - B[i][j]);
+            }
+            result.push(row);
+        }
+        setResult("matrixResult", matToStr(result));
+    } else if (op === "multiply") {
+        result = [];
+        for (var i2 = 0; i2 < size; i2++) {
+            var row2 = [];
+            for (var j2 = 0; j2 < size; j2++) {
+                var s = 0;
+                for (var k = 0; k < size; k++) s += A[i2][k] * B[k][j2];
+                row2.push(s);
+            }
+            result.push(row2);
+        }
+        setResult("matrixResult", matToStr(result));
+    } else if (op === "determinant") {
+        var d = size === 2 ? det2(A) : det3(A);
+        setResult("matrixResult", formatNumber(d, 6));
+        detVal = formatNumber(d, 6);
+    } else if (op === "transpose") {
+        result = [];
+        for (var ti = 0; ti < size; ti++) {
+            var trow = [];
+            for (var tj = 0; tj < size; tj++) {
+                trow.push(A[tj][ti]);
+            }
+            result.push(trow);
+        }
+        setResult("matrixResult", matToStr(result));
+    } else if (op === "inverse") {
+        var d2 = size === 2 ? det2(A) : det3(A);
+        if (Math.abs(d2) < 1e-12) {
+            document.getElementById("matrixError").textContent = "Matrix is singular (determinant = 0). Inverse does not exist.";
+            return;
+        }
+        detVal = formatNumber(d2, 6);
+        if (size === 2) {
+            result = [
+                [ A[1][1]/d2, -A[0][1]/d2],
+                [-A[1][0]/d2,  A[0][0]/d2]
+            ];
+        } else {
+            var cofactors = [
+                [ (A[1][1]*A[2][2]-A[1][2]*A[2][1]),-(A[1][0]*A[2][2]-A[1][2]*A[2][0]), (A[1][0]*A[2][1]-A[1][1]*A[2][0])],
+                [-(A[0][1]*A[2][2]-A[0][2]*A[2][1]), (A[0][0]*A[2][2]-A[0][2]*A[2][0]),-(A[0][0]*A[2][1]-A[0][1]*A[2][0])],
+                [ (A[0][1]*A[1][2]-A[0][2]*A[1][1]),-(A[0][0]*A[1][2]-A[0][2]*A[1][0]), (A[0][0]*A[1][1]-A[0][1]*A[1][0])]
+            ];
+            result = [];
+            for (var ri = 0; ri < 3; ri++) {
+                var rrow = [];
+                for (var rj = 0; rj < 3; rj++) {
+                    rrow.push(cofactors[ri][rj] / d2);
+                }
+                result.push(rrow);
+            }
+        }
+        setResult("matrixResult", matToStr(result));
+    }
+
+    setResult("detResult", detVal);
+    show("resultsCard");
+    scrollToResults();
+}
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
+if (restoreFromURL("calcForm")) { calculate(); }
+</script>
+{% endblock %}
