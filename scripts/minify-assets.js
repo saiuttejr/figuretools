@@ -27,10 +27,14 @@ const cssFiles = walk(SITE_DIR, ".css");
 let cssSaved = 0;
 for (const file of cssFiles) {
   const src = fs.readFileSync(file, "utf8");
-  const result = new CleanCSS({ level: 2 }).minify(src);
-  if (!result.errors.length) {
+  // inline:false → preserve @import statements (browser fetches partials).
+  // level:2 still aggressive-optimizes everything else.
+  const result = new CleanCSS({ level: 2, inline: false }).minify(src);
+  if (!result.errors.length && result.styles.length > 0) {
     fs.writeFileSync(file, result.styles);
     cssSaved += src.length - result.styles.length;
+  } else if (result.errors.length) {
+    console.warn(`[minify-assets] skipped ${file}:`, result.errors.join("; "));
   }
 }
 
