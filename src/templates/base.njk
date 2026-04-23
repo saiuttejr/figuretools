@@ -55,7 +55,7 @@
   </script>
   {% block seoSchema %}{% endblock %}
 
-  <link rel="preload" href="/static/fonts/anton-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/anton-regular.woff2" as="font" type="font/woff2" crossorigin>
   <style>{% include "critical.css" %}</style>
   <link rel="preload" href="/css/global.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="/css/global.css"></noscript>
@@ -471,7 +471,29 @@
     /* Register service worker (production only — skip on localhost dev to avoid stale cache) */
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('/sw.js').catch(function(){});
+        navigator.serviceWorker.register('/sw.js').then(function(reg){
+          if (!reg) return;
+          /* Proactively check for an updated sw.js on every page load */
+          reg.update().catch(function(){});
+          /* When a new SW takes control, reload once so fresh CSS/JS apply immediately */
+          var refreshing = false;
+          navigator.serviceWorker.addEventListener('controllerchange', function(){
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+          });
+          /* If a waiting worker is already installed, ask it to activate */
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          reg.addEventListener('updatefound', function(){
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function(){
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                nw.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+        }).catch(function(){});
       });
     }
   })();

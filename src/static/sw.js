@@ -6,7 +6,7 @@
  *   - Cross-origin: pass through (no caching)
  * Bump VERSION on any change to force cache refresh.
  */
-const VERSION = 'ft-v1';
+const VERSION = 'ft-v2-2026-04-23';
 const SHELL_CACHE = 'ft-shell-' + VERSION;
 const PAGES_CACHE = 'ft-pages-' + VERSION;
 const ASSETS_CACHE = 'ft-assets-' + VERSION;
@@ -24,7 +24,7 @@ const SHELL_ASSETS = [
   '/css/global.css',
   '/css/home.css',
   '/css/directory.css',
-  '/static/fonts/anton-regular.woff2'
+  '/fonts/anton-regular.woff2'
 ];
 
 /* Top ~20 tools to precache (broad category coverage + likely-popular slugs) */
