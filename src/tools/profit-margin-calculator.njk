@@ -112,14 +112,14 @@ permalink: /business/profit-margin-calculator/
     var mode = getVal("mode");
     var cost = getNum("costPrice");
 
-    if (!validateNum("cost", "costPriceError", "Cost price is required")) return;
+    if (!validateNum(cost, "costPriceError", "Cost price is required")) return;
 
     var revenue, grossProfit, grossMarginPct, netProfit, netMarginPct, markupPct;
     var expenses = getNum("expenses") || 0;
 
     if (mode === "margin") {
       revenue = getNum("revenue");
-      if (!validateNum("revenue", "revenueError", "Revenue is required")) return;
+      if (!validateNum(revenue, "revenueError", "Revenue is required")) return;
       if (revenue === 0) { document.getElementById("revenueError").textContent = "Revenue cannot be zero"; return; }
 
       grossProfit = revenue - cost;
@@ -129,7 +129,7 @@ permalink: /business/profit-margin-calculator/
       markupPct = cost > 0 ? (grossProfit / cost) * 100 : 0;
     } else {
       var targetMargin = getNum("targetMargin");
-      if (!validateNum("targetMargin", "targetMarginError", "Target margin is required")) return;
+      if (!validateNum(targetMargin, "targetMarginError", "Target margin is required")) return;
       if (targetMargin >= 100) { document.getElementById("targetMarginError").textContent = "Margin must be less than 100%"; return; }
 
       revenue = cost / (1 - targetMargin / 100);
@@ -145,6 +145,34 @@ permalink: /business/profit-margin-calculator/
     setResult("netProfit", formatINR(netProfit));
     setResult("netMargin", formatNumber(netMarginPct, 2) + "%");
     setResult("markup", formatNumber(markupPct, 2) + "%");
+
+    // Scenario strip: compare revenue levels
+    if (mode === "margin") {
+      var revenues = [
+        Math.round(revenue * 0.9),
+        revenue,
+        Math.round(revenue * 1.1)
+      ];
+      if (revenues[0] === revenues[1]) revenues[0] = Math.max(1, revenue - 1000);
+      if (revenues[2] === revenues[1]) revenues[2] = revenue + 1000;
+      var scenarios = [];
+      for (var si = 0; si < revenues.length; si++) {
+        var sr = revenues[si];
+        var sgp = sr - cost;
+        var sgm = sr > 0 ? (sgp / sr) * 100 : 0;
+        scenarios.push({
+          title: formatINR(sr),
+          values: { grossProfit: formatINR(Math.round(sgp)) },
+          detail: "Margin: " + formatNumber(sgm, 1) + "%",
+          active: sr === revenue
+        });
+      }
+      FT.renderScenarios("scenarioStrip", {
+        label: "Compare revenue levels",
+        key: "grossProfit",
+        scenarios: scenarios
+      });
+    }
 
     show("resultsCard");
     var _sf = () => { const r = document.getElementById("marginResult"); return r ? "Profit margin: " + r.textContent + "." : ""; };

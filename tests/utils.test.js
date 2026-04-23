@@ -192,6 +192,74 @@ describe("setResult", () => {
 });
 
 // ──────────────────────────────────────────────
+// setDecisionSummary — opinionated recommendations
+// ──────────────────────────────────────────────
+describe("setDecisionSummary", () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<p id="resultSummary" class="result-summary"></p>';
+  });
+
+  it("writes copy into #resultSummary", () => {
+    setDecisionSummary("Pick the New Regime.");
+    expect(document.getElementById("resultSummary").textContent).toContain("New Regime");
+  });
+
+  it("adds .result-summary--decision class for visual treatment", () => {
+    setDecisionSummary("Save 12,000.");
+    expect(document.getElementById("resultSummary").classList.contains("result-summary--decision")).toBe(true);
+  });
+
+  it("preserves <strong> emphasis tags", () => {
+    setDecisionSummary("Save <strong>12,000</strong>.");
+    expect(document.getElementById("resultSummary").innerHTML).toContain("<strong>12,000</strong>");
+  });
+
+  it("preserves <em> tags", () => {
+    setDecisionSummary("<em>Decide</em> now.");
+    expect(document.getElementById("resultSummary").innerHTML).toContain("<em>Decide</em>");
+  });
+
+  it("escapes arbitrary HTML (XSS safety)", () => {
+    setDecisionSummary('<img src=x onerror=alert(1)>');
+    const html = document.getElementById("resultSummary").innerHTML;
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;img");
+  });
+
+  it("escapes <script> tags", () => {
+    setDecisionSummary('<script>alert(1)</script>');
+    const html = document.getElementById("resultSummary").innerHTML;
+    expect(html).not.toContain("<script");
+    expect(html).toContain("&lt;script");
+  });
+
+  it("adds warn modifier when tone='warn'", () => {
+    setDecisionSummary("Heads up.", { tone: "warn" });
+    const el = document.getElementById("resultSummary");
+    expect(el.classList.contains("result-summary--warn")).toBe(true);
+    expect(el.classList.contains("result-summary--decision")).toBe(true);
+  });
+
+  it("clears modifier classes when called with empty string", () => {
+    setDecisionSummary("First call", { tone: "warn" });
+    setDecisionSummary("");
+    const el = document.getElementById("resultSummary");
+    expect(el.textContent).toBe("");
+    expect(el.classList.contains("result-summary--decision")).toBe(false);
+    expect(el.classList.contains("result-summary--warn")).toBe(false);
+  });
+
+  it("does not crash when #resultSummary is missing", () => {
+    document.body.innerHTML = "";
+    expect(() => setDecisionSummary("anything")).not.toThrow();
+  });
+
+  it("is exposed on FT namespace", () => {
+    expect(typeof FT.setDecisionSummary).toBe("function");
+  });
+});
+
+// ──────────────────────────────────────────────
 // show / hide
 // ──────────────────────────────────────────────
 describe("show / hide", () => {
@@ -996,5 +1064,73 @@ describe("createCalculator", () => {
     createCalculator({ calculate: calcFn });
     expect(document.getElementById("amount").value).toBe("1000");
     expect(calcFn).toHaveBeenCalled();
+  });
+});
+
+// ──────────────────────────────────────────────
+// Embed mode (?embed=1) — postMessage to parent
+// ──────────────────────────────────────────────
+describe("embed mode (postEmbedHeight / initEmbedMode)", () => {
+  let mockHeight;
+  beforeEach(() => {
+    document.documentElement.classList.remove("is-embed");
+    vi.restoreAllMocks();
+    mockHeight = 800;
+    // Mock scrollHeight so dedupe logic has a non-zero baseline to detect change.
+    Object.defineProperty(document.documentElement, "scrollHeight", {
+      configurable: true,
+      get: () => mockHeight,
+    });
+  });
+
+  function stubParent(parentObj) {
+    return vi.spyOn(window, "parent", "get").mockReturnValue(parentObj);
+  }
+
+  it("postEmbedHeight is a no-op when document is not in embed mode", () => {
+    const spy = vi.fn();
+    stubParent({ postMessage: spy });
+    FT.postEmbedHeight();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("postEmbedHeight posts {type, height} when .is-embed is set and parent !== self", () => {
+    document.documentElement.classList.add("is-embed");
+    const spy = vi.fn();
+    stubParent({ postMessage: spy });
+    FT.postEmbedHeight();
+    expect(spy).toHaveBeenCalledTimes(1);
+    const [msg, origin] = spy.mock.calls[0];
+    expect(msg.type).toBe("figuretools:resize");
+    expect(typeof msg.height).toBe("number");
+    expect(origin).toBe("*");
+  });
+
+  it("postEmbedHeight de-duplicates when height has not changed", () => {
+    document.documentElement.classList.add("is-embed");
+    const spy = vi.fn();
+    stubParent({ postMessage: spy });
+    mockHeight = 1234;
+    FT.postEmbedHeight();
+    FT.postEmbedHeight();
+    FT.postEmbedHeight();
+    expect(spy).toHaveBeenCalledTimes(1);
+    mockHeight = 1500;
+    FT.postEmbedHeight();
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it("postEmbedHeight does NOT post when window.parent === window (top-level page)", () => {
+    document.documentElement.classList.add("is-embed");
+    const spy = vi.fn();
+    // parent === self by default in jsdom; verify spy never fires
+    window.postMessage = spy;
+    FT.postEmbedHeight();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("initEmbedMode is registered on FT and safe to call when not embedded", () => {
+    expect(typeof FT.initEmbedMode).toBe("function");
+    expect(() => FT.initEmbedMode()).not.toThrow();
   });
 });

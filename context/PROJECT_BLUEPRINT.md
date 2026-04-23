@@ -19,7 +19,13 @@ this document and any other file, **this document is authoritative**.
 
 ### Version History
 | Date | Version | Author | Changes |
-|------|---------|--------|---------|| 2026-04-01 | 4.0 | figuretools team | UX Audit v5.0.0: NaN guard, Enter key, 100-tool createCalculator migration, external search data, taxConfig/ptRates data files, Copy Results + Print buttons, clipboard error handling, directory section hiding, sidebar focus management, mega-menu Escape fix, keyboard tab nav, search debounce, mobile result grid fix, reduced-motion shake guard, winner accessibility fix || 2026-03-31 | 3.0 | figuretools team | Product audit UX overhaul: hero rewrite, trust bar, verified badge, contextual sidebar, contact form (Formspree), CSS splitting (3 files), mega-menu subcategories, Browse All nav link, fieldset grouping, print enhancements, header blur reduced to 4px, category intros |
+|------|---------|--------|---------|
+| 2026-04-03 | 7.2 | figuretools team | Security hardening: scientific calculator RCE fix (new Function → recursive descent parser), XSS fixes in bill-split/invoice/study-hours calculators (escapeHtml), escapeHtml() utility added to utils.js, Cloudflare _headers file with CSP/X-Frame-Options/Referrer-Policy, ESLint config updated |
+| 2026-04-03 | 7.1 | figuretools team | Testing system overhaul: 43 formula modules extracted to src/js/formulas/ (finance/19, health/9, business/10, converters/5). 14 new test files. Test suite expanded from 170 to 381 tests. test:coverage script added. Converter modules updated with Indian units (gaj, hath, angul, masha, ratti, gunta, cent, kanal, marla) |
+| 2026-04-02 | 7.0 | figuretools team | SEO & Performance Audit v7.0.0: --color-text-muted contrast re-fix (#5f6775/#9ba8b9), role=status on resultsContent, semantic article cat-cards with :has(:focus-visible), header search zero-results, directory search debounce, Ctrl+K search shortcut, HTML minification (html-minifier-terser), CSS minification (clean-css level 2, ~24% reduction). 8 devDependencies |
+| 2026-04-02 | 6.1 | figuretools team | Footer branding, education tool ID fixes (5 tools), CSS variable fixes (3 tools), mobile search/unit icon overlap fixes |
+| 2026-04-02 | 6.0 | figuretools team | UX Audit v6.0.0: focus-visible states, search dropdown ARIA, tab ARIA, filter pill aria-pressed, theme toggle aria-pressed, error ID standardization, touch targets, link underlines, disabled states, z-index tokens, mid-range tablet breakpoint, mega-menu arrow keys, popstate listener, rAF cancellation, double-init guard |
+| 2026-04-01 | 5.0 | figuretools team | UX Audit v5.0.0: NaN guard, Enter key, 100-tool createCalculator migration, external search data, taxConfig/ptRates data files, Copy Results + Print buttons, clipboard error handling, directory section hiding, sidebar focus management, mega-menu Escape fix, keyboard tab nav, search debounce, mobile result grid fix, reduced-motion shake guard, winner accessibility fix || 2026-03-31 | 3.0 | figuretools team | Product audit UX overhaul: hero rewrite, trust bar, verified badge, contextual sidebar, contact form (Formspree), CSS splitting (3 files), mega-menu subcategories, Browse All nav link, fieldset grouping, print enhancements, header blur reduced to 4px, category intros |
 | 2026-03-31 | 2.3 | figuretools team | Bug fixes: search icon overlap, footer "Company" label, contact page fake email replaced with GitHub issues link |
 | 2026-03-31 | 2.2 | figuretools team | Layout overhaul: killed right sidebar, side-by-side form+results grid, tabbed info bar, results placeholder, sticky results column |
 | 2026-03-31 | 2.1.1 | figuretools team | Category branding (8 accent color systems, SVG icons), smart defaults, custom CTA labels, result summary sentences, calculate button always visible || 2026-03-31 | 2.1 | figuretools team | Dual-sidebar layout for tool pages — left category nav + sticky right sidebar (About, Related Tools, formula quick-ref) |
@@ -65,7 +71,7 @@ this document and any other file, **this document is authoritative**.
 ```
 figuretools/
 ├── eleventy.config.js          # Eleventy v3.1.5 configuration (7 custom filters)
-├── package.json                # npm — 6 devDeps (eleventy, vitest, jsdom, eslint, stylelint, stylelint-config-standard)
+├── package.json                # npm — 8 devDeps (eleventy, vitest, jsdom, eslint, stylelint, stylelint-config-standard, html-minifier-terser, clean-css)
 ├── src/                        # Source — all authoring happens here
 │   ├── _data/                  # Global data files
 │   │   ├── site.json           # Site identity (name, URL, description)
@@ -86,9 +92,15 @@ figuretools/
 │   │   └── directory.css       # Directory-only styles (~80 lines)
 │   ├── js/
 │   │   ├── utils.js            # Shared utilities (~530 lines, IIFE-namespaced FT object)
-│   │   └── search-data.njk     # Generates cacheable /js/search-data.js (37 KB tool index)
+│   │   ├── search-data.njk     # Generates cacheable /js/search-data.js (37 KB tool index)
+│   │   └── formulas/           # 43 extracted pure-function formula modules
+│   │       ├── finance/        # 19 modules (emi, sip, compound-interest, income-tax, gst, ...)
+│   │       ├── health/         # 9 modules (bmi, bmr, tdee, body-fat, ideal-weight, ...)
+│   │       ├── business/       # 10 modules (break-even, commission, depreciation, ...)
+│   │       └── converters/     # 5 modules (temperature, length, weight, area, number-system)
 │   ├── static/                 # Passthrough files → site root
 │   │   ├── robots.txt
+│   │   ├── _headers            # Cloudflare Pages security headers (CSP, X-Frame-Options, etc.)
 │   │   ├── favicon.svg
 │   │   ├── og-default.png      # Social sharing image (1200×630)
 │   │   ├── manifest.json       # PWA manifest
@@ -112,7 +124,18 @@ figuretools/
 ├── _site/                      # Build output (118 files)
 ├── context/                    # Project documentation (this folder)
 ├── ui_designs/                 # Reference mockup images
-├── tests/                      # Vitest tests (170 tests: 89 utils + 81 calculators)
+├── tests/                      # Vitest tests — 381 tests across 16 files
+│   ├── utils.test.js           # 89 tests (shared utility functions)
+│   ├── calculators.test.js     # 81 tests (10 flagship calculator formulas)
+│   ├── data/                   # 28 tests (tools-schema, categories-schema, tax-config)
+│   ├── formulas/               # 165 tests (extracted formula modules)
+│   │   ├── finance/            # 7 test files (emi, sip, compound-interest, income-tax, gst, misc, investment)
+│   │   ├── health/             # 1 test file (bmi, bmr, tdee, body-fat, ideal-weight, heart-rate, macros, ...)
+│   │   ├── business/           # 1 test file (break-even, commission, depreciation, markup, ...)
+│   │   └── converters/         # 1 test file (temperature, length, weight, area, number-system)
+│   └── filters/                # 18 tests (Eleventy custom filter validation)
+├── scripts/                    # new-tool.js — scaffolding CLI (npm run new-tool <slug> <category>)
+│                               # minify-assets.js — post-build CSS minification (clean-css level 2)
 └── deprecated/                 # Archived documents
 ```
 
@@ -124,7 +147,7 @@ figuretools/
 | Templating | Nunjucks | (bundled) | Template inheritance, loops, conditionals |
 | Styling | Vanilla CSS | — | Custom properties design system, no framework |
 | JavaScript | Vanilla JS | ES6 | Calculator logic, theme toggle, search |
-| Testing | Vitest | 3.x | 170 unit tests (89 utils + 81 calculator formulas) |
+| Testing | Vitest | 3.x | 381 unit tests (utils, formulas, data schemas, filters) |
 | Hosting | Cloudflare Pages | — | Planned deployment target |
 | VCS | Git | — | 3 commits on `master` branch |
 
@@ -187,8 +210,9 @@ No server, no database, no API. Pure static output.
 
 | File | Size | Exports |
 |------|------|---------|
-| `src/js/utils.js` | ~530 lines | `formatINR()`, `formatCurrency()`, `formatNumber()`, `getNum()` (returns 0 for invalid), `getVal()`, `setResult()` (with pop animation), `show()` (auto-triggers `showResults()` for results), `hide()`, `validateNum()` (with `role="alert"`, 3 legacy signatures), `clearErrors()`, `buildShareURL()`, `restoreFromURL()` (with parseFloat hardening), `initShareButtons()` (Copy Link, Copy Results with clipboard catch, WhatsApp URL guard), `initResetButton()`, `initSliderSync()`, `initAutoCalc()`, `applyDefaults()`, `animateValue()`, `showResults()`, `scrollToResults()` (no-op, backward compat), `initInfoTabs()` (with keyboard arrow/Home/End nav), `createCalculator()` (factory: button click, Enter key, autoCalc, restoreFromURL, applyDefaults, share, reset) |
+| `src/js/utils.js` | ~545 lines | `formatINR()`, `formatCurrency()`, `formatNumber()`, `getNum()` (returns 0 for invalid), `getVal()`, `setResult()` (with pop animation), `show()` (auto-triggers `showResults()` for results), `hide()`, `validateNum()` (with `role="alert"`, 3 legacy signatures), `clearErrors()`, `buildShareURL()`, `restoreFromURL()` (with parseFloat hardening), `initShareButtons()` (Copy Link, Copy Results with clipboard catch, WhatsApp URL guard), `initResetButton()`, `initSliderSync()`, `initAutoCalc()`, `applyDefaults()`, `animateValue()`, `showResults()`, `scrollToResults()` (no-op, backward compat), `initInfoTabs()` (with keyboard arrow/Home/End nav), `createCalculator()` (factory: button click, Enter key, autoCalc, restoreFromURL, applyDefaults, share, reset), `escapeHtml()` (HTML entity escaping for safe innerHTML insertion) |
 | `src/js/search-data.njk` | generates ~37 KB | Eleventy template that outputs `/js/search-data.js` — cacheable `var FT_SEARCH_DATA = [...]` with 8 trimmed fields per tool via `searchData` filter |
+| `src/js/formulas/` | 43 modules | Pure-function ES modules extracted from inline `.njk` scripts. Organized by category: `finance/` (19), `health/` (9), `business/` (10), `converters/` (5). Each module exports named functions with zero DOM dependencies — importable directly by test files and future build tooling. |
 
 ### Data
 
@@ -204,7 +228,7 @@ No server, no database, no API. Pure static output.
 
 | Feature | Implementation |
 |---------|---------------|
-| Passthrough copy | `src/css`, `src/js`, `src/formulas`, `src/static` → root (includes robots.txt, favicon.svg, og-default.png, manifest.json, fonts/) |
+| Passthrough copy | `src/css`, `src/js`, `src/formulas`, `src/static` → root (includes robots.txt, _headers, favicon.svg, og-default.png, manifest.json, fonts/) |
 | Collections | `tools` — glob `src/tools/*.njk` |
 | Custom filters | `findCategory` (lookup category by id), `populatedCategories` (categories with tools), `byCategory` (filter tools), `trending` (filter trending tools), `inr` (Indian currency), `truncate` (text trim), `jsonify` (JSON.stringify), `searchData` (trim tools to 8 search-relevant fields) |
 | Directories | Input: `src/`, Output: `_site/`, Includes: `templates/`, Data: `_data/` |
@@ -281,7 +305,7 @@ All calculation logic is **inline in each tool's .njk file** within a `<script>`
 | `--color-danger` | `#dc2626` | Errors, "HOT" badge |
 | `--color-text` | `#111827` | Primary text |
 | `--color-text-secondary` | `#6b7280` | Secondary text |
-| `--color-text-muted` | `#737b8b` | Labels, hints (WCAG AA compliant, 4.55:1) |
+| `--color-text-muted` | `#5f6775` | Labels, hints (WCAG AA compliant, ~5.2:1) |
 | `--color-bg` | `#ffffff` | Page background |
 | `--color-bg-alt` | `#f8f9fb` | Cards, alternate rows |
 | `--color-border` | `#e5e7eb` | Borders |
@@ -298,6 +322,7 @@ Activated via `html[data-theme="dark"]`. Overrides all `--color-*` tokens.
 | `--color-bg-alt` | `#1e293b` |
 | `--color-text` | `#f1f5f9` |
 | `--color-text-secondary` | `#94a3b8` |
+| `--color-text-muted` | `#9ba8b9` |
 | `--color-border` | `#334155` |
 | `--color-card-bg` | `#1e293b` |
 
@@ -389,8 +414,8 @@ No authentication. No user accounts. No sessions. No cookies (except localStorag
 
 - 117 HTML files + 1 XML sitemap
 - 1 CSS file (`global.css`, hub importing 5 partials) + 2 page-specific CSS files (home.css, directory.css)
-- 1 JS file (`utils.js`, ~530 lines) + 1 generated JS file (`search-data.js`, ~37 KB)
-- Static assets: `robots.txt`, `favicon.svg`, `og-default.png`, `manifest.json`, `fonts/`
+- 1 JS file (`utils.js`, ~545 lines) + 1 generated JS file (`search-data.js`, ~37 KB)
+- Static assets: `robots.txt`, `_headers`, `favicon.svg`, `og-default.png`, `manifest.json`, `fonts/`
 - Build time: ~0.5 seconds
 
 ### Deployment Target
@@ -419,13 +444,15 @@ npm run dev            # localhost:8080 with live reload
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `@11ty/eleventy` | ^3.0.0 | Static site generator |
-| `vitest` | ^3.0.0 | Test runner (170 tests) |
+| `vitest` | ^3.0.0 | Test runner (381 tests across 16 files) |
 | `jsdom` | latest | DOM environment for vitest |
 | `eslint` | ^9.0.0 | JavaScript linting (flat config) |
 | `stylelint` | ^17.0.0 | CSS linting |
 | `stylelint-config-standard` | latest | Stylelint rule preset |
+| `html-minifier-terser` | latest | HTML + inline JS/CSS minification (Eleventy transform) |
+| `clean-css` | latest | CSS minification (post-build, level 2) |
 
-Zero production dependencies. 6 devDependencies.
+Zero production dependencies. 8 devDependencies.
 
 ### Coding Conventions
 
@@ -663,6 +690,18 @@ Zero production dependencies. 6 devDependencies.
 - Phase 5: Copy Results + Print buttons + WhatsApp URL guard + clipboard error handling
 - Quality audit: 2 issues found and fixed (clipboard catch, directory section hiding)
 
+### Phase 7c: SEO, Performance & Discoverability Audit ✅ (Complete)
+- `--color-text-muted` contrast re-fixed: `#5f6775` light (~5.2:1) / `#9ba8b9` dark (~5.1:1)
+- `role="status"` on `#resultsContent` for screen reader result announcements
+- Semantic `<article class="cat-card">` with `::after` overlay and `:has(:focus-visible)` + `@supports` fallback
+- Header search zero-results message ("No tools found. Try a different term.")
+- Directory search debounced at 300ms
+- `Ctrl+K` / `/` keyboard shortcut to focus header search
+- HTML minification via `html-minifier-terser` Eleventy transform
+- CSS minification via `clean-css` level 2 post-build (~24% reduction, ~16.7 KB saved)
+- Build script updated: `npm run build` = Eleventy + post-build minification
+- 2 new devDependencies (`html-minifier-terser`, `clean-css`), total now 8
+
 ### Phase 8: Deploy 🚧 (Planned)
 - Push to GitHub
 - Connect Cloudflare Pages
@@ -689,14 +728,20 @@ Zero production dependencies. 6 devDependencies.
 | 5 | ~~Contact page has no backend~~ | ~~Low~~ | Resolved — Formspree form integration added (replace `YOUR_FORM_ID` with actual ID) |
 | 6 | OG default image is a solid-color placeholder | Low | Replace with designed branded image before launch |
 | 7 | `--ease-spring` token defined but unused | Trivial | Keep for potential future use or remove in cleanup |
-| 8 | Formspree `YOUR_FORM_ID` placeholder still in contact.njk | Medium | Replace with actual Formspree form ID before launch |
+| 8 | ~~Formspree `YOUR_FORM_ID` placeholder still in contact.njk~~ | ~~Medium~~ | Resolved — Formspree removed, GitHub issues is sole contact method |
+| 9 | ~~Scientific calculator used `new Function()` for expression eval~~ | ~~Critical~~ | Resolved — replaced with safe recursive descent parser (v7.2) |
+| 10 | ~~XSS via innerHTML in bill-split, invoice, study-hours calculators~~ | ~~High~~ | Resolved — user strings now escaped via `escapeHtml()` (v7.2) |
+| 11 | ~~No security headers for deployment~~ | ~~Medium~~ | Resolved — `_headers` file added with CSP, X-Frame-Options, etc. (v7.2) |
 
 ---
 
 ## §16 — Changelog
 
 | Date | Version | Changes |
-|------|---------|---------|| 2026-04-01 | 5.0 | UX Audit v5.0.0: getNum NaN→0 guard, Enter key on all tools, 100-tool createCalculator migration, external search-data.js, taxConfig.json + ptRates.json data files, Copy Results + Print buttons, clipboard error handling, directory section auto-hiding, sidebar focus management, mega-menu Escape fix, keyboard tab nav, search debounce, mobile result grid fix, reduced-motion shake guard, winner a11y checkmark. 170 tests, 118 files, 0.45s build |
+|------|---------|---------||
+| 2026-04-03 | 7.2 | Security Hardening: scientific calculator RCE fix (`new Function()` → safe recursive descent parser), XSS fixes in bill-split/invoice/study-hours calculators (`escapeHtml()`), `escapeHtml()` utility added to utils.js (~545 lines), Cloudflare `_headers` file (CSP, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy), ESLint config updated with `escapeHtml` global. 381 tests, 118 files |
+| 2026-04-02 | 7.0 | SEO, Performance & Discoverability Audit: --color-text-muted re-fixed (#5f6775/#9ba8b9, ~5.2:1), role="status" on resultsContent, semantic article cat-cards with :has(:focus-visible) + @supports fallback, header search zero-results message, directory search 300ms debounce, Ctrl+K / slash search shortcut, HTML minification (html-minifier-terser transform), CSS minification (clean-css level 2, ~24% reduction). 8 devDependencies, 170 tests, 118 files |
+| 2026-04-02 | 6.1 | Footer branding (Dev by Contra with GitHub/LinkedIn links), education tool result summary ID fixes (5 tools), CSS variable name fixes (3 tools), search icon + currency/unit icon mobile overlap fixes | 2026-04-01 | 5.0 | UX Audit v5.0.0: getNum NaN→0 guard, Enter key on all tools, 100-tool createCalculator migration, external search-data.js, taxConfig.json + ptRates.json data files, Copy Results + Print buttons, clipboard error handling, directory section auto-hiding, sidebar focus management, mega-menu Escape fix, keyboard tab nav, search debounce, mobile result grid fix, reduced-motion shake guard, winner a11y checkmark. 170 tests, 118 files, 0.45s build |
 | 2026-04-01 | 4.0 | Engineering Foundation v4.0.0: Vitest + jsdom (170 tests), IIFE namespace (FT object), createCalculator factory (3 tools), CSS 5-partition split, 3-signature validateNum, auto-clear errors, button flash, GitHub Actions CI + Lighthouse, ESLint v9 + Stylelint, tool scaffolding CLI, formula module system |
 | 2026-04-01 | 3.1 | Large-Screen Scaling: max-width 1440px containment, ultra-wide 1920px breakpoint, root font-size 14px on desktop (16px mobile), header 52px, density tuning, Formspree removed, GitHub issues primary contact || 2026-03-31 | 3.0 | Product Audit UX Overhaul: hero rewrite, trust bar, verified badge, contextual sidebar, contact form (Formspree), CSS split into 3 files (global/home/directory), mega-menu subcategory labels, Browse All nav link, fieldset grouping for complex tools, enhanced print styles, header blur 8px→4px, category intros via longDescription, footer simplified to 3 columns, results flash fix |
 | 2026-03-31 | 2.1 | Dual-Sidebar Layout: left category nav visible on all pages, sticky right sidebar on tool pages (260px, About + Related Tools + formula quick-ref), `.tool-layout` flex container, `toolFormula` block, BMI calculator reference implementation, right sidebar collapses at ≤1024px |

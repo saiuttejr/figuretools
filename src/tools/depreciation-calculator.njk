@@ -103,11 +103,11 @@ permalink: /business/depreciation-calculator/
     var life = getNum("usefulLife");
     var wdvRate = getNum("wdvRate");
 
-    if (!validateNum("cost", "assetCostError", "Asset cost is required")) return;
-    if (!validateNum("salvage", "salvageValueError", "Salvage value is required", true)) return;
-    if (!validateNum("life", "usefulLifeError", "Useful life is required")) return;
+    if (!validateNum(cost, "assetCostError", "Asset cost is required")) return;
+    if (!validateNum(salvage, "salvageValueError", "Salvage value is required", true)) return;
+    if (!validateNum(life, "usefulLifeError", "Useful life is required")) return;
     if (life < 1) { document.getElementById("usefulLifeError").textContent = "Useful life must be at least 1 year"; return; }
-    if (!validateNum("wdvRate", "wdvRateError", "WDV rate is required", true)) return;
+    if (!validateNum(wdvRate, "wdvRateError", "WDV rate is required", true)) return;
 
     var slmAnnual = (cost - salvage) / life;
     var slmRatePct = cost > 0 ? (slmAnnual / cost) * 100 : 0;

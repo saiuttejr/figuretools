@@ -603,3 +603,63 @@ User reported the site looked fine on small screens but broke on large screens (
 
 ### Git
 - Not yet committed
+
+---
+
+## Session 16 — Security Audit & Hardening (2026-04-03)
+
+### Context
+Full security audit performed across the entire codebase. The project is a pure static site (Eleventy 3.x, vanilla JS, no backend/database/auth), which eliminates most server-side vulnerability classes. However, client-side risks were found: one critical code execution vulnerability, three XSS injection points, and missing deployment security headers.
+
+### Discoveries
+- Scientific calculator used `new Function()` to evaluate user expressions. The regex-based sanitizer was bypassable because it operated at the character level, not the token level — characters from allowed words (e.g., `c`, `o`, `n`, `s`, `t`, `r` from "constructor") could be recombined to form dangerous identifiers
+- Bill-split, invoice, and study-hours calculators concatenated user-supplied text (person names, item names, subject names) into HTML strings via `innerHTML` without escaping
+- All three XSS vectors were URL-triggerable: `restoreFromURL()` populates text inputs from URL query parameters, and `createCalculator()` auto-runs the calculate function on restore — a crafted URL auto-executes the XSS payload
+- `restoreFromURL()` does strip `<>"'&` characters from non-number inputs, partially mitigating the XSS — but defense should be at the output point, not input
+- No `_headers` file existed for Cloudflare Pages deployment — no CSP, X-Frame-Options, or other security headers
+- No secrets, credentials, API keys, or PII found in the repository
+- No external API calls, fetch/XHR requests, or third-party scripts loaded
+- All `| safe` filter usages in Nunjucks templates operate on developer-controlled data (SVG icons, JSON config)
+- Several tools use `innerHTML` with computed numeric values only (EMI, SIP, PPF, etc.) — safe but anti-pattern
+
+### Decisions Made
+- D#137: Safe recursive descent parser for scientific calculator (no `new Function()` / `eval`)
+- D#138: `escapeHtml()` utility for all innerHTML paths with user text
+- D#139: Cloudflare `_headers` file for security headers
+
+### Changes Implemented
+
+**Critical Fix — Scientific Calculator RCE:**
+- Removed `sanitizeExpr()` regex-based sanitizer and `new Function()` evaluator
+- Replaced with `safeParse()` — a recursive descent parser supporting: `+−×÷^%!`, `sin/cos/tan` (degrees), `log/ln/sqrt/√`, `π/e` constants
+- Parser structure: `parseExpr → parseTerm → parsePower → parseUnary → parsePostfix → parsePrimary`
+- Only handles numbers, operators, parentheses, and named functions — no property access, no string construction, no code execution path
+
+**High Fixes — XSS in 3 Calculators:**
+- Added `escapeHtml()` to `src/js/utils.js` (escapes `& < > " '` to HTML entities)
+- Exposed on `FT` namespace and as global alias
+- Applied `escapeHtml(s.name)` in bill-split calculator (person names)
+- Applied `escapeHtml(lineItems[j].name)` in invoice calculator (item names)
+- Applied `escapeHtml(s.name)` in study-hours calculator (subject names)
+
+**Medium Fix — Security Headers:**
+- Created `src/static/_headers` (deployed to site root via Eleventy passthrough)
+- Headers: `Content-Security-Policy` (default-src 'self', script-src/style-src 'self' 'unsafe-inline', frame-ancestors 'none'), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/microphone/geolocation denied)
+
+**Config Update:**
+- `eslint.config.mjs` — Added `escapeHtml: "readonly"` to project globals
+
+### Files Modified
+- `src/js/utils.js` (~545 lines, was ~530) — `escapeHtml()` function + namespace/global exports
+- `src/tools/scientific-calculator.njk` — `sanitizeExpr()` + `new Function()` → `safeParse()` recursive descent parser
+- `src/tools/bill-split-calculator.njk` — `escapeHtml(s.name)` in innerHTML
+- `src/tools/invoice-calculator.njk` — `escapeHtml(lineItems[j].name)` in innerHTML
+- `src/tools/study-hours-calculator.njk` — `escapeHtml(s.name)` in innerHTML
+- `src/static/_headers` — New file (Cloudflare Pages security headers)
+- `eslint.config.mjs` — `escapeHtml` global added
+
+### Build Result
+118 files, 0 errors, 381 tests passing
+
+### Git
+- Not yet committed

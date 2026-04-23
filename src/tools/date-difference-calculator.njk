@@ -14,18 +14,19 @@ permalink: /datetime/date-difference-calculator/
 {% block toolInputs %}
 <div class="form-group">
   <label for="startDate">Start Date</label>
-  <input type="date" id="startDate" required>
-  <span class="error-msg" id="startDateError"></span>
+  <input type="date" id="startDate" required aria-describedby="startDate-error">
+  <span class="error-msg" id="startDate-error"></span>
 </div>
 <div class="form-group">
   <label for="endDate">End Date</label>
-  <input type="date" id="endDate" required>
-  <span class="error-msg" id="endDateError"></span>
+  <input type="date" id="endDate" required aria-describedby="endDate-error">
+  <span class="error-msg" id="endDate-error"></span>
 </div>
 <div class="form-group">
   <label>
     <input type="checkbox" id="includeEnd"> Include end date in count
   </label>
+  <span class="input-hint">Adds 1 day to the total (useful for rental or event durations)</span>
 </div>
 {% endblock %}
 
@@ -80,15 +81,29 @@ function calculate() {
   var startVal = document.getElementById("startDate").value;
   var endVal = document.getElementById("endDate").value;
 
-  if (!startVal) { document.getElementById("startDateError").textContent = "Please select a start date"; return; }
-  document.getElementById("startDateError").textContent = "";
-  if (!endVal) { document.getElementById("endDateError").textContent = "Please select an end date"; return; }
-  document.getElementById("endDateError").textContent = "";
+  function showDateErr(inputId, msg) {
+    var el = document.getElementById(inputId);
+    var errEl = document.getElementById(inputId + "-error");
+    if (el) { el.classList.add("input-error"); el.setAttribute("aria-invalid", "true"); }
+    if (errEl) { errEl.textContent = msg; errEl.classList.add("visible"); errEl.setAttribute("role", "alert"); }
+  }
+  function clearDateErr(inputId) {
+    var el = document.getElementById(inputId);
+    var errEl = document.getElementById(inputId + "-error");
+    if (el) { el.classList.remove("input-error"); el.removeAttribute("aria-invalid"); }
+    if (errEl) { errEl.classList.remove("visible"); errEl.textContent = ""; errEl.removeAttribute("role"); }
+  }
+
+  if (!startVal) { showDateErr("startDate", "Please select a start date"); return; }
+  clearDateErr("startDate");
+  if (!endVal) { showDateErr("endDate", "Please select an end date"); return; }
+  clearDateErr("endDate");
 
   var start = new Date(startVal + "T00:00:00");
   var end = new Date(endVal + "T00:00:00");
 
-  if (end < start) { var tmp = start; start = end; end = tmp; }
+  var swapped = false;
+  if (end < start) { var tmp = start; start = end; end = tmp; swapped = true; }
 
   var includeEnd = document.getElementById("includeEnd").checked;
   var diffMs = end - start;
@@ -132,9 +147,11 @@ function calculate() {
   setResult("totalHours", formatNumber(totalDays * 24, 0));
   setResult("businessDays", formatNumber(bizDays, 0));
 
-  show("resultsCard");
-  var _sf = () => { const r = document.getElementById("daysDiff"); return r ? "Difference: " + r.textContent + "." : ""; };
-  setResult("resultSummary", _sf());
+  if (swapped) {
+    setResult("resultSummary", "Note: Start date was after end date — dates were swapped for calculation.");
+  } else {
+    setResult("resultSummary", "");
+  }
   scrollToResults();
 }
 

@@ -169,6 +169,20 @@ function calculate() {
 
   setResult("resultSummary", _sf());
 
+  // Prescriptive EPF guidance \u2014 nudge VPF when corpus is light
+  (function decideEPF() {
+    var msg, tone = null;
+    if (years <= 10) {
+      msg = "Short horizon \u2014 EPF alone won't replace your salary. Add an <strong>SIP of 10\u201315% of salary</strong> in equity index funds for the inflation-beating growth EPF can't deliver.";
+      tone = "warn";
+    } else if (balance < 10000000 && years >= 25) {
+      msg = "Corpus of <strong>" + formatCurrency(Math.round(balance)) + "</strong> over " + years + " years is below most retirement targets. Open a <strong>VPF</strong> (Voluntary PF) and contribute an extra 5\u201310% of basic \u2014 same 8.25% tax-free returns.";
+    } else {
+      msg = "On track. EPF gives you <strong>" + multiplier + "x</strong> on contributions, tax-free at maturity. Don't withdraw between jobs \u2014 always transfer the UAN to keep compounding intact.";
+    }
+    setDecisionSummary(msg, tone ? { tone: tone } : null);
+  })();
+
   show("results");
   show("shareBar");
 }

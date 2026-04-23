@@ -10,7 +10,7 @@ eleventyExcludeFromCollections: true
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-  {% for tool in tools %}
+  {% for tool in tools | activeTools %}
   <url>
     <loc>{{ site.siteUrl }}/{{ tool.category }}/{{ tool.slug }}/</loc>
     <lastmod>{{ tool.lastUpdated }}</lastmod>

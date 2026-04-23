@@ -130,14 +130,14 @@ permalink: /business/payback-period-calculator/
     var investment = getNum("initialInvestment");
     var mode = getVal("mode");
 
-    if (!validateNum("investment", "initialInvestmentError", "Initial investment is required")) return;
+    if (!validateNum(investment, "initialInvestmentError", "Initial investment is required")) return;
     if (investment <= 0) { document.getElementById("initialInvestmentError").textContent = "Investment must be greater than zero"; return; }
 
     var payback, totalCF;
 
     if (mode === "equal") {
       var annualCF = getNum("annualCashFlow");
-      if (!validateNum("annualCF", "annualCashFlowError", "Annual cash flow is required")) return;
+      if (!validateNum(annualCF, "annualCashFlowError", "Annual cash flow is required")) return;
       if (annualCF <= 0) { document.getElementById("annualCashFlowError").textContent = "Cash flow must be greater than zero"; return; }
 
       payback = investment / annualCF;

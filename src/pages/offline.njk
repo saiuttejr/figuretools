@@ -1,0 +1,34 @@
+---
+title: "You're offline"
+metaTitle: "Offline | figuretools.com"
+metaDescription: "You're offline. Your recently visited tools are still available."
+permalink: /offline/index.html
+robots: "noindex, nofollow"
+---
+{% extends "base.njk" %}
+{% block content %}
+<section class="error-page">
+  <h1>You're offline</h1>
+  <p>No internet connection right now. Tools you've already opened are still available below.</p>
+  <div id="offlineRecent" class="home-category-chips" style="margin: 1.5rem 0;"></div>
+  <a href="/" class="btn btn-primary">Try home page</a>
+</section>
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem('ft_recent_v1');
+    var list = raw ? JSON.parse(raw) : [];
+    var wrap = document.getElementById('offlineRecent');
+    if (!wrap || !Array.isArray(list) || !list.length) return;
+    list.forEach(function(item){
+      if (!item || !item.url || !item.title) return;
+      var a = document.createElement('a');
+      a.className = 'home-chip';
+      a.href = item.url;
+      a.textContent = (item.title || '').split('|')[0].trim() || item.url;
+      wrap.appendChild(a);
+    });
+  } catch(_) {}
+})();
+</script>
+{% endblock %}

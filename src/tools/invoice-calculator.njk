@@ -225,7 +225,7 @@ permalink: /business/invoice-calculator/
     html += '<div style="overflow-x:auto;"><table class="data-table"><thead><tr>';
     html += '<th>Item</th><th>Qty</th><th>Rate (₹)</th><th>Total (₹)</th></tr></thead><tbody>';
     for (var j = 0; j < lineItems.length; j++) {
-      html += '<tr><td>' + lineItems[j].name + '</td><td>' + lineItems[j].qty + '</td>';
+      html += '<tr><td>' + escapeHtml(lineItems[j].name) + '</td><td>' + lineItems[j].qty + '</td>';
       html += '<td>' + formatINR(lineItems[j].rate) + '</td><td>' + formatINR(lineItems[j].total) + '</td></tr>';
     }
     html += '</tbody></table></div>';

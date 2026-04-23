@@ -83,9 +83,9 @@ permalink: /business/roi-calculator/
     var finalVal = getNum("finalValue");
     var years = getNum("timePeriod");
 
-    if (!validateNum("initial", "initialInvestmentError", "Initial investment is required")) return;
+    if (!validateNum(initial, "initialInvestmentError", "Initial investment is required")) return;
     if (initial === 0) { document.getElementById("initialInvestmentError").textContent = "Investment cannot be zero"; return; }
-    if (!validateNum("finalVal", "finalValueError", "Final value is required", true)) return;
+    if (!validateNum(finalVal, "finalValueError", "Final value is required", true)) return;
 
     var gainLoss = finalVal - initial;
     var roiPct = (gainLoss / initial) * 100;
@@ -107,6 +107,34 @@ permalink: /business/roi-calculator/
     setResult("annualisedRoi", annualisedRoi);
     statusEl.textContent = isGain ? "Gain" : "Loss";
     statusEl.className = "result-value " + (isGain ? "positive" : "negative");
+
+    // Scenario strip: compare time periods
+    var periods = [];
+    if (years && years > 0) {
+      periods = [
+        Math.max(1, Math.round(years * 0.5)),
+        years,
+        Math.round(years * 2)
+      ];
+      if (periods[0] === periods[1]) periods[0] = Math.max(1, years - 1);
+      if (periods[2] === periods[1]) periods[2] = years + 2;
+      var scenarios = [];
+      for (var si = 0; si < periods.length; si++) {
+        var sp = periods[si];
+        var sar = (Math.pow(finalVal / initial, 1 / sp) - 1) * 100;
+        scenarios.push({
+          title: sp + " yr",
+          values: { roi: formatNumber(sar, 2) + "%" },
+          detail: "Annualised return",
+          active: sp === years
+        });
+      }
+      FT.renderScenarios("scenarioStrip", {
+        label: "Compare holding periods (annualised)",
+        key: "roi",
+        scenarios: scenarios
+      });
+    }
 
     show("resultsCard");
     var _sf = () => { const r = document.getElementById("roiResult"); return r ? "Return on investment: " + r.textContent + "." : ""; };

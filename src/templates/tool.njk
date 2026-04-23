@@ -9,6 +9,9 @@
 {% endfor %}
 {% set slug = page.fileSlug %}
 {% set toolFaqs = toolData.faqs if toolData else [] %}
+{% set toolScope = toolData | toolScope(categories) %}
+{# Phase 0: noindex deemphasized tools (kept live for direct link integrity, hidden from sitemap & search) #}
+{% if toolData and toolData.deemphasize %}{% set robots = "noindex, follow" %}{% endif %}
 
 {% block seoSchema %}
 <script type="application/ld+json">
@@ -69,14 +72,18 @@
 <div class="tool-layout" data-category="{{ category }}">
   <article class="tool-main-col">
     <div class="tool-header">
-      <span class="category-label">{% if thisCat and thisCat.icon %}{{ thisCat.icon | safe }} {% endif %}{{ thisCat.tagline if thisCat else (category | upper) }}</span>
+      <span class="category-label">{% if thisCat and thisCat.icon %}<span aria-hidden="true">{{ thisCat.icon | safe }}</span> {% endif %}{{ thisCat.tagline if thisCat else (category | upper) }}</span>
       <h1>{{ title }}</h1>
       <p class="tool-description">{{ description }}</p>
       {% if toolData and toolData.badge %}<span class="badge badge-hot">{{ toolData.badge }}</span>{% endif %}
-      <span class="tool-verified-badge">✓ Runs in your browser{% if lastUpdated %} · Updated {{ lastUpdated }}{% endif %}</span>
+      <div class="tool-meta-pills">
+        <span class="tool-verified-badge" title="All calculations run locally in your browser">✓ Runs in your browser</span>
+        {% if lastUpdated %}<span class="tool-meta-pill" title="We re-checked formulas and rates on this date">Last verified: {{ lastUpdated | date("monyear") }}</span>{% endif %}
+        {% if toolScope == "india" %}<span class="tool-meta-pill tool-meta-pill-scope" title="This tool uses India-specific rules and rates (FY 2026-27)">India · FY 2026-27</span>{% endif %}
+      </div>
     </div>
 
-    <div class="tool-body">
+    <div class="tool-card">
       <div class="tool-form-col">
         <section class="tool-calculator" id="calculator">
           <form class="calc-form" id="calcForm" onsubmit="return false;">
@@ -92,31 +99,83 @@
           <div class="results-placeholder" id="resultsPlaceholder">
             <p>Enter values and click <strong>{{ toolData.ctaLabel if toolData and toolData.ctaLabel else "Calculate" }}</strong> to see results</p>
           </div>
-          <div class="results-content hidden" id="resultsContent">
+          <div class="results-content hidden" id="resultsContent" role="status">
             <p class="result-summary" id="resultSummary"></p>
             {% block toolResults %}{% endblock %}
           </div>
         </div>
 
         <div class="share-bar hidden" id="shareBar">
-          <button class="btn btn-secondary btn-sm" id="copyLinkBtn" title="Copy shareable link">Copy Link</button>
-          <button class="btn btn-secondary btn-sm" id="copyResultBtn" title="Copy results as text">Copy Results</button>
-          <button class="btn btn-secondary btn-sm" id="printBtn" title="Print this calculation" onclick="window.print()">Print</button>
-          <a class="btn btn-primary btn-sm" id="whatsappBtn" target="_blank" rel="noopener" title="Share on WhatsApp">↗ Share</a>
+          <a class="btn btn-primary btn-sm share-bar__primary" id="whatsappBtn" target="_blank" rel="noopener" title="Share on WhatsApp" aria-label="Share on WhatsApp (opens in new tab)">↗ Share</a>
+          <button class="btn btn-secondary btn-sm" id="copyLinkBtn" title="Copy shareable link">Copy link</button>
+          <details class="share-bar__more">
+            <summary class="btn btn-secondary btn-sm" aria-label="More share options">More ▾</summary>
+            <div class="share-bar__more-menu" role="menu">
+              <button type="button" class="share-bar__more-item" id="copyResultBtn" role="menuitem">Copy results as text</button>
+              <button type="button" class="share-bar__more-item" id="printBtn" role="menuitem" onclick="window.print()">Print this calculation</button>
+            </div>
+          </details>
         </div>
       </div>
     </div>
 
+    <section class="tool-aftercard hidden" id="toolAftercard" aria-label="Result context">
+      <div class="scenario-strip hidden" id="scenarioStrip" aria-label="Scenario comparison"></div>
+      {% if toolData and toolData.interpretation and toolData.interpretation.tiers and toolData.interpretation.tiers | length > 0 %}
+      <aside class="interpretation-card" aria-labelledby="interpretation-heading">
+        <h3 id="interpretation-heading" class="interpretation-title">{{ toolData.interpretation.title or "What does your result mean?" }}</h3>
+        {% if toolData.interpretation.intro %}<p class="interpretation-intro">{{ toolData.interpretation.intro }}</p>{% endif %}
+        <ul class="interpretation-tiers">
+          {% for tier in toolData.interpretation.tiers %}
+          <li class="interpretation-tier interpretation-tier-{{ tier.tone or 'neutral' }}">
+            <div class="interpretation-tier-head">
+              <span class="interpretation-tier-label">{{ tier.label }}</span>
+              {% if tier.range %}<span class="interpretation-tier-range">{{ tier.range }}</span>{% endif %}
+            </div>
+            {% if tier.message %}<p class="interpretation-tier-msg">{{ tier.message }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% if toolData.interpretation.note %}<p class="interpretation-note">{{ toolData.interpretation.note }}</p>{% endif %}
+      </aside>
+      {% endif %}
+      {% if toolData and toolData.nextTools and toolData.nextTools | length > 0 %}
+      <aside class="next-step-card" aria-labelledby="next-step-heading">
+        <span id="next-step-heading" class="next-step-label">Next step</span>
+        <div class="next-step-links">
+          {% for nextSlug in toolData.nextTools %}
+            {% for t in tools %}
+              {% if t.slug == nextSlug %}
+              <a href="/{{ t.category }}/{{ t.slug }}/" class="next-step-link">
+                <strong>{{ t.shortTitle or t.title }}</strong>
+                <span>{{ t.description | truncate(70) }}</span>
+                <span class="next-step-arrow" aria-hidden="true">→</span>
+              </a>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </aside>
+      {% endif %}
+    </section>
+
+    {% if toolData and toolData.formulaModule %}
+    <section class="tool-section tool-section--formula" id="panelFormula" aria-labelledby="formula-heading">
+      <span class="tool-section__eyebrow">Reference</span>
+      <h2 id="formula-heading" class="tool-section__heading">Formula</h2>
+      {% block toolFormula %}
+        {% set formulaPath = "formulas/" + toolData.formulaModule + ".html" %}
+        {% include formulaPath ignore missing %}
+      {% endblock %}
+    </section>
+    {% endif %}
+
     {% block toolExtra %}{% endblock %}
 
-    <div class="tool-info-bar">
-      <div class="info-tabs" role="tablist">
-        <button class="info-tab active" role="tab" aria-selected="true" data-panel="panelRelated">Related Tools</button>
-        <button class="info-tab" role="tab" aria-selected="false" data-panel="panelAbout">About</button>
-        <button class="info-tab" role="tab" aria-selected="false" data-panel="panelFormula">Formula</button>
-      </div>
-      <div class="info-panels">
-        <div class="info-panel active" id="panelRelated" role="tabpanel">
+    <div class="tool-info-bar" id="toolInfoBar">
+      <details class="info-accordion" id="panelRelated">
+        <summary><span class="info-accordion__label">Related Tools</span><span class="info-accordion__chev" aria-hidden="true">▾</span></summary>
+        <div class="info-accordion__body">
           {% set relatedShown = 0 %}
           <div class="related-tools-grid">
           {%- for tool in tools -%}
@@ -129,7 +188,10 @@
           {%- endfor -%}
           </div>
         </div>
-        <div class="info-panel" id="panelAbout" role="tabpanel">
+      </details>
+      <details class="info-accordion" id="panelAbout">
+        <summary><span class="info-accordion__label">About this tool</span><span class="info-accordion__chev" aria-hidden="true">▾</span></summary>
+        <div class="info-accordion__body">
           {% block toolSidebar %}
           <p>{{ description }}</p>
           {% if lastUpdated %}
@@ -137,33 +199,55 @@
           {% endif %}
           {% endblock %}
         </div>
-        <div class="info-panel" id="panelFormula" role="tabpanel">
-          {% block toolFormula %}
-          {% if toolData and toolData.formulaModule %}
-            {% set formulaPath = "formulas/" + toolData.formulaModule + ".html" %}
-            {% include formulaPath ignore missing %}
-          {% else %}
-          <p class="text-muted">No formula reference available for this tool.</p>
-          {% endif %}
-          {% endblock %}
-        </div>
-      </div>
+      </details>
     </div>
 
     <section class="tool-content">
       {% block toolContent %}{% endblock %}
 
+      {% if toolData and toolData.disambiguation and toolData.disambiguation.alternatives and toolData.disambiguation.alternatives | length %}
+      <aside class="disambig-card" aria-labelledby="disambig-heading">
+        <h2 id="disambig-heading" class="disambig-title">{{ toolData.disambiguation.title or "Which calculator should I use?" }}</h2>
+        {% if toolData.disambiguation.intro %}<p class="disambig-intro">{{ toolData.disambiguation.intro }}</p>{% endif %}
+        <ul class="disambig-list">
+          <li class="disambig-item disambig-item-self">
+            <strong>{{ toolData.shortTitle or toolData.title }} <span class="disambig-tag">you're here</span></strong>
+            <span>{{ toolData.disambiguation.thisOne or toolData.description | truncate(120) }}</span>
+          </li>
+          {% for alt in toolData.disambiguation.alternatives %}
+            {% for t in tools %}
+              {% if t.slug == alt.slug %}
+              <li class="disambig-item">
+                <a href="/{{ t.category }}/{{ t.slug }}/"><strong>{{ t.shortTitle or t.title }}</strong></a>
+                <span>{{ alt.use or t.description | truncate(120) }}</span>
+              </li>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </aside>
+      {% endif %}
+
       {% if toolFaqs and toolFaqs | length %}
-      <h2>Frequently Asked Questions</h2>
+      <h2 id="faqs">Frequently Asked Questions</h2>
       <div class="tool-faqs">
         {% for faq in toolFaqs %}
-        <details>
+        <details {% if loop.first %}open{% endif %}>
           <summary>{{ faq.q }}</summary>
           <p>{{ faq.a }}</p>
         </details>
         {% endfor %}
       </div>
       {% endif %}
+
+      <aside class="tool-feedback" aria-label="Feedback on this tool">
+        <p class="tool-feedback-q">Was this calculator helpful?</p>
+        <div class="tool-feedback-actions">
+          <a class="tool-feedback-link" href="/contact/?tool={{ slug }}&topic=bug" rel="nofollow">Report a wrong result</a>
+          <span class="tool-feedback-sep" aria-hidden="true">·</span>
+          <a class="tool-feedback-link" href="/contact/?tool={{ slug }}&topic=suggestion" rel="nofollow">Suggest an improvement</a>
+        </div>
+      </aside>
     </section>
   </article>
 </div>
@@ -171,7 +255,58 @@
 
 {% block scripts %}
 <script src="/js/utils.js"></script>
-<script>initInfoTabs();</script>
+<script>
+  // Open <details> when its id is the URL hash or when an in-page link targets it.
+  (function () {
+    function openIfHash() {
+      var id = location.hash.slice(1);
+      if (!id) return;
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView({behavior:'smooth', block:'start'}); }
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') { el.open = true; }
+    });
+    window.addEventListener('hashchange', openIfHash);
+    openIfHash();
+  })();
+
+  // Sticky condensed result bar — appears when results scroll out of viewport.
+  (function () {
+    var summary = document.getElementById('resultSummary');
+    var content = document.getElementById('resultsContent');
+    if (!summary || !content || !('IntersectionObserver' in window)) return;
+    var bar = document.createElement('div');
+    bar.className = 'result-stickybar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span class="result-stickybar__label">Result</span>' +
+      '<a class="result-stickybar__text" href="#calculator" id="resultStickyText"></a>' +
+      '<button type="button" class="result-stickybar__close" aria-label="Hide">\u2715</button>';
+    document.body.appendChild(bar);
+    var text = bar.querySelector('#resultStickyText');
+    var dismissed = false;
+    bar.querySelector('.result-stickybar__close').addEventListener('click', function () {
+      dismissed = true;
+      bar.classList.remove('is-visible');
+    });
+    function update() {
+      if (dismissed) return;
+      var hasResults = !content.classList.contains('hidden') && summary.textContent.trim().length > 0;
+      if (!hasResults) { bar.classList.remove('is-visible'); return; }
+      text.innerHTML = summary.innerHTML;
+      var rect = summary.getBoundingClientRect();
+      if (rect.bottom < 0) bar.classList.add('is-visible');
+      else bar.classList.remove('is-visible');
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    new MutationObserver(update).observe(summary, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(update).observe(content, { attributes: true, attributeFilter: ['class'] });
+  })();
+</script>
 {% if toolData and toolData.defaults %}<script>var toolDefaults = {{ toolData.defaults | dump | safe }};</script>{% endif %}
 {% block toolScript %}{% endblock %}
 {% endblock %}

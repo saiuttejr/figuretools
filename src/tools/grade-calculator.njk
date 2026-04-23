@@ -202,7 +202,7 @@ permalink: /education/grade-calculator/
     setResult("avgResult", formatNumber(avg) + "%");
     setResult("letterGradeResult", getLetterGrade(avg));
     setResult("gpaResult", formatNumber(getGPA(avg)));
-    var _sf = () => { const r = document.getElementById("overallGrade"); return r ? "Overall grade: " + r.textContent + "." : ""; };
+    var _sf = () => { const r = document.getElementById("avgResult"); return r ? "Overall grade: " + r.textContent + "." : ""; };
     setResult("resultSummary", _sf());
     scrollToResults();
   }

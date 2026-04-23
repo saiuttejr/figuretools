@@ -1,6 +1,6 @@
 ---
 title: "Lumpsum Calculator"
-metaTitle: "Lumpsum Investment Calculator – Future Value & Returns | Toolsz"
+metaTitle: "Lumpsum Investment Calculator – Future Value & Returns | figuretools.com"
 metaDescription: "Calculate the future value of a one-time lumpsum investment. See estimated returns, wealth gain multiple and year-by-year growth with compounding."
 description: "Calculate the future value of a one-time lumpsum investment with the power of compounding. See year-by-year growth of your money."
 icon: ""
@@ -108,6 +108,31 @@ function calculate() {
   var _sf = () => { const fv = document.getElementById("futureValue"); return fv ? "Your lumpsum will grow to " + fv.textContent + "." : ""; };
 
   setResult("resultSummary", _sf());
+
+  // Scenario strip: compare return rates
+  var rates = [
+    Math.max(1, rate - 4),
+    rate,
+    Math.min(50, rate + 4)
+  ];
+  if (rates[0] === rates[1]) rates[0] = Math.max(1, rate - 2);
+  if (rates[2] === rates[1]) rates[2] = Math.min(50, rate + 2);
+  var scenarios = [];
+  for (var si = 0; si < rates.length; si++) {
+    var sr = rates[si];
+    var sfv = investment * Math.pow(1 + sr / 100, years);
+    scenarios.push({
+      title: sr + "% return",
+      values: { futureValue: formatCurrency(Math.round(sfv)) },
+      detail: "Returns: " + formatCurrency(Math.round(sfv - investment)),
+      active: sr === rate
+    });
+  }
+  FT.renderScenarios("scenarioStrip", {
+    label: "Compare return rates",
+    key: "futureValue",
+    scenarios: scenarios
+  });
 
   show("results");
   show("shareBar");

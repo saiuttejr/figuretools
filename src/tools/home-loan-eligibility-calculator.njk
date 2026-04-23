@@ -1,6 +1,6 @@
 ---
 title: "Home Loan Eligibility Calculator"
-metaTitle: "Home Loan Eligibility Calculator – Check How Much You Can Borrow | Toolsz"
+metaTitle: "Home Loan Eligibility Calculator – Check How Much You Can Borrow | figuretools.com"
 metaDescription: "Check your home loan eligibility based on salary, existing EMIs and interest rate. Know the maximum loan amount you can get from banks in India."
 description: "Find out the maximum home loan you're eligible for based on your monthly salary, existing EMIs, interest rate and preferred tenure."
 icon: ""
@@ -142,6 +142,21 @@ function calculate() {
   } else {
     _foirEl.classList.add("positive");
   }
+
+  // Prescriptive eligibility recommendation
+  (function decideEligibility() {
+    var msg, tone = null;
+    if (existingEMIs > 0 && (existingEMIs / salary) > 0.10) {
+      var clearableLoan = (existingEMIs * (Math.pow(1 + r, n) - 1)) / (r * Math.pow(1 + r, n));
+      msg = "Clear your existing <strong>" + formatCurrency(Math.round(existingEMIs)) + "/month EMI first</strong> \u2014 it could lift home loan eligibility by roughly <strong>" + formatCurrency(Math.round(clearableLoan)) + "</strong>. Pay off small loans (car, personal, credit cards) before applying.";
+    } else if (foirWithLoan > 40) {
+      msg = "FOIR of <strong>" + formatNumber(foirWithLoan, 1) + "%</strong> is at the upper limit \u2014 banks may offer this only at premium rates. Stretch tenure to <strong>25\u201330 years</strong> or add a co-applicant to comfortably clear underwriting.";
+      tone = "warn";
+    } else {
+      msg = "You can target a property up to <strong>" + formatCurrency(Math.round(propertyBudget)) + "</strong>. Get pre-approved from <strong>2\u20133 banks</strong> before house-hunting \u2014 even 0.25% rate difference saves \u20b95\u20137L on a 20-year loan.";
+    }
+    setDecisionSummary(msg, tone ? { tone: tone } : null);
+  })();
 
   show("results");
   show("shareBar");

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Figuretools Embed Host — manual smoke test</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 1.5rem; max-width: 900px; }
+    iframe { width: 100%; border: 1px solid #ccc; transition: height 200ms ease; }
+    pre { background: #f4f4f4; padding: 0.75rem; max-height: 200px; overflow: auto; }
+    h1 { font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>Figuretools embed smoke test</h1>
+  <p>Open via <code>npx eleventy --serve</code>, then load this page through the dev server (e.g. <code>http://localhost:8080/tests/manual/embed-host.html</code>) so the iframe is same-origin.</p>
+  <iframe id="frame" src="/finance/income-tax-calculator/?embed=1" height="600" title="Income Tax Calculator (embedded)"></iframe>
+  <h2>Received postMessages</h2>
+  <pre id="log"></pre>
+  <script>
+    var log = document.getElementById('log');
+    var frame = document.getElementById('frame');
+    window.addEventListener('message', function (e) {
+      if (!e.data || e.data.type !== 'figuretools:resize') return;
+      var line = new Date().toISOString() + ' height=' + e.data.height + '\n';
+      log.textContent += line;
+      frame.height = e.data.height;
+    });
+  </script>
+</body>
+</html>

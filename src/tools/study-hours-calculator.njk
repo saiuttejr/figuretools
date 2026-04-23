@@ -162,7 +162,7 @@ permalink: /education/study-hours-calculator/
 
   function calculate() {
     const totalHours = getNum("totalHours");
-    if (!validateNum("totalHours", 0.5, 24, "totalHoursError", "Enter hours between 0.5 and 24")) return;
+    if (!validateNum(totalHours, 0.5, 24, "totalHoursError", "Enter hours between 0.5 and 24")) return;
 
     const count = parseInt(getVal("subjectCount"));
     const subjects = [];
@@ -193,7 +193,7 @@ permalink: /education/study-hours-calculator/
     const difficultyLabels = { 1: "Easy", 2: "Medium", 3: "Hard" };
 
     let html = '<table style="width:100%;border-collapse:collapse;margin-top:0.5rem;">';
-    html += '<thead><tr style="border-bottom:2px solid var(--border);">';
+    html += '<thead><tr style="border-bottom:2px solid var(--color-border);">';
     html += '<th style="text-align:left;padding:0.5rem;">Subject</th>';
     html += '<th style="text-align:center;padding:0.5rem;">Difficulty</th>';
     html += '<th style="text-align:center;padding:0.5rem;">Weightage</th>';
@@ -201,8 +201,8 @@ permalink: /education/study-hours-calculator/
     html += '</tr></thead><tbody>';
 
     subjects.forEach(function(s) {
-      html += '<tr style="border-bottom:1px solid var(--border);">';
-      html += '<td style="padding:0.5rem;">' + s.name + '</td>';
+      html += '<tr style="border-bottom:1px solid var(--color-border);">';
+      html += '<td style="padding:0.5rem;">' + escapeHtml(s.name) + '</td>';
       html += '<td style="text-align:center;padding:0.5rem;">' + difficultyLabels[s.difficulty] + '</td>';
       html += '<td style="text-align:center;padding:0.5rem;">' + s.weightage + '%</td>';
       html += '<td style="text-align:center;padding:0.5rem;font-weight:600;">' + formatNumber(s.hours) + '</td>';

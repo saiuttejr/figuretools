@@ -104,8 +104,8 @@ permalink: /education/college-fee-calculator/
     const hostel = getNum("hostel") || 0;
     const admission = getNum("admission") || 0;
 
-    if (!validateNum("annualFee", 1000, 100000000, "annualFeeError", "Enter a valid annual fee")) return;
-    if (!validateNum("feeHike", 0, 50, "feeHikeError", "Fee hike rate must be between 0% and 50%")) return;
+    if (!validateNum(annualFee, 1000, 100000000, "annualFeeError", "Enter a valid annual fee")) return;
+    if (!validateNum(feeHike, 0, 50, "feeHikeError", "Fee hike rate must be between 0% and 50%")) return;
 
     const rate = feeHike / 100;
     let totalFees = 0;
@@ -126,7 +126,7 @@ permalink: /education/college-fee-calculator/
     setResult("finalYearResult", formatINR(finalYearFee));
 
     let html = '<table style="width:100%;border-collapse:collapse;margin-top:0.5rem;">';
-    html += '<thead><tr style="border-bottom:2px solid var(--border);">';
+    html += '<thead><tr style="border-bottom:2px solid var(--color-border);">';
     html += '<th style="text-align:left;padding:0.5rem;">Year</th>';
     html += '<th style="text-align:right;padding:0.5rem;">Tuition Fee</th>';
     if (hostel > 0) html += '<th style="text-align:right;padding:0.5rem;">Living Cost</th>';
@@ -138,7 +138,7 @@ permalink: /education/college-fee-calculator/
     yearData.forEach(function(d) {
       const yearTotal = d.fee + hostel;
       runningTotal += yearTotal;
-      html += '<tr style="border-bottom:1px solid var(--border);">';
+      html += '<tr style="border-bottom:1px solid var(--color-border);">';
       html += '<td style="padding:0.5rem;">Year ' + d.year + '</td>';
       html += '<td style="text-align:right;padding:0.5rem;">' + formatINR(d.fee) + '</td>';
       if (hostel > 0) html += '<td style="text-align:right;padding:0.5rem;">' + formatINR(hostel) + '</td>';
@@ -147,13 +147,13 @@ permalink: /education/college-fee-calculator/
     });
 
     if (admission > 0) {
-      html += '<tr style="border-bottom:1px solid var(--border);">';
+      html += '<tr style="border-bottom:1px solid var(--color-border);">';
       html += '<td style="padding:0.5rem;" colspan="' + (hostel > 0 ? 2 : 1) + '">One-time Admission Fee</td>';
       html += '<td style="text-align:right;padding:0.5rem;font-weight:600;">' + formatINR(admission) + '</td>';
       html += '</tr>';
     }
 
-    html += '<tr style="border-top:2px solid var(--border);font-weight:700;">';
+    html += '<tr style="border-top:2px solid var(--color-border);font-weight:700;">';
     html += '<td style="padding:0.5rem;" colspan="' + (hostel > 0 ? 2 : 1) + '">Grand Total</td>';
     html += '<td style="text-align:right;padding:0.5rem;">' + formatINR(totalAll) + '</td>';
     html += '</tr>';
@@ -161,7 +161,7 @@ permalink: /education/college-fee-calculator/
     html += '</tbody></table>';
     document.getElementById("yearWiseTable").innerHTML = html;
 
-    var _sf = () => { const r = document.getElementById("totalFees"); return r ? "Total estimated fees: " + r.textContent + "." : ""; };
+    var _sf = () => { const r = document.getElementById("totalFeesResult"); return r ? "Total estimated fees: " + r.textContent + "." : ""; };
 
     setResult("resultSummary", _sf());
 

@@ -40,14 +40,14 @@ permalink: /tools/
 
 <div class="directory-controls">
   <div class="directory-filters" id="directoryFilters">
-    <button class="filter-pill active" data-filter="all">All</button>
+    <button class="filter-pill active" data-filter="all" aria-pressed="true">All</button>
     {% for cat in populated %}
-    <button class="filter-pill" data-filter="{{ cat.id }}">{{ cat.shortLabel }}</button>
+    <button class="filter-pill" data-filter="{{ cat.id }}" aria-pressed="false">{{ cat.shortLabel }}</button>
     {% endfor %}
   </div>
   <div class="directory-search">
-    <input type="text" id="directorySearch" placeholder="Filter tools..." autocomplete="off">
-    <span class="directory-match-count" id="matchCount">{{ tools | length }} tools</span>
+    <input type="text" id="directorySearch" placeholder="Filter tools..." autocomplete="off" aria-label="Filter tools by name">
+    <span class="directory-match-count" id="matchCount" aria-live="polite">{{ tools | length }} tools</span>
   </div>
 </div>
 
@@ -56,17 +56,28 @@ permalink: /tools/
   <h2 class="directory-section-title">{{ cat.label }} <span class="directory-count">{{ tools | byCategory(cat.id) | length }}</span></h2>
   <div class="cat-grid">
     {% for tool in tools | byCategory(cat.id) %}
-    <a href="/{{ tool.category }}/{{ tool.slug }}/" class="cat-card" data-title="{{ tool.title | lower }}" data-keywords="{{ (tool.keywords or []) | join(' ') | lower }}">
-      <h3>{{ tool.shortTitle or tool.title }}</h3>
+    <article class="cat-card" data-title="{{ tool.title | lower }}" data-keywords="{{ (tool.keywords or []) | join(' ') | lower }}">
+      <h3><a href="/{{ tool.category }}/{{ tool.slug }}/">{{ tool.shortTitle or tool.title }}</a></h3>
       <p>{{ tool.description | truncate(100) }}</p>
-    </a>
+    </article>
     {% endfor %}
   </div>
 </section>
 {% endfor %}
 
-<div class="directory-empty hidden" id="directoryEmpty">
-  <p>No tools match your search. Try a different term or <a href="/tools/">browse all tools</a>.</p>
+<div class="directory-empty hidden" id="directoryEmpty" aria-live="polite">
+  <p>No tools match your search. Try one of these popular calculators:</p>
+  <div class="search-popular-chips">
+    {% set popularSlugs = ["emi-calculator","income-tax-calculator","sip-calculator","bmi-calculator","gst-calculator","salary-calculator","age-calculator","percentage-calculator"] %}
+    {% for slug in popularSlugs %}
+      {% for t in tools %}
+        {% if t.slug == slug %}
+        <a class="search-popular-chip" href="/{{ t.category }}/{{ t.slug }}/">{{ t.shortTitle or t.title }}</a>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+  <p class="directory-empty-or">or <a href="/tools/">browse all tools</a>.</p>
 </div>
 
 {% endblock %}
@@ -93,8 +104,9 @@ permalink: /tools/
   /* Category filter pills */
   filters.forEach(function(btn){
     btn.addEventListener('click', function(){
-      filters.forEach(function(b){ b.classList.remove('active'); });
+      filters.forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       activeFilter = btn.getAttribute('data-filter');
       sections.forEach(function(s){
         s.style.display = (activeFilter === 'all' || s.getAttribute('data-category') === activeFilter) ? '' : 'none';
@@ -129,7 +141,11 @@ permalink: /tools/
   }
 
   if(searchInput){
-    searchInput.addEventListener('input', applySearch);
+    var _dirSearchTimer = null;
+    searchInput.addEventListener('input', function(){
+      clearTimeout(_dirSearchTimer);
+      _dirSearchTimer = setTimeout(applySearch, 300);
+    });
 
     /* Pre-fill from URL query */
     var params = new URLSearchParams(window.location.search);

@@ -98,6 +98,7 @@ permalink: /math/scientific-calculator/
 </style>
 <script>
 var lastAnswer = 0;
+var DEG2RAD = Math.PI / 180;
 
 function factorial(n) {
     if (n < 0 || n !== Math.floor(n)) return NaN;
@@ -107,29 +108,132 @@ function factorial(n) {
     return r;
 }
 
-function sanitizeExpr(expr) {
-    var s = expr;
-    s = s.replace(/π/g, "Math.PI");
-    s = s.replace(/\be\b/g, "Math.E");
-    s = s.replace(/sin\(/g, "Math.sin(DEG2RAD*");
-    s = s.replace(/cos\(/g, "Math.cos(DEG2RAD*");
-    s = s.replace(/tan\(/g, "Math.tan(DEG2RAD*");
-    s = s.replace(/log\(/g, "Math.log10(");
-    s = s.replace(/ln\(/g, "Math.log(");
-    s = s.replace(/√\(/g, "Math.sqrt(");
-    s = s.replace(/(\d+)!/g, "factorial($1)");
-    s = s.replace(/\^/g, "**");
-    s = s.replace(/%/g, "/100");
+/**
+ * Safe math expression parser — recursive descent.
+ * Supports: +, -, *, /, ^, %, !, parentheses,
+ * functions: sin, cos, tan, log, ln, sqrt/√,
+ * constants: π, e
+ * NO eval / new Function — only arithmetic operations.
+ */
+function safeParse(expr) {
+    var pos = 0;
+    var str = expr.replace(/\s+/g, "");
 
-    if (!/^[\d\s\+\-\*\/\.\(\)\,Math\.sincoqrtlgabPIEepu10fDEG2RADactorial]*$/.test(s.replace(/factorial/g, "").replace(/DEG2RAD/g, ""))) {
-        var allowed = /^[\d\s\+\-\*\/\.\(\)\,\*]+$/;
-        var cleaned = s.replace(/Math\.\w+/g, "").replace(/factorial/g, "").replace(/DEG2RAD/g, "").replace(/\*/g, "");
-        if (/[a-zA-Z_$]/.test(cleaned)) {
-            return null;
-        }
+    function peek() { return str[pos]; }
+    function consume(ch) {
+        if (str[pos] !== ch) throw new Error("Expected '" + ch + "'");
+        pos++;
     }
 
-    return s;
+    // expression = term (('+' | '-') term)*
+    function parseExpr() {
+        var left = parseTerm();
+        while (pos < str.length && (peek() === '+' || peek() === '-')) {
+            var op = str[pos++];
+            var right = parseTerm();
+            left = op === '+' ? left + right : left - right;
+        }
+        return left;
+    }
+
+    // term = power (('*' | '/') power)*
+    function parseTerm() {
+        var left = parsePower();
+        while (pos < str.length && (peek() === '*' || peek() === '/')) {
+            var op = str[pos++];
+            var right = parsePower();
+            left = op === '*' ? left * right : left / right;
+        }
+        return left;
+    }
+
+    // power = unary ('^' unary)*  (right-associative)
+    function parsePower() {
+        var base = parseUnary();
+        if (pos < str.length && peek() === '^') {
+            pos++;
+            var exp = parsePower(); // right-associative recursion
+            return Math.pow(base, exp);
+        }
+        return base;
+    }
+
+    // unary = ('+' | '-') unary | postfix
+    function parseUnary() {
+        if (peek() === '-') { pos++; return -parseUnary(); }
+        if (peek() === '+') { pos++; return parseUnary(); }
+        return parsePostfix();
+    }
+
+    // postfix = primary ('!' | '%')*
+    function parsePostfix() {
+        var val = parsePrimary();
+        while (pos < str.length) {
+            if (peek() === '!') { pos++; val = factorial(val); }
+            else if (peek() === '%') { pos++; val = val / 100; }
+            else break;
+        }
+        return val;
+    }
+
+    // primary = number | constant | function '(' expr ')' | '(' expr ')' | '√(' expr ')'
+    function parsePrimary() {
+        // Parenthesized expression
+        if (peek() === '(') {
+            pos++;
+            var val = parseExpr();
+            consume(')');
+            return val;
+        }
+
+        // √( ... )
+        if (str[pos] === '√') {
+            pos++;
+            consume('(');
+            var arg = parseExpr();
+            consume(')');
+            return Math.sqrt(arg);
+        }
+
+        // Named functions and constants
+        var funcs = { "sin": 1, "cos": 1, "tan": 1, "log": 1, "ln": 1, "sqrt": 1 };
+        var consts = { "π": Math.PI, "e": Math.E };
+
+        // Constants: π, e
+        if (consts[str[pos]] !== undefined) {
+            var c = consts[str[pos]];
+            pos++;
+            return c;
+        }
+
+        // Named function: sin(, cos(, tan(, log(, ln(, sqrt(
+        for (var fn in funcs) {
+            if (str.substring(pos, pos + fn.length) === fn && str[pos + fn.length] === '(') {
+                pos += fn.length;
+                consume('(');
+                var a = parseExpr();
+                consume(')');
+                if (fn === "sin") return Math.sin(DEG2RAD * a);
+                if (fn === "cos") return Math.cos(DEG2RAD * a);
+                if (fn === "tan") return Math.tan(DEG2RAD * a);
+                if (fn === "log") return Math.log10(a);
+                if (fn === "ln") return Math.log(a);
+                if (fn === "sqrt") return Math.sqrt(a);
+            }
+        }
+
+        // Number
+        var start = pos;
+        while (pos < str.length && (str[pos] >= '0' && str[pos] <= '9' || str[pos] === '.')) pos++;
+        if (pos === start) throw new Error("Unexpected character: " + (str[pos] || "end of input"));
+        var num = parseFloat(str.substring(start, pos));
+        if (isNaN(num)) throw new Error("Invalid number");
+        return num;
+    }
+
+    var result = parseExpr();
+    if (pos < str.length) throw new Error("Unexpected character: " + str[pos]);
+    return result;
 }
 
 function calculate() {
@@ -140,17 +244,8 @@ function calculate() {
     }
     document.getElementById("expressionError").textContent = "";
 
-    var DEG2RAD = Math.PI / 180;
-    var processed = sanitizeExpr(expr);
-
-    if (processed === null) {
-        document.getElementById("expressionError").textContent = "Invalid characters in expression.";
-        return;
-    }
-
     try {
-        var fn = new Function("DEG2RAD", "factorial", '"use strict"; return (' + processed + ');');
-        var result = fn(DEG2RAD, factorial);
+        var result = safeParse(expr);
         if (typeof result !== "number" || isNaN(result)) {
             document.getElementById("expressionError").textContent = "Invalid expression.";
             return;

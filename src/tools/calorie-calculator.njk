@@ -148,6 +148,34 @@ permalink: /health/calorie-calculator/
     setResult("proteinResult", formatNumber(protein, 0));
     document.getElementById("goalNote").textContent = goalLabel;
 
+    // Scenario strip: compare activity levels
+    var activityLevels = [
+      { label: "Sedentary", factor: 1.2 },
+      { label: "Light", factor: 1.375 },
+      { label: "Moderate", factor: 1.55 },
+      { label: "Active", factor: 1.725 },
+      { label: "Very Active", factor: 1.9 }
+    ];
+    var scenarios = [];
+    for (var si = 0; si < activityLevels.length; si++) {
+      var sa = activityLevels[si];
+      var sTdee = bmr * sa.factor;
+      var sGoal = sTdee;
+      if (goal === "lose") sGoal = sTdee - 500;
+      else if (goal === "gain") sGoal = sTdee + 500;
+      scenarios.push({
+        title: sa.label,
+        values: { maintenanceResult: formatNumber(sGoal, 0) },
+        detail: "TDEE: " + formatNumber(sTdee, 0) + " kcal",
+        active: Math.abs(sa.factor - activity) < 0.01
+      });
+    }
+    FT.renderScenarios("scenarioStrip", {
+      label: "Compare activity levels",
+      key: "maintenanceResult",
+      scenarios: scenarios
+    });
+
     show("resultsCard");
     var _sf = () => { const r = document.getElementById("dailyCalories"); return r ? "Recommended daily calories: " + r.textContent + "." : ""; };
     setResult("resultSummary", _sf());

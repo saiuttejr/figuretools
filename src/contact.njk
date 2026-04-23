@@ -1,24 +1,41 @@
 ---
 title: "Feedback & Support"
 metaTitle: "Feedback & Support — figuretools.com"
-metaDescription: "Report bugs, suggest new calculators, or share feedback for figuretools.com through our GitHub issue tracker."
+metaDescription: "Report a wrong result, suggest a new calculator, or send feedback. We use a public GitHub issue tracker — no sign-up, no tracking."
 permalink: /contact/
 ---
 {% extends "base.njk" %}
 {% block content %}
-<article class="static-page">
-  <h1>Feedback & Support</h1>
+<article class="static-page contact-page">
+  <h1>Feedback &amp; Support</h1>
 
-  <p>Found a bug, have a suggestion for a new tool, or just want to share feedback? We'd love to hear from you.</p>
+  <p>Spotted a wrong number? Want a calculator we don't have yet? Have a question about how a formula works? File an issue — it's public, searchable, and we read every one.</p>
 
-  <h2>Open a GitHub Issue</h2>
-  <p>The best way to reach us is through our GitHub issue tracker — great for bug reports, feature requests, and general feedback:</p>
-  <p><a href="https://github.com/saiuttejr/figuretools-feedback/issues" target="_blank" rel="noopener" class="btn btn-primary">Open an Issue on GitHub →</a></p>
+  <p class="contact-cta-row">
+    <a class="btn btn-primary" href="https://github.com/saiuttejr/figuretools-feedback/issues/new?labels=bug&amp;template=wrong-result.md" target="_blank" rel="noopener">Report a wrong result</a>
+    <a class="btn btn-secondary" href="https://github.com/saiuttejr/figuretools-feedback/issues/new?labels=suggestion&amp;template=feature-request.md" target="_blank" rel="noopener">Suggest a calculator</a>
+  </p>
 
-  <h2>Report a bug</h2>
-  <p>If a calculator gives you a wrong answer or something looks broken, please include the tool name, inputs you used, and what you expected. We'll fix it fast.</p>
+  <h2>How to report a wrong result</h2>
+  <p>So we can fix it fast, please include:</p>
+  <ul>
+    <li>The tool name (or the page URL).</li>
+    <li>The exact inputs you used.</li>
+    <li>What number you expected, and where that expected number comes from (a payslip, a bank statement, an official calculator, etc.).</li>
+  </ul>
 
-  <h2>Suggest a tool</h2>
-  <p>Have an idea for a calculator or tool that would be useful for Indian users? We're always looking to add more. Describe what you need and we'll consider it for the next release.</p>
+  <h2>What we don't do</h2>
+  <ul>
+    <li>No newsletter, no marketing emails.</li>
+    <li>No accounts, no sign-ups.</li>
+    <li>No third-party trackers loaded on this page.</li>
+  </ul>
+
+  <h2>Other channels</h2>
+  <ul>
+    <li><strong>GitHub Issues:</strong> <a href="https://github.com/saiuttejr/figuretools-feedback/issues" target="_blank" rel="noopener">github.com/saiuttejr/figuretools-feedback/issues</a> — primary support channel for bugs, data updates, and feature requests.</li>
+  </ul>
+
+  <p class="muted">Email support is not currently offered. We're a small team and the public issue tracker keeps everything in one searchable place.</p>
 </article>
 {% endblock %}

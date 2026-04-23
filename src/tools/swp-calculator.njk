@@ -1,6 +1,6 @@
 ---
 title: "SWP Calculator"
-metaTitle: "SWP Calculator – Systematic Withdrawal Plan | Toolsz"
+metaTitle: "SWP Calculator – Systematic Withdrawal Plan | figuretools.com"
 metaDescription: "Plan your Systematic Withdrawal Plan (SWP) from mutual funds. Calculate monthly income, remaining corpus and check if your money will last through retirement."
 description: "Plan regular withdrawals from your mutual fund corpus. See how long your money lasts with an SWP and how much you can withdraw monthly."
 icon: ""
@@ -177,6 +177,37 @@ function calculate() {
   var _sf = () => { const rem = document.getElementById("remainingCorpus"); return rem ? "Remaining corpus after withdrawals: " + rem.textContent + "." : ""; };
 
   setResult("resultSummary", _sf());
+
+  // Scenario strip: compare withdrawal amounts
+  var withdrawals = [
+    Math.max(1, Math.round(withdrawal * 0.75)),
+    withdrawal,
+    Math.round(withdrawal * 1.25)
+  ];
+  if (withdrawals[0] === withdrawals[1]) withdrawals[0] = Math.max(1, withdrawal - 5000);
+  if (withdrawals[2] === withdrawals[1]) withdrawals[2] = withdrawal + 5000;
+  var scenarios = [];
+  for (var si = 0; si < withdrawals.length; si++) {
+    var sw = withdrawals[si];
+    var sbal = corpus;
+    var sdep = false;
+    for (var sm = 1; sm <= totalMonths; sm++) {
+      sbal = sbal * (1 + monthlyRate);
+      if (sbal <= sw) { sdep = true; break; }
+      sbal -= sw;
+    }
+    scenarios.push({
+      title: formatCurrency(sw) + "/mo",
+      values: { remainingCorpus: sdep ? "Depleted" : formatCurrency(Math.round(sbal)) },
+      detail: sdep ? "Runs out early" : "Corpus survives",
+      active: sw === withdrawal
+    });
+  }
+  FT.renderScenarios("scenarioStrip", {
+    label: "Compare withdrawal amounts",
+    key: "remainingCorpus",
+    scenarios: scenarios
+  });
 
   show("results");
   show("shareBar");

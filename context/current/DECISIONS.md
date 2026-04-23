@@ -1,6 +1,6 @@
 # figuretools.com — Active Decisions & Direction
 
-> **Last updated**: 2026-04-01
+> **Last updated**: 2026-04-03
 > **Rule**: Only current decisions still in effect. Superseded items move to `context/logs/`.
 
 ---
@@ -61,7 +61,7 @@
 | 41 | Manual calculate kept for 4 complex tools (income-tax, salary, EPF, HRA) | Many inputs + expensive computation; auto-calc would cause jank and premature validation |
 | 42 | ~~Conditional sidebar~~ → ~~Dual-sidebar~~ → **No right sidebar; left sidebar only + tabbed info bar on tool pages** | Right sidebar wasted space and forced scrolling; info bar is compact and on-demand |
 | 43 | ~~Single-column 680px~~ → **2-column CSS grid (form + results side-by-side, max-width 1100px)** | Results visible immediately without scrolling; uses full available width |
-| 44 | `--color-text-muted` contrast fix: #737b8b light / #8293a7 dark | Original values failed WCAG AA (< 4.5:1); new values pass at 4.55:1+ |
+| 44 | ~~`--color-text-muted` contrast fix: #737b8b / #8293a7~~ → **Updated: #5f6775 light / #9ba8b9 dark** | Re-audited: original v6 values (#737b8b) only achieved 4.1:1 ratio, not 4.55:1 as claimed. New values achieve ~5.2:1 (light) and ~5.1:1 (dark), comfortably passing WCAG AA |
 | 45 | IntersectionObserver scroll-reveal for homepage sections | Progressive disclosure; no layout shift; graceful fallback (immediate show) |
 | 46 | ~~`scrollToResults()` fires only on first reveal~~ → **made no-op** (results always visible side-by-side) | No scrolling needed; function kept for backward compat with 100 existing calls |
 | 47 | 8 categories instead of 3 (added Math, DateTime, Business, Education, Converters) | 100 tools need finer grouping for usability and SEO |
@@ -128,3 +128,54 @@
 | 103 | Auto-clear validation errors on input (one-shot listener) | Removes friction — users don't need to manually dismiss errors before re-typing |
 | 104 | Button success flash on first `showResults()` (1200ms "✓ Done") | Micro-feedback confirms calculation completed; only fires once per page load |
 | 105 | `_site/` added to `.gitignore` | Build output should not be committed; Cloudflare Pages will build from source |
+| 106 | Z-index token system (`--z-skip` through `--z-sidebar-backdrop`, 7 layers) | Replaces scattered magic numbers; prevents stacking-context bugs; single source of truth in _variables.css |
+| 107 | WCAG 2.1 AA as accessibility baseline | Indian government sites follow WCAG; matching the standard ensures assistive-tech compatibility and legal safety |
+| 108 | Body text link underlines (`.tool-content a`, `.static-page a`, `.tool-faqs a`, `.info-panel a`) | WCAG 1.4.1 requires non-color link distinction; underlines are the most universally understood affordance |
+| 109 | `<dt>` before `<dd>` in HTML with CSS `order: -1` to visually flip | Semantically correct order (term then definition) while keeping the visual layout users expect (big number on top) |
+| 110 | `closeMega()` uses `wasOpen` guard before returning focus to trigger | Prevents focus-steal on every outside click when mega-menu was already closed |
+| 111 | `smartFmt()` for clean number display in percentage calculator | Avoids ugly "33.33333333%" outputs; trims trailing zeros, caps at 4 decimal places |
+| 112 | Mid-range tablet breakpoint (481–768px) | Budget Indian tablets and landscape phones deserve a 2-column layout, not a phone-squeeze |
+| 113 | `popstate` listener in `createCalculator()` for browser back/forward | Users expect calculator state to update when navigating history; avoids stale results |
+| 114 | `_animFrames` Map for rAF cancellation in `animateValue()` | Prevents animation pile-up when users rapid-fire calculations; each element gets at most one active animation |
+| 115 | `data-ft-init` guard on `createCalculator()` | Prevents double-initialization if script runs twice (e.g., HMR, Turbolinks-like navigation) |
+| 116 | Arrow-key navigation in mega-menu (ArrowDown/Up/Home/End) | Standard keyboard pattern for menu widgets per WAI-ARIA APG; improves screen-reader and power-user experience |
+| 117 | Tab ARIA wiring (`role="tab"`, `aria-controls`, `aria-labelledby` on panels) in tool.njk | Proper semantic tab widget per WAI-ARIA APG; screen readers announce tab count and active panel |
+| 118 | Filter pill `aria-pressed` toggle in tools directory | Communicates active/inactive state to assistive tech; required for toggle-button semantics |
+| 119 | Theme toggle `aria-pressed` synced via JS | `aria-pressed` is the correct attribute for a toggle (not `aria-checked`); JS updates it on every click |
+| 120 | Disabled state styling for form controls (`[disabled]`, `.btn:disabled`) | Visual cue that a control is inactive; consistent with native browser behavior |
+| 121 | `role="status"` on `#resultsContent` (not outer `#results` div) | Outer div has `aria-live="polite"` + placeholder text; putting `role="status"` there would cause double-announcements and announce the placeholder. Inner div only fires when results actually appear |
+| 122 | Semantic `<article class="cat-card">` with `<h3><a>` inside | `<a>` wrapping `<h3>` violates heading-in-link convention; `<article>` gives each card a semantic boundary; full-card clickability via `a::after { position: absolute; inset: 0 }` overlay |
+| 123 | `:has(:focus-visible)` with `@supports selector(:has(*))` progressive enhancement | `:has()` not supported in Firefox <121; default shows `:focus-visible` outline on the link itself; in `:has()`-capable browsers, outline moves to the card wrapper |
+| 124 | `Ctrl+K` / `/` keyboard shortcut focuses header search | Standard convention (GitHub, Notion, Slack); guards against `<input>`, `<textarea>`, and `contenteditable` to prevent intercepting normal typing |
+| 125 | Header search zero-results message: "No tools found. Try a different term." | Silently hiding the dropdown on zero matches violates Nielsen's "visibility of system status" heuristic; a message confirms the search worked but found nothing |
+| 126 | Extract calculation logic into `src/js/formulas/` as pure-function ES modules | Inline `.njk` `<script>` blocks can't be unit-tested; extracted modules are importable by both tests and future build tooling without DOM dependencies |
+| 127 | 43 formula modules organized by category (finance/19, health/9, business/10, converters/5) | Mirrors the 8-category tool structure; keeps formula files discoverable and co-located with related logic |
+| 128 | Converter base units match `.njk` source exactly (metres for length, kg for weight, sq metres for area) | Avoids subtle precision mismatches; tests validate against the same conversion factors used in production |
+| 129 | Indian units in converter modules (gaj, hath, angul, masha, ratti, gunta, cent, kanal, marla) | India-first platform; these units appear in the `.njk` converters and must be testable |
+| 130 | Test files organized as `tests/{data,formulas,filters}/` mirroring `src/` structure | Scales with the project; each formula category gets its own test subdirectory |
+| 131 | Data schema tests validate tools.json, categories.json, taxConfig.json structure | Catches data-entry errors (missing fields, duplicate slugs, invalid category refs) before they reach production |
+| 132 | Eleventy filter tests recreate filter logic rather than importing from eleventy.config.js | Eleventy config exports an async function, not individual filters; recreation is cleaner than module gymnastics |
+| 126 | Directory search debounced at 300ms | Was instant; with 100+ DOM nodes showing/hiding, rapid typing can cause janky reflows on budget devices; 300ms matches header search and auto-calc debounce |
+| 127 | HTML minification via `html-minifier-terser` Eleventy transform | Minifies whitespace, comments, inline JS, and inline CSS in all 118 HTML pages; runs during build, not post-build |
+| 128 | CSS minification via `clean-css` level 2 post-build script | Level 2 includes structural optimizations (property merging, selector deduplication); saves ~16.7 KB (~24%); separate script for clean separation from Eleventy |
+| 129 | `npm run build` = Eleventy + post-build minification | Single command produces production-ready output; CI uses same command |
+| 130 | `html-minifier-terser` + `clean-css` as devDependencies (now 8 total) | Both are well-maintained, zero-dependency minifiers; keeps the "no bundler" philosophy while adding production optimization |
+| 121 | `role="alert"` on inline validation errors | Screen readers announce errors immediately without requiring focus; critical for real-time validation |
+| 122 | Trending badge `aria-label="Trending: {title}"` | Badge icon alone is meaningless to screen readers; label provides context |
+| 123 | GPA calculator proportional grade mapping (percentage ranges to letter grades) | Indian percentage-to-GPA conversion needs proportional interpolation, not simple lookup |
+| 124 | Running credit total with `aria-live="polite"` in GPA calculator | Users need real-time feedback on total credits as they add subjects |
+| 125 | `.result-hero-value` gets `overflow-wrap: break-word` | Long formatted numbers (₹12,34,56,789.00) must wrap on narrow screens instead of overflowing |
+| 126 | `.comparison-table` base rule `display: block; overflow-x: auto` | Wide comparison tables scroll horizontally on mobile instead of breaking layout |
+| 127 | `.amort-table-wrapper` max-height `min(80vh, 320px)` | Long amortization schedules (300+ rows) get scrollable container; prevents page from becoming unusably long |
+| 128 | Button transition normalized to `0.2s var(--ease-out)` | Consistent micro-interactions; removes inconsistent 0.3s/linear transitions across button variants |
+| 129 | Header search `max-width: 240px; width: 100%` (was `width: 240px`) | Allows search to shrink gracefully on narrow viewports instead of overflowing |
+| 130 | Print styles use CSS variables (not hardcoded colors) | Respects design tokens; if brand colors change, print output stays consistent |
+| 131 | `404.njk` uses `<nav>/<ul>/<li>` for suggested links | Semantic navigation landmark; screen readers can identify it as a nav region |
+| 132 | `_data/` has 5 JSON files: site, tools, categories, taxConfig, ptRates | taxConfig and ptRates added for India-specific tax and professional-tax calculators |
+| 133 | Footer-bottom flex layout with branding left, copyright right | "Dev by Contra" + social icons left-aligned; copyright stays right; stacks on mobile via `flex-direction: column` |
+| 134 | Mobile input padding overrides for `.has-unit-left` / `.has-unit-right` after generic padding reset | Generic `padding: 0.6875rem 0.75rem` at 480px clobbered the unit-specific `padding-left: 2rem` / `padding-right: 2.5rem`; explicit overrides restore clearance |
+| 135 | `_sf` summary functions must use exact `id` from result HTML, not a descriptive alias | 5 education tools silently returned "" because `getElementById("percentResult")` didn't match `id="percentageResult"` — null check prevented crash but hid the bug |
+| 136 | Inline styles in JS-generated HTML must use full CSS variable names (`var(--color-border)`, not `var(--border)`) | Shorthand variable names don't exist in the design system; borders and colors rendered as transparent/missing |
+| 137 | Safe recursive descent parser for scientific calculator (no `new Function()` / `eval`) | `new Function()` with regex sanitization was bypassable — attacker-crafted expressions could execute arbitrary JS. Recursive descent parser only supports arithmetic/trig/log/constants; no code execution path exists |
+| 138 | `escapeHtml()` utility for all innerHTML paths with user text | User-supplied strings (person names, item names, subject names) must be HTML-entity-escaped before concatenation into innerHTML strings; prevents reflected XSS via URL parameter injection |
+| 139 | Cloudflare `_headers` file for security headers (CSP, X-Frame-Options, etc.) | Static sites need server-level headers; Cloudflare Pages reads `_headers` from site root. CSP restricts script/style sources, X-Frame-Options prevents clickjacking, nosniff prevents MIME sniffing |

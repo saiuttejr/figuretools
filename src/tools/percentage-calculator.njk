@@ -107,34 +107,37 @@ function calculate() {
   var v2 = getNum("value2");
   var result, label, note;
 
+  function smartFmt(n) { return formatNumber(n, n % 1 === 0 ? 0 : 2); }
+
   if (type === "whatIs") {
     result = (v1 / 100) * v2;
-    label = v1 + "% of " + formatNumber(v2, 2);
-    note = "(" + v1 + " / 100) × " + formatNumber(v2, 2) + " = " + formatNumber(result, 2);
+    label = v1 + "% of " + smartFmt(v2);
+    note = "(" + v1 + " / 100) × " + smartFmt(v2) + " = " + smartFmt(result);
   } else if (type === "whatPercent") {
     if (v2 === 0) {
-      setResult("resultValue", "Cannot divide by zero");
-      setResult("resultLabel", "Error");
-      setResult("resultNote", "");
-      show("results");
+      var errEl = document.getElementById("value2-error");
+      var inputEl = document.getElementById("value2");
+      if (inputEl) { inputEl.classList.add("input-error"); inputEl.setAttribute("aria-invalid", "true"); }
+      if (errEl) { errEl.textContent = "Cannot divide by zero"; errEl.classList.add("visible"); errEl.setAttribute("role", "alert"); }
       return;
     }
     result = (v1 / v2) * 100;
-    label = formatNumber(v1, 2) + " is what % of " + formatNumber(v2, 2);
-    note = "(" + formatNumber(v1, 2) + " / " + formatNumber(v2, 2) + ") × 100 = " + formatNumber(result, 2) + "%";
-    result = formatNumber(result, 2) + "%";
+    label = smartFmt(v1) + " is what % of " + smartFmt(v2);
+    note = "(" + smartFmt(v1) + " / " + smartFmt(v2) + ") × 100 = " + smartFmt(result) + "%";
+    result = smartFmt(result) + "%";
   } else {
     if (v1 === 0) {
-      setResult("resultValue", "Cannot calculate change from zero");
-      setResult("resultLabel", "Error");
-      setResult("resultNote", "");
-      show("results");
+      var errEl = document.getElementById("value1-error");
+      var inputEl = document.getElementById("value1");
+      if (inputEl) { inputEl.classList.add("input-error"); inputEl.setAttribute("aria-invalid", "true"); }
+      if (errEl) { errEl.textContent = "Old value cannot be zero"; errEl.classList.add("visible"); errEl.setAttribute("role", "alert"); }
       return;
     }
     var change = ((v2 - v1) / v1) * 100;
-    label = "% Change from " + formatNumber(v1, 2) + " to " + formatNumber(v2, 2);
-    note = "((" + formatNumber(v2, 2) + " − " + formatNumber(v1, 2) + ") / " + formatNumber(v1, 2) + ") × 100";
-    result = (change >= 0 ? "+" : "") + formatNumber(change, 2) + "%";
+    var direction = change > 0 ? "Increase" : change < 0 ? "Decrease" : "No change";
+    label = direction + " from " + smartFmt(v1) + " to " + smartFmt(v2);
+    note = "((" + smartFmt(v2) + " − " + smartFmt(v1) + ") / " + smartFmt(v1) + ") × 100 = " + smartFmt(change) + "%";
+    result = (change >= 0 ? "+" : "") + smartFmt(change) + "%";
     var el = document.getElementById("resultValue");
     if (el) {
       el.classList.toggle("positive", change > 0);
@@ -142,7 +145,7 @@ function calculate() {
     }
   }
 
-  setResult("resultValue", typeof result === "number" ? formatNumber(result, 2) : result);
+  setResult("resultValue", typeof result === "number" ? smartFmt(result) : result);
   setResult("resultLabel", label);
   setResult("resultNote", note);
   show("results");

@@ -15,9 +15,11 @@ export default [
         setTimeout: "readonly",
         clearTimeout: "readonly",
         requestAnimationFrame: "readonly",
+        cancelAnimationFrame: "readonly",
         URLSearchParams: "readonly",
         Event: "readonly",
         MutationObserver: "readonly",
+        ResizeObserver: "readonly",
         HTMLElement: "readonly",
         // Project globals
         FT: "readonly",
@@ -43,6 +45,7 @@ export default [
         scrollToResults: "readonly",
         initInfoTabs: "readonly",
         createCalculator: "readonly",
+        escapeHtml: "readonly",
         toolDefaults: "readonly",
       },
     },
@@ -54,7 +57,17 @@ export default [
     },
   },
   {
-    files: ["eleventy.config.js"],
+    files: ["src/js/formulas/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+    },
+    rules: {
+      "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
+    },
+  },
+  {
+    files: ["src/_data/**/*.js", "eleventy.config.js"],
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "commonjs",
@@ -66,6 +79,22 @@ export default [
     },
   },
   {
-    ignores: ["_site/**", "node_modules/**", "deprecated/**", "tests/**"],
+    files: ["src/static/sw.js", "src/static/**/sw.js"],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: "script",
+      globals: {
+        self: "readonly",
+        caches: "readonly",
+        fetch: "readonly",
+        Request: "readonly",
+        Response: "readonly",
+        URL: "readonly",
+        console: "readonly",
+      },
+    },
+  },
+  {
+    ignores: ["_site/**", "node_modules/**", "deprecated/**", "tests/**", "scripts/**"],
   },
 ];

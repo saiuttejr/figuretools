@@ -4,11 +4,18 @@
     "label": "Finance & Tax",
     "shortLabel": "Finance",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"23\"/><path d=\"M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/></svg>",
-    "tagline": "Financial Instruments",
+    "tagline": "Make smarter money calls",
     "description": "Loan EMI, investments, tax calculators built for Indian regulations.",
     "longDescription": "Plan your finances with calculators built for Indian tax laws, bank rates, and government schemes. From home loan EMI and SIP returns to income tax under both old and new regimes — every formula is verified against the latest RBI guidelines and Union Budget for FY 2025-26.",
     "permalink": "/finance/",
     "subcategories": ["Loans", "Investments", "Tax", "Salary & Benefits", "Interest & Growth"],
+    "defaultScope": "india",
+    "popularToolSlugs": ["emi-calculator", "sip-calculator", "income-tax-calculator", "hra-calculator", "gst-calculator"],
+    "faqs": [
+      { "q": "Are these calculators updated for the latest financial year?", "a": "Yes. Tax slabs, EPF/PPF rates, and HRA rules are aligned with FY 2026-27 (AY 2027-28) under the Union Budget. Check the 'Last verified' pill on each tool for the exact date." },
+      { "q": "Do these tools store my financial information?", "a": "No. Every calculation runs entirely inside your browser. Your salary, investment, or loan numbers are never sent to any server." },
+      { "q": "Should I rely on these for actual tax filing or loan decisions?", "a": "These are estimators built from official formulas (Income Tax Act, RBI guidelines, EPFO rules). They are great for planning, but always confirm final numbers with your CA, bank, or the official portal before filing or signing." }
+    ],
     "order": 1
   },
   {
@@ -16,11 +23,18 @@
     "label": "Health & Fitness",
     "shortLabel": "Health",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.42 4.58a5.4 5.4 0 0 0-7.65 0L12 5.34l-.77-.76a5.4 5.4 0 0 0-7.65 7.65L12 20.65l8.42-8.42a5.4 5.4 0 0 0 0-7.65z\"/></svg>",
-    "tagline": "Precision Health Suite",
+    "tagline": "Know your numbers, act on them",
     "description": "Clinical-grade health calculators with Indian-adjusted scales.",
     "longDescription": "Track your health with calculators calibrated for Indian body composition standards. BMI uses WHO Asia-Pacific cutoffs, calorie and macro tools follow ICMR guidelines, and all metrics account for Indian dietary patterns and lifestyle factors.",
     "permalink": "/health/",
     "subcategories": ["Body Metrics", "Nutrition", "Fitness", "Women's Health"],
+    "defaultScope": "india",
+    "popularToolSlugs": ["bmi-calculator", "calorie-calculator", "bmr-calculator", "tdee-calculator", "water-intake-calculator"],
+    "faqs": [
+      { "q": "Why use Indian-specific cutoffs for BMI and other health metrics?", "a": "Indian and South Asian bodies tend to carry more visceral fat at lower BMIs. Our BMI tool uses the WHO Asia-Pacific cutoffs (overweight \u2265 23, obese \u2265 25) instead of the global ones, and calorie tools follow ICMR guidelines." },
+      { "q": "Are these tools a substitute for medical advice?", "a": "No. They are quick estimators for self-tracking. For diagnosis, treatment, or supplement decisions, always consult a qualified doctor or registered dietitian." },
+      { "q": "What activity level should I pick for calorie and TDEE calculators?", "a": "Sedentary = desk job, no exercise. Lightly active = light exercise 1\u20133 days/week. Moderately active = 3\u20135 days. Very active = 6\u20137 days. Extra active = hard daily training or physical job." }
+    ],
     "order": 2
   },
   {
@@ -28,11 +42,18 @@
     "label": "Daily Utilities",
     "shortLabel": "Utility",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/></svg>",
-    "tagline": "Everyday Essentials",
+    "tagline": "Quick answers for daily decisions",
     "description": "Everyday calculators for quick, precise answers.",
     "longDescription": "Solve everyday number problems in seconds — calculate percentages, split bills, estimate fuel costs, check electricity bills, or find your age down to the day. All tools are designed for speed and simplicity with Indian pricing and units.",
     "permalink": "/utility/",
     "subcategories": [],
+    "defaultScope": "global",
+    "popularToolSlugs": ["percentage-calculator", "age-calculator", "discount-calculator", "tip-calculator", "bill-split-calculator"],
+    "faqs": [
+      { "q": "Are the electricity, fuel, and LPG prices in these tools live?", "a": "No. Rate-based utility tools use indicative numbers and you can override them with today's actual rate. We always link to the official source (state electricity board, OMC, or IOCL) so you can plug in the correct figure." },
+      { "q": "Can I share or save my calculation?", "a": "Yes. Every tool has a 'Copy Link' button that builds a URL with all your inputs encoded \u2014 share it on WhatsApp or bookmark it to revisit the same calculation." },
+      { "q": "Do utility tools work offline?", "a": "Once a page loads, all calculations happen in your browser, so you can keep using them with a flaky connection. Only the initial page load needs internet." }
+    ],
     "order": 3
   },
   {
@@ -40,11 +61,18 @@
     "label": "Math",
     "shortLabel": "Math",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/><line x1=\"2\" y1=\"12\" x2=\"22\" y2=\"12\"/><line x1=\"12\" y1=\"2\" x2=\"12\" y2=\"22\"/></svg>",
-    "tagline": "Mathematical Tools",
+    "tagline": "Get the math right, every time",
     "description": "Arithmetic, algebra, and statistics calculators for students and professionals.",
     "longDescription": "From basic arithmetic to standard deviation and matrix operations — these tools cover the full range of mathematical calculations students and professionals encounter daily. Work through fractions, permutations, probability, and more with step-by-step clarity.",
     "permalink": "/math/",
     "subcategories": [],
+    "defaultScope": "global",
+    "popularToolSlugs": ["average-calculator", "fraction-calculator", "gcd-lcm-calculator", "standard-deviation-calculator", "scientific-calculator"],
+    "faqs": [
+      { "q": "Are these calculators suitable for school and college coursework?", "a": "Yes. Formulas follow CBSE / NCERT and standard university conventions. Each tool shows the formula it uses so you can write the steps in your own work." },
+      { "q": "How precise are the results?", "a": "We use double-precision floating-point math, the same as scientific calculators and spreadsheets. Results are rounded for display but you can copy the full value from the result card." },
+      { "q": "Do these tools show working / steps?", "a": "Most show the formula and substituted values. We are gradually adding step-by-step breakdowns to GCD, LCM, and standard deviation \u2014 if a tool doesn't show steps and you need them, let us know." }
+    ],
     "order": 4
   },
   {
@@ -52,11 +80,18 @@
     "label": "Date & Time",
     "shortLabel": "Date/Time",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>",
-    "tagline": "Temporal Utilities",
+    "tagline": "Plan around dates that matter",
     "description": "Date calculations, time zone conversions, and countdown tools.",
     "longDescription": "Calculate the exact difference between two dates, find work days excluding Indian public holidays, convert time zones for IST, or count down to an event. These tools handle the date and time math that spreadsheets make tedious.",
     "permalink": "/datetime/",
     "subcategories": [],
+    "defaultScope": "global",
+    "popularToolSlugs": ["date-difference-calculator", "age-in-days-calculator", "time-zone-converter", "work-days-calculator", "countdown-calculator"],
+    "faqs": [
+      { "q": "Do work-day calculators account for Indian public holidays?", "a": "Yes. The work-days calculator excludes weekends by default and lets you add custom holidays. We are building a built-in Indian gazetted holiday list \u2014 for now, paste them in manually." },
+      { "q": "Which time zone do datetime tools assume?", "a": "All inputs default to your device's local time zone. The time-zone converter explicitly lets you pick source and target zones, including IST." },
+      { "q": "How do you handle leap years and DST?", "a": "All calculations use the JavaScript Date API, which handles leap years correctly. India does not observe daylight saving, so DST only affects cross-zone conversions." }
+    ],
     "order": 5
   },
   {
@@ -64,11 +99,18 @@
     "label": "Business",
     "shortLabel": "Business",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"10\"/><line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"4\"/><line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"14\"/></svg>",
-    "tagline": "Business Analytics",
+    "tagline": "Run your business by the numbers",
     "description": "Profit margins, ROI, break-even, and operations calculators.",
     "longDescription": "Run the numbers for your business — calculate profit margins, return on investment, break-even points, depreciation, and working capital requirements. Built for Indian small businesses, freelancers, and entrepreneurs.",
     "permalink": "/business/",
     "subcategories": ["Profitability", "Operations", "Sales & Commerce"],
+    "defaultScope": "global",
+    "popularToolSlugs": ["profit-margin-calculator", "roi-calculator", "break-even-calculator", "markup-calculator", "invoice-calculator"],
+    "faqs": [
+      { "q": "Are these tools suitable for GST-registered businesses in India?", "a": "Yes. The invoice and markup tools support both inclusive and exclusive GST inputs, and the GST calculator (in Finance) handles 5%, 12%, 18%, and 28% slabs." },
+      { "q": "What's the difference between markup and margin?", "a": "Markup is profit as a percentage of cost. Margin is profit as a percentage of selling price. The same \u20b9100 profit on a \u20b9400 cost (\u20b9500 SP) is a 25% markup but only a 20% margin." },
+      { "q": "Can I export an invoice as PDF?", "a": "Use the Print button on the invoice calculator results \u2014 your browser's 'Save as PDF' option will produce a clean, printable invoice." }
+    ],
     "order": 6
   },
   {
@@ -76,11 +118,18 @@
     "label": "Education",
     "shortLabel": "Education",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 10v6M2 10l10-5 10 5-10 5z\"/><path d=\"M6 12v5c0 2 2 3 6 3s6-1 6-3v-5\"/></svg>",
-    "tagline": "Academic Tools",
+    "tagline": "Plan your academic next step",
     "description": "CGPA, GPA, grade calculators for Indian students and universities.",
     "longDescription": "Convert CGPA to percentage and back, calculate semester GPAs, estimate aggregate scores, and check scholarship eligibility — all using the grading scales and formulas used by Indian universities and examination boards.",
     "permalink": "/education/",
     "subcategories": [],
+    "defaultScope": "india",
+    "popularToolSlugs": ["cgpa-to-percentage-calculator", "gpa-calculator", "grade-calculator", "aggregate-calculator", "scholarship-eligibility-calculator"],
+    "faqs": [
+      { "q": "Which CGPA-to-percentage formula do you use?", "a": "By default we use the CBSE formula (CGPA \u00d7 9.5). For engineering colleges, we offer the AICTE formula ((CGPA \u2212 0.75) \u00d7 10) and the VTU formula. Pick the one your university follows \u2014 always confirm with your institution before using it on a job application." },
+      { "q": "Are scholarship eligibility tools authoritative?", "a": "No. They estimate based on the income and marks rules published for popular schemes (e.g., NSP, state merit). Final eligibility is decided by the issuing authority." },
+      { "q": "Do GPA tools support credit-weighted averages?", "a": "Yes. The GPA calculator lets you set credits per subject so semester GPAs reflect course weight, not just count." }
+    ],
     "order": 7
   },
   {
@@ -88,11 +137,18 @@
     "label": "Converters",
     "shortLabel": "Converters",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/><polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>",
-    "tagline": "Unit Conversions",
+    "tagline": "Convert without second-guessing",
     "description": "Length, weight, temperature, area, and more with Indian units.",
     "longDescription": "Convert between metric, imperial, and Indian units instantly. Includes area (acres to bigha), weight (kg to tola), temperature, speed, volume, data storage, energy, angles, and number system conversions — all with precision and no rounding errors.",
     "permalink": "/converters/",
     "subcategories": [],
+    "defaultScope": "global",
+    "popularToolSlugs": ["length-converter", "weight-converter", "temperature-converter", "area-converter", "volume-converter"],
+    "faqs": [
+      { "q": "Do area converters support Indian land units like bigha and gunta?", "a": "Yes. The area converter supports acre, hectare, square metre, square feet, bigha (with state-wise variants), gunta, ground, cent, and ankanam." },
+      { "q": "How accurate are the conversions?", "a": "We use the official SI conversion factors (e.g., 1 inch = 0.0254 m exactly). Results are precise to 6\u20138 decimal places; we display fewer for readability." },
+      { "q": "Why does my converted value have a tiny rounding difference?", "a": "Display rounding. The full-precision value is used in further calculations \u2014 only the on-screen number is shortened." }
+    ],
     "order": 8
   }
 ]

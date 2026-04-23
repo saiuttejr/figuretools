@@ -85,9 +85,9 @@ permalink: /business/break-even-calculator/
     var variableCost = getNum("variableCost");
     var sellingPrice = getNum("sellingPrice");
 
-    if (!validateNum("fixedCosts", "fixedCostsError", "Fixed costs are required")) return;
-    if (!validateNum("variableCost", "variableCostError", "Variable cost is required", true)) return;
-    if (!validateNum("sellingPrice", "sellingPriceError", "Selling price is required")) return;
+    if (!validateNum(fixedCosts, "fixedCostsError", "Fixed costs are required")) return;
+    if (!validateNum(variableCost, "variableCostError", "Variable cost is required", true)) return;
+    if (!validateNum(sellingPrice, "sellingPriceError", "Selling price is required")) return;
 
     var contribMargin = sellingPrice - variableCost;
     if (contribMargin <= 0) {
@@ -103,6 +103,41 @@ permalink: /business/break-even-calculator/
     setResult("bepRevenue", formatINR(bepRevenue));
     setResult("contribMargin", formatINR(contribMargin));
     setResult("contribRatio", formatNumber(contribRatio, 2) + "%");
+
+    // Scenario strip: compare selling prices
+    var prices = [
+      Math.round(sellingPrice * 0.9),
+      sellingPrice,
+      Math.round(sellingPrice * 1.1)
+    ];
+    if (prices[0] === prices[1]) prices[0] = Math.max(variableCost + 1, sellingPrice - 10);
+    if (prices[2] === prices[1]) prices[2] = sellingPrice + 10;
+    var scenarios = [];
+    for (var si = 0; si < prices.length; si++) {
+      var sp = prices[si];
+      var scm = sp - variableCost;
+      if (scm <= 0) {
+        scenarios.push({
+          title: formatINR(sp),
+          values: { bepUnits: "N/A" },
+          detail: "Margin too low",
+          active: sp === sellingPrice
+        });
+      } else {
+        var sbu = Math.ceil(fixedCosts / scm);
+        scenarios.push({
+          title: formatINR(sp),
+          values: { bepUnits: formatNumber(sbu, 0) },
+          detail: "Revenue: " + formatINR(sbu * sp),
+          active: sp === sellingPrice
+        });
+      }
+    }
+    FT.renderScenarios("scenarioStrip", {
+      label: "Compare selling prices",
+      key: "bepUnits",
+      scenarios: scenarios
+    });
 
     show("resultsCard");
     var _sf = () => { const r = document.getElementById("breakEvenUnits"); return r ? "Break-even point: " + r.textContent + " units." : ""; };

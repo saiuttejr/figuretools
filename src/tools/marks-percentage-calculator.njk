@@ -195,8 +195,8 @@ permalink: /education/marks-percentage-calculator/
     if (mode === "single") {
       const obtained = getNum("singleObtained");
       const total = getNum("singleTotal");
-      if (!validateNum("obtained", 0, 100000, "singleObtainedError", "Enter valid marks")) return;
-      if (!validateNum("total", 1, 100000, "singleTotalError", "Enter valid total marks")) return;
+      if (!validateNum(obtained, 0, 100000, "singleObtainedError", "Enter valid marks")) return;
+      if (!validateNum(total, 1, 100000, "singleTotalError", "Enter valid total marks")) return;
       if (obtained > total) {
         document.getElementById("singleObtainedError").textContent = "Obtained marks cannot exceed total";
         return;
@@ -228,7 +228,7 @@ permalink: /education/marks-percentage-calculator/
     setResult("totalObtainedResult", formatNumber(totalObtained));
     setResult("totalMaxResult", formatNumber(totalMax));
     setResult("divisionResult", getDivision(percentage));
-    var _sf = () => { const r = document.getElementById("percentResult"); return r ? "Your percentage: " + r.textContent + "." : ""; };
+    var _sf = () => { const r = document.getElementById("percentageResult"); return r ? "Your percentage: " + r.textContent + "." : ""; };
     setResult("resultSummary", _sf());
     scrollToResults();
   }

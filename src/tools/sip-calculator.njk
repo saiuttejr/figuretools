@@ -16,6 +16,8 @@ permalink: /finance/sip-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="monthlyInvestment" placeholder="e.g. 10000" min="100" step="500">
   </div>
+  <input type="range" id="monthlyInvestmentSlider" min="500" max="200000" step="500" value="10000" aria-label="Monthly SIP slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹500</span><span>₹2L</span></div>
   <span class="error-msg" id="monthlyInvestment-error"></span>
 </div>
 <div class="form-group">
@@ -24,6 +26,8 @@ permalink: /finance/sip-calculator/
     <input type="number" id="expectedReturn" placeholder="e.g. 12" min="1" max="50" step="0.5">
     <span class="input-unit-right">%</span>
   </div>
+  <input type="range" id="expectedReturnSlider" min="1" max="30" step="0.5" value="12" aria-label="Return slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>1%</span><span>30%</span></div>
   <span class="error-msg" id="expectedReturn-error"></span>
 </div>
 <div class="form-group">
@@ -32,6 +36,8 @@ permalink: /finance/sip-calculator/
     <input type="number" id="years" placeholder="e.g. 10" min="1" max="50" step="1">
     <span class="input-unit-right">years</span>
   </div>
+  <input type="range" id="yearsSlider" min="1" max="40" step="1" value="10" aria-label="Years slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>1 yr</span><span>40 yr</span></div>
   <span class="error-msg" id="years-error"></span>
 </div>
 <div class="form-group">
@@ -157,11 +163,57 @@ function calculate() {
 
   setResult("resultSummary", _sf());
 
+  // Prescriptive recommendation: returns ratio + step-up nudge
+  (function decideSIP() {
+    var ratio = result.totalInvested > 0 ? (result.totalReturns / result.totalInvested) : 0;
+    var msg, tone = null;
+    if (ratio < 0.5 && years < 10) {
+      msg = "Short tenure means compounding hasn't kicked in. Stretch this SIP to <strong>15+ years</strong> to roughly triple the wealth multiple.";
+      tone = "warn";
+    } else if (stepUp < 5 && years >= 10) {
+      msg = "Add a <strong>10% annual step-up</strong> matching your salary hike. With this SIP and timeline, that single change can grow your corpus by 50\u201380% with no extra effort.";
+    } else {
+      msg = "Strong plan. This builds <strong>" + multiple + "x</strong> wealth over " + years + " years. Don't pause SIPs in market dips \u2014 that's when you accumulate the most units.";
+    }
+    setDecisionSummary(msg, tone ? { tone: tone } : null);
+  })();
+
+  // Scenario strip: compare return rates
+  var rates = [
+    Math.max(1, returns - 4),
+    returns,
+    Math.min(50, returns + 4)
+  ];
+  if (rates[0] === rates[1]) rates[0] = Math.max(1, returns - 2);
+  if (rates[2] === rates[1]) rates[2] = Math.min(50, returns + 2);
+  var scenarios = [];
+  for (var si = 0; si < rates.length; si++) {
+    var sr = calcSIP(monthly, rates[si], years, stepUp);
+    scenarios.push({
+      title: rates[si] + "% return",
+      values: { totalValue: formatCurrency(Math.round(sr.totalValue)) },
+      detail: "Returns: " + formatCurrency(Math.round(sr.totalReturns)),
+      active: rates[si] === returns
+    });
+  }
+  FT.renderScenarios("scenarioStrip", {
+    label: "Compare return rates",
+    key: "totalValue",
+    scenarios: scenarios
+  });
+
   show("results");
   show("shareBar");
   scrollToResults();
 }
 
-FT.createCalculator({ calculate: calculate });
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function(){
+    FT.initSliderSync('monthlyInvestmentSlider', 'monthlyInvestment');
+    FT.initSliderSync('expectedReturnSlider', 'expectedReturn');
+    FT.initSliderSync('yearsSlider', 'years');
+  }
+});
 </script>
 {% endblock %}

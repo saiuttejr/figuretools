@@ -1,8 +1,8 @@
----
-title: LPG Subsidy Calculator
-metaTitle: "LPG Subsidy Calculator - Cylinder Price & Subsidy Checker | Toolsz"
-metaDescription: "Check LPG cylinder market price, subsidised price, subsidy per cylinder, and annual savings. Supports 14.2 kg, 19 kg commercial, and 5 kg FTL cylinders."
-description: "Check LPG cylinder prices, subsidy amounts, and annual cost for domestic, commercial, and FTL cylinders across major Indian cities."
+﻿---
+title: "LPG Subsidy Calculator"
+metaTitle: "LPG Subsidy Calculator â€” Cylinder Price & Annual Cost | figuretools.com"
+metaDescription: "Enter today's LPG cylinder price and your DBTL subsidy to see your effective per-cylinder cost and yearly LPG spend. Works for 14.2 kg, 19 kg commercial, and 5 kg cylinders."
+description: "Enter your current LPG market price and DBTL subsidy to see effective per-cylinder cost and your annual LPG spend."
 icon: ""
 lastUpdated: "2026-03-31"
 category: utility
@@ -13,28 +13,31 @@ permalink: /utility/lpg-subsidy-calculator/
 
 {% block toolInputs %}
 <div class="form-group">
-    <label for="cylinderType">Cylinder Type</label>
+    <label for="cylinderType">Cylinder type <span class="muted">(for context only)</span></label>
     <select id="cylinderType" class="select-input">
-        <option value="domestic">14.2 kg Domestic</option>
-        <option value="commercial">19 kg Commercial</option>
-        <option value="ftl">5 kg FTL</option>
+        <option value="domestic">14.2 kg Domestic (subsidy eligible)</option>
+        <option value="commercial">19 kg Commercial (no subsidy)</option>
+        <option value="ftl">5 kg FTL (no subsidy)</option>
     </select>
 </div>
 
 <div class="form-group">
-    <label for="citySelect">City</label>
-    <select id="citySelect" class="select-input">
-        <option value="delhi">Delhi</option>
-        <option value="mumbai">Mumbai</option>
-        <option value="kolkata">Kolkata</option>
-        <option value="chennai">Chennai</option>
-        <option value="bangalore">Bangalore</option>
-    </select>
+    <label for="marketPrice">Market price per cylinder (â‚¹)</label>
+    <input type="number" id="marketPrice" min="0" step="1" placeholder="e.g. 903" required>
+    <span class="error-msg" id="marketPriceError"></span>
+    <small class="form-hint">Today's IOCL refill price for your city. <a href="https://iocl.com/PCSPRDH/Files/General/SmartCardLPGCustomers/MarketPrice.aspx" target="_blank" rel="noopener">Check on iocl.com â†’</a></small>
 </div>
 
 <div class="form-group">
-    <label for="cylindersPerYear">Cylinders per Year</label>
-    <input type="number" id="cylindersPerYear" min="1" max="24" step="1" value="12" placeholder="Number of cylinders" required>
+    <label for="subsidy">DBTL subsidy credited per cylinder (â‚¹)</label>
+    <input type="number" id="subsidy" min="0" step="1" placeholder="e.g. 300 (â‚¹0 if not eligible)" value="0">
+    <span class="error-msg" id="subsidyError"></span>
+    <small class="form-hint">Open your bank passbook or <a href="https://mylpg.in/" target="_blank" rel="noopener">mylpg.in â†’</a> to see the subsidy credited on your last refill. Enter â‚¹0 if you opted out or aren't eligible.</small>
+</div>
+
+<div class="form-group">
+    <label for="cylindersPerYear">Cylinders per year</label>
+    <input type="number" id="cylindersPerYear" min="1" max="24" step="1" value="12" placeholder="Refills per year" required>
     <span class="error-msg" id="cylindersPerYearError"></span>
 </div>
 {% endblock %}
@@ -42,108 +45,87 @@ permalink: /utility/lpg-subsidy-calculator/
 {% block toolResults %}
 <div class="result-grid">
     <div class="result-card highlight">
-        <div class="result-label">Market Price</div>
-        <div class="result-value" id="marketPrice">₹0</div>
+        <div class="result-label">Effective price per cylinder</div>
+        <div class="result-value" id="effectivePrice">â‚¹0</div>
+        <div class="result-note">market price âˆ’ subsidy</div>
     </div>
     <div class="result-card">
-        <div class="result-label">Subsidised Price</div>
-        <div class="result-value" id="subsidisedPrice">₹0</div>
+        <div class="result-label">Subsidy per cylinder</div>
+        <div class="result-value" id="subsidyPerCylinder">â‚¹0</div>
     </div>
     <div class="result-card">
-        <div class="result-label">Subsidy per Cylinder</div>
-        <div class="result-value" id="subsidyPerCylinder">₹0</div>
+        <div class="result-label">Annual cost</div>
+        <div class="result-value" id="annualCost">â‚¹0</div>
     </div>
     <div class="result-card">
-        <div class="result-label">Annual Cost</div>
-        <div class="result-value" id="annualCost">₹0</div>
+        <div class="result-label">Annual subsidy received</div>
+        <div class="result-value" id="annualSavings">â‚¹0</div>
     </div>
     <div class="result-card">
-        <div class="result-label">Annual Savings</div>
-        <div class="result-value" id="annualSavings">₹0</div>
-        <div class="result-note">via subsidy</div>
+        <div class="result-label">Annual market spend</div>
+        <div class="result-value" id="annualMarket">â‚¹0</div>
+        <div class="result-note">before subsidy credit</div>
     </div>
 </div>
 {% endblock %}
 
 {% block toolContent %}
-<h2>How LPG Subsidy Works</h2>
-<p>Under the DBTL (Direct Benefit Transfer of LPG) or PAHAL scheme, eligible consumers buy LPG at the market price and receive the subsidy directly in their linked bank account. This ensures transparent delivery of subsidies.</p>
+<h2>How LPG subsidy works in India</h2>
+<p>Under PAHAL (DBTL â€” Direct Benefit Transfer of LPG), eligible domestic consumers pay the full market price at delivery, and the subsidy is later credited directly to their Aadhaar-linked bank account. The subsidy amount changes from time to time and depends on global crude prices, government policy, and your eligibility.</p>
 
 <div class="formula-box">
-    <p><strong>Subsidy = Market Price − Subsidised Price</strong></p>
-    <p><strong>Annual Cost = Subsidised Price × Cylinders per Year</strong></p>
-    <p><strong>Annual Savings = Subsidy × Cylinders per Year</strong></p>
+    <p><strong>Effective price = Market price âˆ’ Subsidy</strong></p>
+    <p><strong>Annual cost = Effective price Ã— Cylinders per year</strong></p>
+    <p><strong>Annual subsidy = Subsidy Ã— Cylinders per year</strong></p>
 </div>
 
-<h2>Pradhan Mantri Ujjwala Yojana</h2>
-<p>Launched in 2016, the Ujjwala Yojana provides free LPG connections to women from BPL households. Over 10 crore connections have been provided, helping families switch from biomass to clean cooking fuel.</p>
+<h2>Why we don't bake in city prices</h2>
+<p class="rates-note"><span><strong>Oil marketing companies (IOCL, BPCL, HPCL) revise LPG prices monthly</strong>, and the prices vary across cities by â‚¹20â€“â‚¹40. Rather than show you a stale price table, this calculator asks for the current refill price from your bill so the answer is always accurate. <a href="https://iocl.com/PCSPRDH/Files/General/SmartCardLPGCustomers/MarketPrice.aspx" target="_blank" rel="noopener">Latest IOCL prices â†’</a></span></p>
 
-<h2>LPG Cylinder Types</h2>
+<h2>Pradhan Mantri Ujjwala Yojana (PMUY)</h2>
+<p>Launched in 2016, PMUY provides free LPG connections to women from BPL households. PMUY beneficiaries get a higher subsidy on the first 12 refills per year. Check your eligibility at <a href="https://www.pmuy.gov.in/" target="_blank" rel="noopener">pmuy.gov.in</a>.</p>
+
+<h2>Cylinder types</h2>
 <ul>
-    <li><strong>14.2 kg Domestic:</strong> Standard household cylinder, eligible for subsidy</li>
-    <li><strong>19 kg Commercial:</strong> For hotels, restaurants, and commercial use — no subsidy</li>
-    <li><strong>5 kg FTL (Free Trade LPG):</strong> Portable cylinder for small use — no subsidy</li>
-</ul>
-
-<h2>Disclaimer</h2>
-<p>LPG prices shown are approximate and based on 2025-26 data. Prices are revised monthly by oil marketing companies and vary by city. Subsidy amounts depend on government policies and eligibility. Please check your LPG distributor or the MyLPG portal for the latest prices.</p>
-
-<h2>Related Calculators</h2>
-<ul>
-    <li><a href="/utility/electricity-bill-calculator/">Electricity Bill Calculator</a> — Estimate your monthly electricity bill</li>
-    <li><a href="/utility/fuel-cost-calculator/">Fuel Cost Calculator</a> — Calculate trip fuel costs</li>
+    <li><strong>14.2 kg Domestic</strong> â€” standard household cylinder, subsidy eligible (capped at 12/year per family).</li>
+    <li><strong>19 kg Commercial</strong> â€” for hotels, restaurants, shops. No subsidy.</li>
+    <li><strong>5 kg FTL (Free Trade LPG)</strong> â€” portable, available without a subsidised connection. No subsidy.</li>
 </ul>
 {% endblock %}
 
 {% block toolScript %}
 <script>
-const lpgPrices = {
-    domestic: {
-        delhi:     { market: 903, subsidy: 300 },
-        mumbai:    { market: 903, subsidy: 300 },
-        kolkata:   { market: 930, subsidy: 300 },
-        chennai:   { market: 919, subsidy: 300 },
-        bangalore: { market: 920, subsidy: 300 }
-    },
-    commercial: {
-        delhi:     { market: 1850, subsidy: 0 },
-        mumbai:    { market: 1830, subsidy: 0 },
-        kolkata:   { market: 1910, subsidy: 0 },
-        chennai:   { market: 1870, subsidy: 0 },
-        bangalore: { market: 1860, subsidy: 0 }
-    },
-    ftl: {
-        delhi:     { market: 480, subsidy: 0 },
-        mumbai:    { market: 500, subsidy: 0 },
-        kolkata:   { market: 490, subsidy: 0 },
-        chennai:   { market: 495, subsidy: 0 },
-        bangalore: { market: 485, subsidy: 0 }
-    }
-};
-
 function calculate() {
-    const cylPerYear = validateNum("cylindersPerYear", "cylindersPerYearError", "Enter a valid number of cylinders", 1);
-    if (cylPerYear === null) return;
+    const market = validateNum("marketPrice", "marketPriceError", "Enter the current cylinder price", 1);
+    const cylPerYear = validateNum("cylindersPerYear", "cylindersPerYearError", "Enter cylinders per year", 1);
+    if (market === null || cylPerYear === null) return;
+
+    let subsidy = parseFloat(document.getElementById("subsidy").value);
+    if (isNaN(subsidy) || subsidy < 0) subsidy = 0;
+    if (subsidy > market) subsidy = market;
 
     const cylType = getVal("cylinderType");
-    const city = getVal("citySelect");
+    if (cylType !== "domestic" && subsidy > 0) {
+        // Subsidy not applicable for non-domestic cylinders
+        subsidy = 0;
+    }
 
-    const data = lpgPrices[cylType][city];
-    const marketPrice = data.market;
-    const subsidy = data.subsidy;
-    const subsidisedPrice = marketPrice - subsidy;
-    const annualCost = subsidisedPrice * cylPerYear;
+    const effective = market - subsidy;
+    const annualCost = effective * cylPerYear;
     const annualSavings = subsidy * cylPerYear;
+    const annualMarket = market * cylPerYear;
 
-    setResult("marketPrice", formatINR(marketPrice));
-    setResult("subsidisedPrice", subsidy > 0 ? formatINR(subsidisedPrice) : "N/A (no subsidy)");
-    setResult("subsidyPerCylinder", subsidy > 0 ? formatINR(subsidy) : "₹0");
+    setResult("effectivePrice", formatINR(effective));
+    setResult("subsidyPerCylinder", formatINR(subsidy));
     setResult("annualCost", formatINR(annualCost));
-    setResult("annualSavings", subsidy > 0 ? formatINR(annualSavings) : "₹0");
+    setResult("annualSavings", formatINR(annualSavings));
+    setResult("annualMarket", formatINR(annualMarket));
 
-    var _sf = () => { const r = document.getElementById("annualSaving"); return r ? "Annual saving with subsidy: " + r.textContent + "." : ""; };
-
-    setResult("resultSummary", _sf());
+    setResult(
+        "resultSummary",
+        "Each cylinder costs you " + formatINR(effective) +
+        " after subsidy; " + cylPerYear + " refills work out to " + formatINR(annualCost) + " a year."
+    );
 
     show("resultsSection");
     scrollToResults();

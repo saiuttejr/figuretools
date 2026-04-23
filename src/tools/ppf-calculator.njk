@@ -79,7 +79,8 @@ permalink: /finance/ppf-calculator/
 <h2>PPF Interest Formula</h2>
 <p>PPF interest is compounded annually. Each year:</p>
 <p><strong>Closing Balance = (Opening Balance + Deposit) × (1 + r)</strong></p>
-<p>where <strong>r</strong> is the annual interest rate as a decimal. The government revises the PPF rate every quarter. The current rate is 7.1% (as of FY 2025-26).</p>
+<p>where <strong>r</strong> is the annual interest rate as a decimal. The government revises the PPF rate every quarter.</p>
+<p class="rates-note"><span><strong>Current PPF rate: 7.1 % p.a.</strong> (as of FY 2026-27, Q1). Verify on the <a href="https://www.indiapost.gov.in" target="_blank" rel="noopener">India Post</a> or your bank website before a fresh deposit.</span></p>
 
 <h2>PPF Rules & Features</h2>
 <ul>
@@ -143,6 +144,49 @@ function calculate() {
   var _sf = () => { const mat = document.getElementById("maturity"); return mat ? "Your PPF maturity amount: " + mat.textContent + "." : ""; };
 
   setResult("resultSummary", _sf());
+
+  // Prescriptive PPF guidance
+  (function decidePPF() {
+    var msg, tone = null;
+    if (deposit < 150000) {
+      var headroom = 150000 - deposit;
+      msg = "You have <strong>" + formatCurrency(headroom) + "</strong> of unused 80C headroom in PPF. Adding it gets you full \u20b91.5L deduction \u2014 worth <strong>" + formatCurrency(Math.round(headroom * 0.31)) + "/year</strong> in tax savings at 30% slab.";
+    } else if (years === 15) {
+      msg = "<strong>Don't withdraw at year 15</strong>. Extend in 5-year blocks (with or without contributions) \u2014 the corpus keeps compounding tax-free, and you can still withdraw 60% during extension.";
+    } else {
+      msg = "Maxed out at \u20b91.5L/year. PPF gives <strong>" + formatCurrency(Math.round(maturity)) + "</strong> tax-free. Push surplus savings into <strong>equity SIPs</strong> for inflation-beating growth PPF can't match.";
+    }
+    setDecisionSummary(msg, tone ? { tone: tone } : null);
+  })();
+
+  // Scenario strip: compare yearly deposits
+  var ppfDeposits = [
+    Math.max(500, Math.round(deposit * 0.5)),
+    deposit,
+    Math.min(150000, Math.round(deposit * 1.5))
+  ];
+  if (ppfDeposits[0] === ppfDeposits[1]) ppfDeposits[0] = Math.max(500, deposit - 25000);
+  if (ppfDeposits[2] === ppfDeposits[1]) ppfDeposits[2] = Math.min(150000, deposit + 25000);
+  var scenarios = [];
+  for (var si = 0; si < ppfDeposits.length; si++) {
+    var sd = ppfDeposits[si];
+    var sb = 0;
+    for (var sy = 1; sy <= years; sy++) {
+      sb += sd;
+      sb += sb * rate;
+    }
+    scenarios.push({
+      title: formatCurrency(sd) + "/yr",
+      values: { maturityAmount: formatCurrency(Math.round(sb)) },
+      detail: "Interest: " + formatCurrency(Math.round(sb - sd * years)),
+      active: sd === deposit
+    });
+  }
+  FT.renderScenarios("scenarioStrip", {
+    label: "Compare yearly deposits",
+    key: "maturityAmount",
+    scenarios: scenarios
+  });
 
   show("results");
   show("shareBar");

@@ -1,6 +1,6 @@
 ---
 title: Fuel Cost Calculator
-metaTitle: "Fuel Cost Calculator - Trip Fuel Cost & Mileage | Toolsz"
+metaTitle: "Fuel Cost Calculator - Trip Fuel Cost & Mileage | figuretools.com"
 metaDescription: "Calculate trip fuel cost, fuel required, and cost per km. Supports Petrol, Diesel, CNG, and Electric vehicles with Indian fuel prices."
 description: "Estimate trip fuel cost, litres needed, and cost per km based on distance, mileage, and fuel price."
 icon: ""
@@ -99,11 +99,15 @@ permalink: /utility/fuel-cost-calculator/
 {% block toolScript %}
 <script>
 function calculate() {
-    const dist = validateNum("distance", "distanceError", "Please enter a valid distance");
-    const mil = validateNum("mileage", "mileageError", "Please enter a valid mileage", 0.1);
-    const price = validateNum("fuelPrice", "fuelPriceError", "Please enter a valid fuel price");
+    const distOk = validateNum("distance", { min: 0, required: true, msg: "Please enter a valid distance" });
+    const milOk = validateNum("mileage", { min: 0.1, required: true, msg: "Please enter a valid mileage" });
+    const priceOk = validateNum("fuelPrice", { min: 0, required: true, msg: "Please enter a valid fuel price" });
 
-    if (dist === null || mil === null || price === null) return;
+    if (!distOk || !milOk || !priceOk) return;
+
+    const dist = getNum("distance");
+    const mil = getNum("mileage");
+    const price = getNum("fuelPrice");
 
     const fuelNeeded = dist / mil;
     const cost = fuelNeeded * price;
@@ -111,15 +115,13 @@ function calculate() {
     const roundTrip = cost * 2;
 
     setResult("fuelRequired", formatNumber(fuelNeeded, 2) + " litres");
-    setResult("tripCost", formatINR(cost));
-    setResult("costPerKm", formatINR(perKm));
-    setResult("roundTripCost", formatINR(roundTrip));
+    setResult("tripCost", formatCurrency(Math.round(cost)));
+    setResult("costPerKm", formatCurrency(Math.round(perKm)));
+    setResult("roundTripCost", formatCurrency(Math.round(roundTrip)));
 
-    var _sf = () => { const cost = document.getElementById("tripCost"); const fuel = document.getElementById("fuelRequired"); return cost && fuel ? "Your trip will cost " + cost.textContent + " and need " + fuel.textContent + " of fuel." : ""; };
+    setResult("resultSummary", "Your trip will cost " + formatCurrency(Math.round(cost)) + " and need " + formatNumber(fuelNeeded, 2) + " litres of fuel.");
 
-    setResult("resultSummary", _sf());
-
-    show("resultsSection");
+    show("results");
     scrollToResults();
 }
 

@@ -92,10 +92,10 @@ permalink: /business/operating-margin-calculator/
     var opex = getNum("opex");
     var depreciation = getNum("depreciation") || 0;
 
-    if (!validateNum("revenue", "revenueError", "Revenue is required")) return;
+    if (!validateNum(revenue, "revenueError", "Revenue is required")) return;
     if (revenue === 0) { document.getElementById("revenueError").textContent = "Revenue cannot be zero"; return; }
-    if (!validateNum("cogs", "cogsError", "COGS is required", true)) return;
-    if (!validateNum("opex", "opexError", "Operating expenses are required", true)) return;
+    if (!validateNum(cogs, "cogsError", "COGS is required", true)) return;
+    if (!validateNum(opex, "opexError", "Operating expenses are required", true)) return;
 
     var grossProfit = revenue - cogs;
     var grossMargin = (grossProfit / revenue) * 100;

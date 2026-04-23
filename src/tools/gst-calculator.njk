@@ -129,6 +129,17 @@ function calculate() {
   var gstEl = document.getElementById("gstAmount");
   setResult("resultSummary", totalEl && gstEl ? "Total amount: " + totalEl.textContent + " (GST: " + gstEl.textContent + ")." : "");
 
+  // Prescriptive GST recommendation
+  (function decideGST() {
+    var msg;
+    if (mode === "exclusive") {
+      msg = "Add <strong>" + formatCurrency(Math.round(gstAmt)) + "</strong> GST to your invoice. Split it as <strong>CGST + SGST</strong> for intra-state sales, or charge as <strong>IGST</strong> for inter-state. Verify the buyer's GSTIN before issuing.";
+    } else {
+      msg = "Of your <strong>" + formatCurrency(Math.round(totalPrice)) + "</strong> price, base value is <strong>" + formatCurrency(Math.round(basePrice)) + "</strong>. Claim <strong>" + formatCurrency(Math.round(gstAmt)) + "</strong> as input tax credit if the seller is GST-registered.";
+    }
+    setDecisionSummary(msg);
+  })();
+
   show("results");
 }
 

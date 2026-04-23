@@ -1,7 +1,7 @@
 ---
-title: "Free Online Calculators & Tools for India"
-metaTitle: "figuretools.com — Free Online Calculators & Tools for India"
-metaDescription: "Free online calculators and tools for India — EMI, SIP, income tax, GST, BMI and more. Fast, accurate, no sign-up required. Built for Indian users."
+title: "India's Money Decision Tools — Don't Just Calculate. Decide."
+metaTitle: "figuretools.com — India's Money Decision Tools | Don't Just Calculate. Decide."
+metaDescription: "Opinionated calculators for India — income tax, EMI, SIP, GST, salary and more. Get the answer AND the recommendation in 5 seconds. Free, no sign-up."
 permalink: /
 ---
 {% extends "base.njk" %}
@@ -15,103 +15,186 @@ permalink: /
 {% set trendingTools = tools | trending %}
 
 {# ===== HERO ===== #}
-<section class="home-hero">
-  <h1>100+ Free Calculators <em>for India.</em></h1>
-  <p class="home-hero-subtitle">Fast, free tools for everyday calculations. No sign-up. No ads. Built for India.</p>
-  <div class="home-search">
-    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="text" id="homeSearch" placeholder="Try 'EMI calculator' or 'BMI'" autocomplete="off">
-    <button class="btn-search" type="button">Search</button>
-    <div class="home-search-dropdown hidden" id="homeSearchDropdown"></div>
+<section class="home-hero home-hero--split">
+  <div class="home-hero__copy">
+    <span class="home-hero__eyebrow">India · FY 2026-27 · Free</span>
+    <h1>Don't just calculate. <em>Decide.</em></h1>
+    <p class="home-hero-subtitle">Opinionated calculators for tax, EMIs, SIPs, salary &amp; more. Get the answer <strong>and</strong> the recommendation in five seconds. No sign-up. No tracking.</p>
+    <div class="home-search">
+      <svg class="search-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="homeSearch" placeholder="Try 'EMI calculator' or 'BMI'" autocomplete="off" aria-label="Search for a calculator" aria-controls="homeSearchDropdown" aria-autocomplete="list">
+      <button class="btn-search" type="button" aria-label="Search">Search</button>
+      <div class="home-search-dropdown hidden" id="homeSearchDropdown" role="listbox" aria-label="Search results"></div>
+    </div>
+    <div class="home-category-chips">
+      {% for cat in populated %}
+      <a href="{{ cat.permalink }}" class="home-chip">{{ cat.shortLabel }}</a>
+      {% endfor %}
+      <a href="/tools/" class="home-chip home-chip-browse">Browse All →</a>
+    </div>
+    <button type="button" id="ftInstallBtn" class="ft-install-btn" hidden aria-label="Install figuretools as an app">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+      Install figuretools app
+    </button>
   </div>
-  <div class="home-category-chips">
-    {% for cat in populated %}
-    <a href="{{ cat.permalink }}" class="home-chip">{{ cat.shortLabel }}</a>
-    {% endfor %}
-    <a href="/tools/" class="home-chip home-chip-browse">Browse All →</a>
-  </div>
+  <aside class="home-hero__preview" aria-label="Sample EMI calculation">
+    <div class="hero-preview-card">
+      <div class="hero-preview-card__head">
+        <span class="hero-preview-card__eyebrow">Sample EMI</span>
+        <span class="hero-preview-card__pill">Live</span>
+      </div>
+      <div class="hero-preview-card__inputs">
+        <div><span>Loan</span><strong>₹25,00,000</strong></div>
+        <div><span>Rate</span><strong>8.50% p.a.</strong></div>
+        <div><span>Tenure</span><strong>20 yrs</strong></div>
+      </div>
+      <div class="hero-preview-card__result">
+        <span class="label">Monthly EMI</span>
+        <span class="value" id="heroPreviewValue">₹21,696</span>
+      </div>
+      <div class="hero-preview-card__split">
+        <div><span>Total interest</span><strong>₹27.07&nbsp;L</strong></div>
+        <div><span>Total payable</span><strong>₹52.07&nbsp;L</strong></div>
+      </div>
+      <a class="hero-preview-card__cta" href="/finance/emi-calculator/">Open EMI calculator <span aria-hidden="true">→</span></a>
+    </div>
+  </aside>
 </section>
 
 {# ===== TRUST BAR ===== #}
 <div class="home-trust-bar">
-  <span class="trust-item"><strong>{{ tools | length }}+</strong> Tools</span>
-  <span class="trust-divider"></span>
-  <span class="trust-item">Runs in Your Browser</span>
-  <span class="trust-divider"></span>
-  <span class="trust-item">Updated for FY 2025-26</span>
-  <span class="trust-divider"></span>
-  <span class="trust-item">Zero Sign-up</span>
+  <span class="trust-item"><strong>Decisions</strong>, not just numbers</span>
+  <span class="trust-divider" aria-hidden="true"></span>
+  <span class="trust-item">Your numbers never leave your device</span>
+  <span class="trust-divider" aria-hidden="true"></span>
+  <span class="trust-item">Updated for FY 2026-27</span>
+  <span class="trust-divider" aria-hidden="true"></span>
+  <span class="trust-item">No login. No tracking.</span>
 </div>
 
-{# ===== BROWSE BY CATEGORY ===== #}
+{# ===== FEATURED CALCULATORS (mini-preview tiles) ===== #}
 <section class="mt-section reveal">
-  <span class="section-label">Categories</span>
+  <span class="section-label">Featured</span>
   <div class="section-header">
-    <h2>Browse by Category</h2>
+    <h2>Skip the math. See the answer.</h2>
     <a href="/tools/">View all →</a>
   </div>
-  <div class="bento-grid">
-    {% for cat in populated %}
-    {% set catTools = tools | byCategory(cat.id) %}
-    <a href="{{ cat.permalink }}" class="bento-card">
-
-      <h3>{{ cat.label }}</h3>
-      <p>{{ cat.description }}</p>
-      <div class="bento-tags">
-        {% for tool in catTools %}
-          {% if loop.index0 < 3 %}
-          <span class="bento-tag">{{ tool.shortTitle }}</span>
-          {% endif %}
-        {% endfor %}
-        {% if catTools | length > 3 %}
-        <span class="bento-tag">+{{ catTools | length - 3 }}</span>
-        {% endif %}
+  <div class="flagship-grid">
+    {# EMI — XL tile #}
+    <a href="/finance/emi-calculator/" class="flagship-tile flagship-tile--xl">
+      <div class="flagship-tile__head">
+        <span class="flagship-tile__eyebrow">Home Loan EMI</span>
+        <span class="flagship-tile__cat">Finance</span>
       </div>
+      <div class="flagship-tile__body">
+        <p class="flagship-tile__inputs">₹25 L · 8.5% · 20 yr</p>
+        <p class="flagship-tile__big">
+          <span class="flagship-tile__big-label">Monthly EMI</span>
+          <span class="flagship-tile__big-value">₹21,696</span>
+        </p>
+        <p class="flagship-tile__opinion"><strong>Prepay year&nbsp;5</strong> and you save <strong>₹6.2&nbsp;L</strong> in interest.</p>
+      </div>
+      <span class="flagship-tile__cta">Run your numbers <span aria-hidden="true">→</span></span>
     </a>
-    {% endfor %}
+
+    {# Income Tax — LG tile #}
+    <a href="/finance/income-tax-calculator/" class="flagship-tile flagship-tile--lg">
+      <div class="flagship-tile__head">
+        <span class="flagship-tile__eyebrow">Income Tax · FY 26-27</span>
+        <span class="flagship-tile__cat">Finance</span>
+      </div>
+      <div class="flagship-tile__body">
+        <p class="flagship-tile__inputs">₹12 L salary · No deductions</p>
+        <p class="flagship-tile__big">
+          <span class="flagship-tile__big-label">New regime saves</span>
+          <span class="flagship-tile__big-value flagship-tile__big-value--success">₹39,000</span>
+        </p>
+        <p class="flagship-tile__opinion">Switch to <strong>new regime</strong> unless you claim 80C + HRA over ₹3.5 L.</p>
+      </div>
+      <span class="flagship-tile__cta">Compare regimes <span aria-hidden="true">→</span></span>
+    </a>
+
+    {# SIP — MD tile #}
+    <a href="/finance/sip-calculator/" class="flagship-tile">
+      <div class="flagship-tile__head">
+        <span class="flagship-tile__eyebrow">SIP</span>
+        <span class="flagship-tile__cat">Finance</span>
+      </div>
+      <div class="flagship-tile__body">
+        <p class="flagship-tile__inputs">₹10k/mo · 12% · 20 yr</p>
+        <p class="flagship-tile__big">
+          <span class="flagship-tile__big-label">Maturity</span>
+          <span class="flagship-tile__big-value">₹99.9 L</span>
+        </p>
+        <p class="flagship-tile__opinion">₹24 L invested. <strong>₹76 L</strong> is pure compounding.</p>
+      </div>
+      <span class="flagship-tile__cta">Plan a SIP <span aria-hidden="true">→</span></span>
+    </a>
+
+    {# BMI — MD tile #}
+    <a href="/health/bmi-calculator/" class="flagship-tile">
+      <div class="flagship-tile__head">
+        <span class="flagship-tile__eyebrow">BMI</span>
+        <span class="flagship-tile__cat">Health</span>
+      </div>
+      <div class="flagship-tile__body">
+        <p class="flagship-tile__inputs">170 cm · 72 kg</p>
+        <p class="flagship-tile__big">
+          <span class="flagship-tile__big-label">Your BMI</span>
+          <span class="flagship-tile__big-value">24.9</span>
+        </p>
+        <p class="flagship-tile__opinion">WHO + Indian (IAP) thresholds. <strong>Normal range.</strong></p>
+      </div>
+      <span class="flagship-tile__cta">Check yours <span aria-hidden="true">→</span></span>
+    </a>
   </div>
 </section>
 
-{# ===== TRENDING TOOLS ===== #}
+{# ===== TRENDING TOOLS (editorial ranked list) ===== #}
 <section class="mt-section reveal">
   <span class="section-label">Most Active</span>
   <div class="section-header">
-    <h2>Trending Tools</h2>
+    <h2>Trending right now</h2>
   </div>
-  <div class="trending-grid">
+  <ol class="trending-list">
     {% for t in trendingTools %}
       {% if loop.index0 < 6 %}
-      <a href="/{{ t.category }}/{{ t.slug }}/" class="trending-card">
-        <div class="trending-card-top">
-
-          {% if t.badge %}<span class="badge badge-hot">{{ t.badge }}</span>{% endif %}
-        </div>
-        <h3>{{ t.shortTitle }}</h3>
-        <p>{{ t.description | truncate(100) }}</p>
-        <div class="trending-card-footer">
-          <span class="trending-card-category">{{ t.categoryLabel | upper }}</span>
-          <span class="trending-card-cta">Calculate</span>
-        </div>
-      </a>
+      <li class="trending-list__item">
+        <a href="/{{ t.category }}/{{ t.slug }}/" class="trending-list__link">
+            <span class="trending-list__rank">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>
+          <span class="trending-list__body">
+            <strong class="trending-list__title">{{ t.shortTitle }}{% if t.badge %} <span class="badge badge-hot">{{ t.badge }}</span>{% endif %}</strong>
+            <span class="trending-list__summary">{{ t.description | truncate(110) }}</span>
+          </span>
+          <span class="trending-list__meta">
+            <span class="trending-list__cat">{{ t.categoryLabel | upper }}</span>
+            <span class="trending-list__cta" aria-hidden="true">→</span>
+          </span>
+        </a>
+      </li>
       {% endif %}
     {% endfor %}
+  </ol>
+</section>
+
+{# ===== LONG-FORM SEO INTRO (after tools, before CTA) ===== #}
+<section class="editorial-container reveal" aria-labelledby="why-figuretools">
+  <span class="editorial-eyebrow">Why figuretools</span>
+  <h2 id="why-figuretools" class="editorial-heading" style="font-size: clamp(1.25rem, 1.6vw + 0.7rem, 1.75rem);">Calculators that take a position.</h2>
+  <div class="prose">
+    <p>Most online calculators give you a number. figuretools gives you a <strong>decision</strong>. Whether you're choosing between the new and old income-tax regime, comparing a home-loan prepayment against a mutual-fund SIP, or sanity-checking a salary offer, the answer you actually need is the recommendation that follows from the math — not the math itself.</p>
+    <p>Behind every tool is a verified formula sourced from primary references: the Income Tax Act, RBI circulars, EPFO rules, and ICMR clinical guidelines. Calculations run entirely in your browser, so the same arithmetic produces the same result whether you're online, offline, or installed as a Progressive Web App.</p>
   </div>
 </section>
 
-{# ===== METHODOLOGY ===== #}
-<section class="methodology reveal">
-  <h2>The figuretools Methodology</h2>
-  <p>At figuretools, we believe that utility tools should be as rigorous as a professional audit. Every calculator is reviewed to ensure the underlying formulas reflect current Indian financial regulations, health standards, and metric protocols.</p>
-  <div class="methodology-features">
-    <div class="methodology-feature">
-      <h4>Verified Equations</h4>
-      <p>We source our financial logic from the latest Income Tax Act, RBI guidelines, and EPFO rules — updated for FY 2025-26 and FY 2026-27.</p>
-    </div>
-    <div class="methodology-feature">
-      <h4>Privacy First</h4>
-      <p>Your data never leaves your browser. All calculations are performed client-side to ensure total privacy and zero data collection.</p>
-    </div>
-  </div>
+{# ===== METHODOLOGY (compact one-liner) ===== #}
+<section class="methodology methodology--compact reveal" aria-label="Our methodology">
+  <p>
+    <strong>Verified formulas.</strong> Sourced from the Income Tax Act, RBI &amp; EPFO. ·
+    <strong>Privacy-first.</strong> 100% client-side, your data never leaves your browser. ·
+    <strong>India-focused.</strong> FY 2025-26 &amp; FY 2026-27 ready.
+    <a href="/about/" class="methodology-link">How we build &rarr;</a>
+  </p>
 </section>
 
 {# ===== ALL TOOLS CTA ===== #}
@@ -119,6 +202,8 @@ permalink: /
   <p class="home-cta-text">Looking for something specific?</p>
   <a href="/tools/" class="btn btn-primary">Explore all {{ tools | length }} tools →</a>
 </section>
+
+<aside class="ad-slot" data-ad-size="leaderboard" aria-label="Sponsored content"></aside>
 
 {% endblock %}
 
@@ -131,6 +216,15 @@ permalink: /
   const dropdown = document.getElementById('homeSearchDropdown');
   const allTools = typeof FT_SEARCH_DATA !== 'undefined' ? FT_SEARCH_DATA : [];
   if(!input || !dropdown || !allTools.length) return;
+  var POPULAR_SLUGS = ['emi-calculator','income-tax-calculator','sip-calculator','bmi-calculator','gst-calculator','salary-calculator','age-calculator','percentage-calculator'];
+  function popularChipsHtml(){
+    var items = POPULAR_SLUGS.map(function(slug){
+      var t = allTools.find(function(x){ return x.slug === slug; });
+      if(!t) return '';
+      return '<a class="search-popular-chip" href="/' + t.category + '/' + t.slug + '/">' + (t.shortTitle || t.title) + '</a>';
+    }).join('');
+    return '<div class="search-popular"><div class="search-popular-label">Popular calculators</div><div class="search-popular-chips">' + items + '</div></div>';
+  }
 
   function showResults(){
     const q = input.value.trim().toLowerCase();
@@ -143,9 +237,13 @@ permalink: /
         t.shortTitle.toLowerCase().includes(q) ||
         kw.includes(q);
     }).slice(0, 8);
-    if(!matches.length){ dropdown.innerHTML = '<div class="search-item"><span>No results found</span></div>'; dropdown.classList.remove('hidden'); return; }
+    if(!matches.length){
+      dropdown.innerHTML = '<div class="search-item search-item-empty"><span>No tools match "' + (input.value.trim().replace(/[<>&"]/g,'')) + '". Try one of these:</span></div>' + popularChipsHtml();
+      dropdown.classList.remove('hidden');
+      return;
+    }
     dropdown.innerHTML = matches.map(t =>
-      '<a class="search-item" href="/' + t.category + '/' + t.slug + '/">' +
+      '<a class="search-item" role="option" href="/' + t.category + '/' + t.slug + '/">' +
       '<span><strong>' + t.shortTitle + '</strong><br><small>' + t.categoryLabel + '</small></span></a>'
     ).join('');
     dropdown.classList.remove('hidden');
@@ -158,6 +256,32 @@ permalink: /
   });
   document.addEventListener('click', function(e){
     if(!e.target.closest('.home-search')) dropdown.classList.add('hidden');
+  });
+})();
+/* PWA install prompt (homepage only) */
+(function(){
+  var btn = document.getElementById('ftInstallBtn');
+  if (!btn) return;
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+  if (localStorage.getItem('ft_install_dismissed') === '1') return;
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener('click', function(){
+    if (!deferred) { btn.hidden = true; return; }
+    deferred.prompt();
+    deferred.userChoice.finally(function(){
+      deferred = null;
+      btn.hidden = true;
+      try { localStorage.setItem('ft_install_dismissed', '1'); } catch(_) {}
+    });
+  });
+  window.addEventListener('appinstalled', function(){
+    btn.hidden = true;
+    try { localStorage.setItem('ft_install_dismissed', '1'); } catch(_) {}
   });
 })();
 </script>

@@ -1,8 +1,11 @@
 {
   "siteName": "figuretools.com",
   "siteUrl": "https://figuretools.com",
-  "siteDescription": "Free online calculators and tools for India — tax, EMI, SIP, GST, BMI and more. Fast, accurate, no sign-up.",
-  "siteTagline": "Fast, free tools for everyday calculations",
+  "siteDescription": "India's money decision tools — tax, EMI, SIP, GST and more. Opinionated answers, not just numbers. Free, no sign-up.",
+  "siteTagline": "Don't just calculate. Decide.",
   "author": "figuretools.com",
-  "siteImage": "/og-default.png"
+  "siteImage": "/og-default.png",
+  "adsenseApproved": false,
+  "adsenseVerifying": true,
+  "adsenseClient": "ca-pub-2931660375656047"
 }

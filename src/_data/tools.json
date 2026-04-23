@@ -53,13 +53,37 @@
     "defaults": {
       "value1": 25,
       "value2": 200
-    }
+    },
+    "nextTools": [
+      "discount-calculator",
+      "markup-calculator"
+    ]
   },
   {
     "id": "age-calculator",
     "title": "Age Calculator",
     "shortTitle": "Age",
     "slug": "age-calculator",
+    "interpretation": {
+      "title": "Common uses for exact age",
+      "tiers": [
+        {
+          "label": "Govt forms & exams",
+          "tone": "info",
+          "message": "Most exams use age as on a cut-off date (e.g., 1 Aug). Re-run with that date."
+        },
+        {
+          "label": "Visa & passport",
+          "tone": "info",
+          "message": "Children's passports follow age slabs (≤ 5, ≤ 18). Check the slab on the form."
+        },
+        {
+          "label": "Insurance",
+          "tone": "warn",
+          "message": "Insurers often use 'age nearer birthday' — premiums can jump within 6 months of next birthday."
+        }
+      ]
+    },
     "category": "utility",
     "categoryLabel": "Utility",
     "description": "Calculate your exact age in years, months, and days from your date of birth. Also shows your zodiac sign.",
@@ -98,7 +122,12 @@
       }
     ],
     "lastUpdated": "2026-03-30",
-    "ctaLabel": "Find My Age"
+    "ctaLabel": "Find My Age",
+    "nextTools": [
+      "age-in-days-calculator",
+      "date-difference-calculator",
+      "retirement-date-calculator"
+    ]
   },
   {
     "id": "discount-calculator",
@@ -156,13 +185,48 @@
     "defaults": {
       "originalPrice": 1000,
       "discountPercent": 20
-    }
+    },
+    "nextTools": [
+      "percentage-calculator",
+      "tip-calculator"
+    ]
   },
   {
     "id": "bmi-calculator",
     "title": "BMI Calculator (Indian Scale)",
     "shortTitle": "BMI",
     "slug": "bmi-calculator",
+    "interpretation": {
+      "title": "What does your BMI mean?",
+      "intro": "BMI is a quick screen, not a diagnosis. Body composition, age, and ethnicity all matter.",
+      "tiers": [
+        {
+          "label": "Underweight",
+          "range": "< 18.5",
+          "tone": "warn",
+          "message": "May indicate insufficient nutrition or an underlying condition. Consider a check-up."
+        },
+        {
+          "label": "Normal",
+          "range": "18.5 – 24.9",
+          "tone": "good",
+          "message": "Generally associated with lower health risk for most adults."
+        },
+        {
+          "label": "Overweight",
+          "range": "25 – 29.9",
+          "tone": "warn",
+          "message": "Increased risk of heart disease and diabetes. Small weight loss helps."
+        },
+        {
+          "label": "Obese",
+          "range": "≥ 30",
+          "tone": "danger",
+          "message": "Higher risk of chronic disease. Discuss a plan with a doctor."
+        }
+      ],
+      "note": "For South Asians, the WHO suggests lower thresholds (overweight ≥ 23, obese ≥ 27.5)."
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Calculate your Body Mass Index using Indian-population-adjusted cutoffs. WHO and Indian thresholds differ — this tool uses the correct ones for Indians.",
@@ -205,6 +269,10 @@
       {
         "q": "Why are Indian BMI cutoffs different from WHO?",
         "a": "Studies show that Indians develop obesity-related health risks at lower BMI thresholds compared to Western populations due to differences in body composition and fat distribution."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-30",
@@ -212,6 +280,29 @@
     "defaults": {
       "weight": 70,
       "heightCm": 170
+    },
+    "nextTools": [
+      "calorie-calculator",
+      "ideal-weight-calculator",
+      "body-fat-calculator"
+    ],
+    "disambiguation": {
+      "intro": "BMI, BMR, and body-fat measure different things — pick what you actually need.",
+      "thisOne": "A quick weight-for-height check that tells you which broad category you fall into. Uses Asian-Indian cutoffs.",
+      "alternatives": [
+        {
+          "slug": "bmr-calculator",
+          "use": "How many calories your body burns at rest. Better starting point for a diet plan."
+        },
+        {
+          "slug": "body-fat-calculator",
+          "use": "Estimates % body fat using waist / neck / hip — more useful than BMI for athletic builds."
+        },
+        {
+          "slug": "tdee-calculator",
+          "use": "BMR × activity level. Tells you the calories needed to maintain weight."
+        }
+      ]
     }
   },
   {
@@ -219,6 +310,30 @@
     "title": "EMI Calculator",
     "shortTitle": "EMI",
     "slug": "emi-calculator",
+    "interpretation": {
+      "title": "Is your EMI affordable?",
+      "intro": "A common rule: total EMIs (home + car + personal) should stay within 40 % of your take-home pay.",
+      "tiers": [
+        {
+          "label": "Comfortable",
+          "range": "EMI ≤ 30 % of income",
+          "tone": "good",
+          "message": "Healthy room for savings, emergencies, and other goals."
+        },
+        {
+          "label": "Stretched",
+          "range": "30 – 40 %",
+          "tone": "warn",
+          "message": "Manageable but leaves little buffer. Avoid stacking new loans."
+        },
+        {
+          "label": "Risky",
+          "range": "> 40 %",
+          "tone": "danger",
+          "message": "High default risk if income drops. Consider a longer tenure or smaller loan."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate your monthly EMI for home loan, car loan, or personal loan. See total interest paid and amortization schedule.",
@@ -270,6 +385,10 @@
       {
         "q": "Does prepayment reduce EMI or tenure?",
         "a": "You can choose either. Reducing tenure saves more on total interest, while reducing EMI lowers your monthly outflow. Most banks allow partial prepayment without charges on floating-rate loans."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-30",
@@ -278,6 +397,25 @@
       "principal": 1000000,
       "rate": 8.5,
       "tenure": 240
+    },
+    "nextTools": [
+      "home-loan-eligibility-calculator",
+      "loan-comparison-calculator",
+      "stamp-duty-calculator"
+    ],
+    "disambiguation": {
+      "intro": "Three loan calculators with overlapping inputs. Pick the one that matches your question.",
+      "thisOne": "You already know the loan amount, rate, and tenure — see your monthly EMI and total interest.",
+      "alternatives": [
+        {
+          "slug": "home-loan-eligibility-calculator",
+          "use": "Use this if you don’t yet know how much loan you qualify for. Enter income; get the max EMI / loan amount."
+        },
+        {
+          "slug": "loan-comparison-calculator",
+          "use": "Use this to compare two or more loan offers side-by-side (different rates, tenures, processing fees)."
+        }
+      ]
     }
   },
   {
@@ -285,6 +423,31 @@
     "title": "SIP Returns Calculator",
     "shortTitle": "SIP",
     "slug": "sip-calculator",
+    "interpretation": {
+      "title": "How to read your SIP projection",
+      "intro": "Returns are estimates based on the rate you entered. Equity SIPs typically average 10 – 12 % over 10+ years; debt funds 6 – 8 %.",
+      "tiers": [
+        {
+          "label": "Conservative",
+          "range": "6 – 8 % expected",
+          "tone": "info",
+          "message": "Reasonable for debt funds, hybrid funds, or short horizons (< 5 years)."
+        },
+        {
+          "label": "Balanced",
+          "range": "9 – 11 % expected",
+          "tone": "good",
+          "message": "Realistic long-term assumption for diversified equity SIPs."
+        },
+        {
+          "label": "Aggressive",
+          "range": "≥ 12 % expected",
+          "tone": "warn",
+          "message": "Possible but not guaranteed. Stress-test your plan with 8 % too."
+        }
+      ],
+      "note": "Past performance does not guarantee future returns. SIP value can fall in the short term."
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate mutual fund SIP returns with optional yearly step-up. See how your monthly investment grows over time.",
@@ -343,6 +506,10 @@
       {
         "q": "What is step-up SIP?",
         "a": "Step-up SIP means increasing your SIP amount by a fixed percentage every year — typically 10%. This aligns with salary growth and significantly boosts long-term returns through compounding."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-30",
@@ -351,6 +518,25 @@
       "monthlyInvestment": 5000,
       "expectedReturn": 12,
       "years": 10
+    },
+    "nextTools": [
+      "lumpsum-calculator",
+      "swp-calculator",
+      "inflation-calculator"
+    ],
+    "disambiguation": {
+      "intro": "SIP, lumpsum, and SWP work on the same wealth-growth math — pick by direction of cash flow.",
+      "thisOne": "Recurring monthly investment growing over time — see future value, returns, and invested amount.",
+      "alternatives": [
+        {
+          "slug": "lumpsum-calculator",
+          "use": "You’re investing a one-time amount, not monthly. See compounded future value."
+        },
+        {
+          "slug": "swp-calculator",
+          "use": "You already have a corpus and want to withdraw monthly. See how long it lasts."
+        }
+      ]
     }
   },
   {
@@ -358,6 +544,27 @@
     "title": "GST Calculator",
     "shortTitle": "GST",
     "slug": "gst-calculator",
+    "interpretation": {
+      "title": "GST: inclusive vs exclusive",
+      "intro": "Decide whether your price already contains GST or needs it added. Mistakes here are the #1 invoice error.",
+      "tiers": [
+        {
+          "label": "GST exclusive",
+          "tone": "info",
+          "message": "Add GST on top of your listed price. Used in B2B and most quotations."
+        },
+        {
+          "label": "GST inclusive",
+          "tone": "info",
+          "message": "GST is already inside the price. Used at retail / MRP. Reverse-calculate to find the base."
+        },
+        {
+          "label": "Watch the rate",
+          "tone": "warn",
+          "message": "5 % / 12 % / 18 % / 28 % apply by HSN code. Check before invoicing."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate GST-inclusive or GST-exclusive price. Supports all Indian GST rates — 5%, 12%, 18%, and 28%.",
@@ -410,6 +617,14 @@
       {
         "q": "What are the GST slab rates in India?",
         "a": "India has four GST slabs: 5% (essential goods), 12% (standard goods), 18% (most services and goods), and 28% (luxury and sin goods). Some items are GST-exempt (0%)."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-30",
@@ -417,13 +632,39 @@
     "defaults": {
       "amount": 10000,
       "gstRate": 18
-    }
+    },
+    "nextTools": [
+      "invoice-calculator",
+      "markup-calculator"
+    ]
   },
   {
     "id": "epf-calculator",
     "title": "EPF Maturity Calculator",
     "shortTitle": "EPF",
     "slug": "epf-calculator",
+    "interpretation": {
+      "title": "How your EPF actually grows",
+      "intro": "You contribute 12 % of basic. Your employer puts in 12 % too — but only 3.67 % goes to EPF; the rest funds EPS pension.",
+      "tiers": [
+        {
+          "label": "Your share",
+          "tone": "info",
+          "message": "12 % of basic + DA, fully credited to your EPF account."
+        },
+        {
+          "label": "Employer EPF",
+          "tone": "info",
+          "message": "3.67 % of basic + DA, credited to your EPF account."
+        },
+        {
+          "label": "Employer EPS",
+          "tone": "warn",
+          "message": "8.33 % of basic (capped at ₹15,000) goes to pension, not your EPF balance."
+        }
+      ],
+      "note": "EPF interest is tax-free if you stay employed for 5+ years before withdrawal."
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate your EPF maturity amount with year-wise compounding. Uses current EPF interest rate with employer contribution.",
@@ -476,6 +717,14 @@
       {
         "q": "What is the current EPF interest rate?",
         "a": "The EPF interest rate for FY 2025-26 is 8.25% per annum, as declared by the EPFO. Interest is compounded annually."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-30",
@@ -485,18 +734,49 @@
       "currentBalance": 100000,
       "yearsToRetirement": 20,
       "annualIncrement": 5
-    }
+    },
+    "nextTools": [
+      "ppf-calculator",
+      "nps-calculator",
+      "gratuity-calculator",
+      "income-tax-calculator"
+    ]
   },
   {
     "id": "income-tax-calculator",
     "title": "Income Tax Calculator",
     "shortTitle": "Income Tax",
     "slug": "income-tax-calculator",
+    "interpretation": {
+      "title": "Old vs new regime — which to pick?",
+      "intro": "The new regime has lower slabs but removes most deductions. The break-even depends on how much you actually claim.",
+      "tiers": [
+        {
+          "label": "Few deductions",
+          "range": "< ₹1.5 L claimed",
+          "tone": "good",
+          "message": "New regime usually wins. Simpler filing, lower rates."
+        },
+        {
+          "label": "Moderate",
+          "range": "₹1.5 L – ₹3 L claimed",
+          "tone": "info",
+          "message": "Close call — compute both. HRA + 80C + home loan interest can tip it."
+        },
+        {
+          "label": "Heavy deductions",
+          "range": "> ₹3 L claimed",
+          "tone": "warn",
+          "message": "Old regime often wins. Verify with the calculator before locking in."
+        }
+      ],
+      "note": "Salaried taxpayers can switch every year; business owners face restrictions."
+    },
     "category": "finance",
     "categoryLabel": "Finance",
-    "description": "Compare old vs new tax regime side by side. See taxable income, tax liability, and monthly in-hand salary under both regimes.",
-    "metaTitle": "Income Tax Calculator — Old vs New Regime | figuretools.com",
-    "metaDescription": "Free income tax calculator for India. Compare old vs new regime for FY 2025-26 and FY 2026-27, see exact tax liability, and find which regime saves more.",
+    "description": "Compare old vs new tax regime side by side and unlock personalised tax-saving moves with our built-in optimizer. India FY 2026-27.",
+    "metaTitle": "Income Tax Calculator + Optimizer (FY 2026-27) | figuretools.com",
+    "metaDescription": "Free income tax calculator and optimizer for India FY 2026-27 and FY 2025-26. Compare old vs new regime, see surcharge, cess, LTCG/STCG, and get ranked tax-saving suggestions before the 31 Mar deadline.",
     "formulaModule": "income-tax",
     "icon": "",
     "inputs": [
@@ -566,33 +846,113 @@
         "unit": "₹",
         "type": "number",
         "placeholder": "e.g. 50000"
+      },
+      {
+        "id": "homeLoanInterest",
+        "label": "Home Loan Interest (Section 24b)",
+        "unit": "₹",
+        "type": "number",
+        "placeholder": "e.g. 200000"
+      },
+      {
+        "id": "ltcg",
+        "label": "Long-term Capital Gains (equity)",
+        "unit": "₹",
+        "type": "number",
+        "placeholder": "e.g. 0"
+      },
+      {
+        "id": "stcg",
+        "label": "Short-term Capital Gains (equity)",
+        "unit": "₹",
+        "type": "number",
+        "placeholder": "e.g. 0"
       }
     ],
     "keywords": [
       "income tax",
       "tax calculator",
+      "tax optimizer",
       "old regime",
       "new regime",
-      "tax slab",
+      "tax slab fy 2026-27",
       "section 80c",
+      "section 80d",
+      "nps 80ccd",
       "tax saving"
     ],
     "subcategory": "Tax",
     "trending": true,
+    "badge": "Optimizer",
     "faqs": [
       {
         "q": "Which tax regime is better — old or new?",
-        "a": "It depends on your deductions. If your total deductions (80C, 80D, HRA, NPS) exceed ₹3.75 lakh, the old regime may save more. Otherwise, the new regime with its lower slab rates and ₹12.75 lakh zero-tax threshold (FY 2026-27) is usually better."
+        "a": "It depends on your deductions. If your total deductions (80C, 80D, HRA, NPS) exceed roughly ₹3.75 lakh, the old regime may save more. Otherwise, the new regime with its lower slab rates and ₹12.75 lakh zero-tax threshold (FY 2026-27, after standard deduction) is usually better."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
+      },
+      {
+        "q": "What does the optimizer suggest?",
+        "a": "After comparing both regimes, the optimizer ranks specific moves you can still make this financial year — switching regimes, topping up Section 80C, adding 80D health cover, NPS 80CCD(1B), or claiming HRA properly. Each card shows the rupee tax saved, additional outflow, and ROI."
+      },
+      {
+        "q": "How are surcharge and cess calculated?",
+        "a": "Surcharge applies on income above ₹50 lakh, ₹1 cr, ₹2 cr, and ₹5 cr (the last band only under the old regime). The new regime caps surcharge at 25%. Marginal relief is applied automatically when you cross a band by a small amount. Health and education cess of 4% is added to tax + surcharge."
+      },
+      {
+        "q": "Are LTCG and STCG handled separately?",
+        "a": "Yes. Long-term capital gains on equity (over the ₹1.25 lakh exemption) are taxed at 12.5%, and short-term gains on equity at 20% — both as per the post-23 Jul 2024 rules. The 87A rebate does not apply to special-rate gains."
+      },
+      {
+        "q": "Can I switch regimes every year?",
+        "a": "Salaried taxpayers without business income can switch every year by indicating their choice to the employer (and through the ITR). Taxpayers with business income are restricted — they can opt out of the new regime only once and re-enter once."
+      },
+      {
+        "q": "What is the deadline for these tax-saving moves?",
+        "a": "Most Section 80C and 80D investments must be completed by 31 March of the financial year. Health insurance premiums, ELSS, PPF top-ups, NPS contributions, and tuition fees count if paid (and credited) by that date."
       }
     ],
-    "lastUpdated": "2026-03-30",
-    "ctaLabel": "Estimate Tax"
+    "lastUpdated": "2026-06-10",
+    "ctaLabel": "Estimate & Optimize",
+    "nextTools": [
+      "hra-calculator",
+      "salary-calculator",
+      "tds-calculator"
+    ]
   },
   {
     "id": "hra-calculator",
     "title": "HRA Exemption Calculator",
     "shortTitle": "HRA",
     "slug": "hra-calculator",
+    "interpretation": {
+      "title": "How HRA exemption works",
+      "intro": "Your exempt HRA is the lowest of three values. Optimising rent and salary structure can move the number.",
+      "tiers": [
+        {
+          "label": "Actual HRA received",
+          "tone": "info",
+          "message": "The HRA component listed in your salary slip."
+        },
+        {
+          "label": "Rent paid − 10 % of basic salary",
+          "tone": "info",
+          "message": "Rewards higher rent relative to your basic pay."
+        },
+        {
+          "label": "50 % (metro) or 40 % (non-metro) of basic",
+          "tone": "info",
+          "message": "Metros: Mumbai, Delhi, Kolkata, Chennai. Bengaluru, Hyderabad, Pune count as non-metro for HRA."
+        }
+      ],
+      "note": "HRA exemption applies only under the old tax regime. The new regime does not allow it."
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate your HRA tax exemption using the min-of-three rule. Supports metro and non-metro cities.",
@@ -662,12 +1022,17 @@
       "basicAnnual": 600000,
       "hraReceived": 240000,
       "rentPaid": 180000
-    }
+    },
+    "nextTools": [
+      "income-tax-calculator",
+      "salary-calculator",
+      "epf-calculator"
+    ]
   },
   {
     "id": "salary-calculator",
-    "title": "Salary Slip Breakdown",
-    "shortTitle": "Salary Slip",
+    "title": "Salary Calculator",
+    "shortTitle": "Salary",
     "slug": "salary-calculator",
     "category": "finance",
     "categoryLabel": "Finance",
@@ -723,19 +1088,57 @@
       {
         "q": "What is the difference between CTC and in-hand salary?",
         "a": "CTC (Cost to Company) includes all components — basic, HRA, PF employer share, gratuity, bonuses. In-hand salary is what you actually receive after deducting PF employee share, professional tax, and income tax."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-30",
     "ctaLabel": "Break Down Salary",
     "defaults": {
       "annualCTC": 1200000
-    }
+    },
+    "nextTools": [
+      "income-tax-calculator",
+      "hra-calculator",
+      "epf-calculator"
+    ]
   },
   {
     "id": "fd-calculator",
     "title": "FD Calculator",
     "shortTitle": "FD",
     "slug": "fd-calculator",
+    "interpretation": {
+      "title": "Is an FD the right choice?",
+      "intro": "FDs give certainty but typically trail inflation after tax. Use them for short goals or stability.",
+      "tiers": [
+        {
+          "label": "Best for",
+          "range": "Goals < 3 years",
+          "tone": "good",
+          "message": "Emergency fund, planned spends, capital protection."
+        },
+        {
+          "label": "Mixed",
+          "range": "3 – 5 years",
+          "tone": "info",
+          "message": "Compare with debt mutual funds; tax treatment differs."
+        },
+        {
+          "label": "Avoid",
+          "range": "> 5 years",
+          "tone": "warn",
+          "message": "Real returns often turn negative after inflation and tax. Consider equity SIPs."
+        }
+      ],
+      "note": "FD interest is taxed at your slab rate. Senior citizens get an extra 0.25 – 0.50 % on most banks."
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate fixed deposit maturity amount and interest earned. Supports quarterly, monthly, and yearly compounding.",
@@ -762,6 +1165,10 @@
       {
         "q": "Is FD interest taxable?",
         "a": "Yes. FD interest is fully taxable under 'Income from Other Sources'. Banks deduct TDS at 10% if annual interest exceeds ₹40,000 (₹50,000 for senior citizens)."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -770,7 +1177,12 @@
       "principal": 100000,
       "rate": 7,
       "tenure": 12
-    }
+    },
+    "nextTools": [
+      "rd-calculator",
+      "compound-interest-calculator",
+      "sip-calculator"
+    ]
   },
   {
     "id": "rd-calculator",
@@ -798,6 +1210,14 @@
       {
         "q": "How is RD maturity calculated?",
         "a": "RD maturity is calculated using quarterly compounding on each monthly installment. Each deposit earns interest for its remaining tenure."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -813,6 +1233,28 @@
     "title": "PPF Calculator",
     "shortTitle": "PPF",
     "slug": "ppf-calculator",
+    "interpretation": {
+      "title": "PPF strengths and limits",
+      "intro": "PPF is a 15-year, EEE (exempt-exempt-exempt) product backed by the government.",
+      "tiers": [
+        {
+          "label": "Best for",
+          "tone": "good",
+          "message": "Tax-free retirement corpus, sovereign safety, fixed returns."
+        },
+        {
+          "label": "Limit",
+          "tone": "info",
+          "message": "₹1.5 L per financial year per person. Open one in spouse / child name to scale."
+        },
+        {
+          "label": "Watch out for",
+          "tone": "warn",
+          "message": "Lock-in of 15 years. Partial withdrawals only after year 7. Returns lag long-term equity."
+        }
+      ],
+      "note": "Deposit before 5th of each month to earn interest for that month."
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate Public Provident Fund maturity with 15-year lock-in, extensions, and yearly compounding at current PPF rate.",
@@ -839,6 +1281,10 @@
       {
         "q": "Is PPF tax-free?",
         "a": "Yes, PPF enjoys EEE (Exempt-Exempt-Exempt) status — deposits up to ₹1.5 lakh qualify for 80C deduction, interest earned is tax-free, and maturity amount is tax-free."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -847,7 +1293,13 @@
       "yearlyDeposit": 150000,
       "rate": 7.1,
       "tenure": 15
-    }
+    },
+    "nextTools": [
+      "epf-calculator",
+      "nps-calculator",
+      "sip-calculator",
+      "income-tax-calculator"
+    ]
   },
   {
     "id": "nps-calculator",
@@ -877,6 +1329,14 @@
       {
         "q": "What is the minimum annuity in NPS?",
         "a": "At retirement, you must invest at least 40% of your NPS corpus in an annuity plan from an insurance company. The remaining 60% can be withdrawn tax-free."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -918,6 +1378,10 @@
       {
         "q": "Is gratuity taxable?",
         "a": "Gratuity up to ₹20 lakh is tax-exempt under the Payment of Gratuity Act for employees covered under the Act."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -955,6 +1419,14 @@
       {
         "q": "What is the TDS rate if PAN is not available?",
         "a": "If the payee does not furnish PAN, TDS is deducted at 20% or the applicable rate, whichever is higher, as per Section 206AA."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -989,6 +1461,14 @@
       {
         "q": "What is the formula for simple interest?",
         "a": "Simple Interest = (P × R × T) / 100, where P is the principal amount, R is the annual interest rate, and T is the time in years."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -997,6 +1477,20 @@
       "principal": 100000,
       "rate": 8,
       "time": 5
+    },
+    "nextTools": [
+      "compound-interest-calculator",
+      "fd-calculator"
+    ],
+    "disambiguation": {
+      "intro": "Simple vs compound interest produce very different results over time. Pick the one your account / loan actually uses.",
+      "thisOne": "Interest is charged only on the original principal each period. Used for some short-term loans and KVP-style products.",
+      "alternatives": [
+        {
+          "slug": "compound-interest-calculator",
+          "use": "Interest earns interest. Use for FDs, mutual funds, savings accounts, and most long-term products."
+        }
+      ]
     }
   },
   {
@@ -1025,6 +1519,14 @@
       {
         "q": "What is the compound interest formula?",
         "a": "A = P × (1 + r/n)^(n×t), where P is principal, r is annual rate, n is compounding frequency per year, and t is time in years. CI = A − P."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1033,13 +1535,42 @@
       "principal": 100000,
       "rate": 8,
       "time": 5
-    }
+    },
+    "nextTools": [
+      "simple-interest-calculator",
+      "cagr-calculator",
+      "sip-calculator"
+    ]
   },
   {
     "id": "cagr-calculator",
     "title": "CAGR Calculator",
     "shortTitle": "CAGR",
     "slug": "cagr-calculator",
+    "interpretation": {
+      "title": "What CAGR really tells you",
+      "intro": "CAGR is the smoothed annual rate that turns your start value into the end value. Real markets are bumpier.",
+      "tiers": [
+        {
+          "label": "Below savings rate",
+          "range": "< 6 %",
+          "tone": "warn",
+          "message": "Likely beaten by an FD on a risk-adjusted basis."
+        },
+        {
+          "label": "Inflation-beating",
+          "range": "6 – 12 %",
+          "tone": "good",
+          "message": "Healthy long-term return for diversified equity portfolios."
+        },
+        {
+          "label": "Exceptional",
+          "range": "> 15 %",
+          "tone": "info",
+          "message": "Hard to sustain. Check if the period was unusually bullish."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate Compound Annual Growth Rate to measure investment performance over a period.",
@@ -1061,6 +1592,14 @@
       {
         "q": "What is CAGR?",
         "a": "CAGR (Compound Annual Growth Rate) is the annualized average rate of return of an investment over a specified time period. It smooths out volatility to give a single growth rate."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1069,7 +1608,12 @@
       "beginValue": 100000,
       "endValue": 200000,
       "years": 5
-    }
+    },
+    "nextTools": [
+      "compound-interest-calculator",
+      "sip-calculator",
+      "inflation-calculator"
+    ]
   },
   {
     "id": "inflation-calculator",
@@ -1097,6 +1641,14 @@
       {
         "q": "What is India's average inflation rate?",
         "a": "India's average CPI inflation has been around 5–6% over the last decade. The RBI targets 4% with a ±2% band."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1133,6 +1685,14 @@
       {
         "q": "What is SWP?",
         "a": "SWP (Systematic Withdrawal Plan) allows you to withdraw a fixed amount from your mutual fund at regular intervals while the remaining corpus continues to earn returns."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1170,6 +1730,14 @@
       {
         "q": "Is lumpsum better than SIP?",
         "a": "It depends on market conditions. Lumpsum works better in consistently rising markets, while SIP benefits from rupee cost averaging in volatile markets. Both have their place in a portfolio."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1178,6 +1746,20 @@
       "investment": 100000,
       "expectedReturn": 12,
       "years": 5
+    },
+    "disambiguation": {
+      "intro": "Three investment-growth tools — pick by cash-flow direction.",
+      "thisOne": "You’re investing a one-time amount today. See future value, returns, and CAGR.",
+      "alternatives": [
+        {
+          "slug": "sip-calculator",
+          "use": "You’re investing the same amount every month, not all at once."
+        },
+        {
+          "slug": "swp-calculator",
+          "use": "You already have the corpus and want to withdraw monthly."
+        }
+      ]
     }
   },
   {
@@ -1206,6 +1788,14 @@
       {
         "q": "What should I compare when choosing a loan?",
         "a": "Compare the interest rate, EMI amount, total interest payable, processing fees, and prepayment charges. A lower interest rate doesn't always mean the cheapest loan if fees are high."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1217,6 +1807,24 @@
       "principalB": 1000000,
       "rateB": 9,
       "tenureB": 180
+    },
+    "nextTools": [
+      "emi-calculator",
+      "home-loan-eligibility-calculator"
+    ],
+    "disambiguation": {
+      "intro": "Three loan tools — pick the one that matches your stage.",
+      "thisOne": "Compare two loan offers side-by-side: total interest, EMI, processing fees, and lifetime cost.",
+      "alternatives": [
+        {
+          "slug": "emi-calculator",
+          "use": "For a single loan — get EMI, interest, and amortisation breakdown."
+        },
+        {
+          "slug": "home-loan-eligibility-calculator",
+          "use": "If you don’t yet know how much you can borrow."
+        }
+      ]
     }
   },
   {
@@ -1246,19 +1854,56 @@
       {
         "q": "What is stamp duty?",
         "a": "Stamp duty is a tax levied by state governments on property transactions. It is payable at the time of property registration and varies by state, property value, and buyer gender."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Calculate Duty",
     "defaults": {
       "propertyValue": 5000000
-    }
+    },
+    "nextTools": [
+      "emi-calculator",
+      "home-loan-eligibility-calculator"
+    ]
   },
   {
     "id": "home-loan-eligibility-calculator",
     "title": "Home Loan Eligibility Calculator",
     "shortTitle": "Home Loan Eligibility",
     "slug": "home-loan-eligibility-calculator",
+    "interpretation": {
+      "title": "What banks actually look at",
+      "intro": "Banks cap your EMI at roughly 40 – 60 % of net monthly income, depending on salary and existing debt.",
+      "tiers": [
+        {
+          "label": "Strong eligibility",
+          "range": "FOIR < 40 %",
+          "tone": "good",
+          "message": "Likely to clear with most lenders at the best rates."
+        },
+        {
+          "label": "Borderline",
+          "range": "FOIR 40 – 50 %",
+          "tone": "warn",
+          "message": "Approval possible but you may face a higher rate or smaller sanction."
+        },
+        {
+          "label": "Difficult",
+          "range": "FOIR > 50 %",
+          "tone": "danger",
+          "message": "Pre-pay other loans or add a co-applicant to improve odds."
+        }
+      ],
+      "note": "FOIR = Fixed Obligation to Income Ratio. Credit score, employment type, and property location also matter."
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Check your home loan eligibility based on salary, existing EMIs, and interest rate. Find the maximum loan you qualify for.",
@@ -1281,6 +1926,14 @@
       {
         "q": "How is home loan eligibility calculated?",
         "a": "Banks typically allow a maximum FOIR (Fixed Obligation to Income Ratio) of 50-60%. Your eligible EMI = Net salary × 50% − existing EMIs. The loan amount is then reverse-calculated from this EMI."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1290,6 +1943,24 @@
       "existingEMIs": 5000,
       "rate": 8.5,
       "tenure": 240
+    },
+    "nextTools": [
+      "emi-calculator",
+      "stamp-duty-calculator"
+    ],
+    "disambiguation": {
+      "intro": "Eligibility, EMI, and loan-comparison tools answer related but different questions.",
+      "thisOne": "Find out the maximum home-loan amount and EMI a bank is likely to offer based on your income and existing obligations.",
+      "alternatives": [
+        {
+          "slug": "emi-calculator",
+          "use": "Use this once you know the loan amount you want — see EMI, interest, and amortisation."
+        },
+        {
+          "slug": "loan-comparison-calculator",
+          "use": "Use this to compare offers from different lenders side-by-side."
+        }
+      ]
     }
   },
   {
@@ -1318,6 +1989,14 @@
       {
         "q": "What is the retirement age for central government employees?",
         "a": "The retirement age for central government employees in India is 60 years. For some positions like judiciary and UPSC members, it is 62 or 65 years."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1351,6 +2030,14 @@
       {
         "q": "What is the formula to convert Celsius to Fahrenheit?",
         "a": "°F = (°C × 9/5) + 32. For example, 37°C = 98.6°F (normal body temperature)."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1387,6 +2074,14 @@
       {
         "q": "How many feet in a gaj?",
         "a": "1 gaj (yard) = 3 feet = 0.9144 metres. Gaj is commonly used in North Indian real estate."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1424,6 +2119,14 @@
       {
         "q": "How many grams in a tola?",
         "a": "1 tola = 11.6638 grams. Tola is the traditional Indian unit for measuring gold weight, still widely used by jewellers."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1463,6 +2166,14 @@
       {
         "q": "How many sq ft in a bigha?",
         "a": "It varies by state — 1 bigha = 27,000 sq ft in Rajasthan, 14,400 sq ft in UP, and 6,772 sq ft in some regions. This converter uses the standard definition."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1513,7 +2224,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "volValue": 1
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "speed-converter",
@@ -1557,7 +2269,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "speedValue": 100
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "data-storage-converter",
@@ -1587,13 +2300,22 @@
       {
         "q": "Why is my 256 GB drive showing less space?",
         "a": "Storage manufacturers use decimal (1 GB = 1,000,000,000 bytes) while your OS uses binary (1 GB = 1,073,741,824 bytes). So 256 GB advertised ≈ 238 GiB usable."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Convert",
     "defaults": {
       "dataValue": 1
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "number-system-converter",
@@ -1637,7 +2359,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "numValue": 255
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "angle-converter",
@@ -1680,7 +2403,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "angleValue": 180
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "energy-converter",
@@ -1724,7 +2448,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "energyValue": 1000
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "bmr-calculator",
@@ -1756,6 +2481,10 @@
       {
         "q": "How is BMR different from TDEE?",
         "a": "BMR only accounts for calories burned at rest, while TDEE (Total Daily Energy Expenditure) includes BMR plus calories burned through physical activity and digestion."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1764,7 +2493,11 @@
       "age": 30,
       "weight": 70,
       "height": 170
-    }
+    },
+    "nextTools": [
+      "tdee-calculator",
+      "calorie-calculator"
+    ]
   },
   {
     "id": "tdee-calculator",
@@ -1796,6 +2529,10 @@
       {
         "q": "How do I use TDEE for weight loss?",
         "a": "To lose weight, eat 300-500 calories below your TDEE. To gain weight, eat 300-500 above. A deficit of 500 cal/day leads to about 0.45 kg weight loss per week."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1804,7 +2541,12 @@
       "age": 30,
       "weight": 70,
       "height": 170
-    }
+    },
+    "nextTools": [
+      "calorie-calculator",
+      "macro-calculator",
+      "protein-intake-calculator"
+    ]
   },
   {
     "id": "body-fat-calculator",
@@ -1836,6 +2578,10 @@
       {
         "q": "What is a healthy body fat percentage?",
         "a": "For men: 10-20% is considered healthy (athletes 6-13%). For women: 18-28% is healthy (athletes 14-20%). These ranges vary by age and fitness goals."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1877,6 +2623,10 @@
       {
         "q": "Does height affect ideal weight?",
         "a": "Yes. Ideal weight formulas use height as the primary input. Taller people naturally have a higher ideal weight range."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1890,6 +2640,30 @@
     "title": "Calorie Calculator",
     "shortTitle": "Calorie",
     "slug": "calorie-calculator",
+    "interpretation": {
+      "title": "How to use your calorie target",
+      "intro": "This is a starting estimate. Adjust by ±100 kcal after 2 – 3 weeks based on actual weight change.",
+      "tiers": [
+        {
+          "label": "Cut for fat loss",
+          "range": "−500 kcal/day",
+          "tone": "info",
+          "message": "Roughly 0.5 kg loss per week. Don't go below 1,200 (women) / 1,500 (men)."
+        },
+        {
+          "label": "Maintenance",
+          "range": "= TDEE",
+          "tone": "good",
+          "message": "Eat at this level to hold your current weight."
+        },
+        {
+          "label": "Surplus for muscle",
+          "range": "+250 to +500 kcal/day",
+          "tone": "info",
+          "message": "Pair with resistance training. Expect ~0.25 – 0.5 kg gain per week."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Calculate daily calorie intake based on your goal — lose weight, maintain, or gain muscle. Uses Mifflin-St Jeor equation with activity multiplier.",
@@ -1915,6 +2689,10 @@
       {
         "q": "Are all calories equal?",
         "a": "While total calories determine weight change, the source matters for health. Prioritise protein (1.6-2.2 g/kg), adequate fibre, and micronutrient-rich foods over empty calories."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1923,7 +2701,12 @@
       "age": 30,
       "weight": 70,
       "height": 170
-    }
+    },
+    "nextTools": [
+      "macro-calculator",
+      "protein-intake-calculator",
+      "tdee-calculator"
+    ]
   },
   {
     "id": "protein-intake-calculator",
@@ -1955,6 +2738,10 @@
       {
         "q": "Can I get enough protein from vegetarian food?",
         "a": "Yes. Indian vegetarian sources include paneer (18g/100g), dal (7-9g/100g cooked), soy chunks (52g/100g), chickpeas (19g/100g), and peanuts (26g/100g). Combining cereals with pulses gives complete protein."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -1993,6 +2780,10 @@
       {
         "q": "Does tea or coffee count towards water intake?",
         "a": "Yes, beverages like tea and coffee contribute to hydration. However, plain water is ideal. Caffeinated drinks have mild diuretic effects, so count them at about 80% of their volume."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2032,6 +2823,10 @@
       {
         "q": "What zone should I train in to burn fat?",
         "a": "Zone 2 (60-70% HRR) is the fat-burning zone where the highest percentage of calories comes from fat. However, higher-intensity zones burn more total calories. A mix of zones is ideal for overall fitness."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2073,6 +2868,10 @@
       {
         "q": "How accurate is the due date?",
         "a": "Only about 4-5% of babies are born on their exact due date. Most deliveries occur within 2 weeks before or after the EDD. The due date is an estimate, not a guarantee."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2109,6 +2908,10 @@
       {
         "q": "How do I count macros?",
         "a": "1 gram of protein = 4 calories, 1 gram of carbs = 4 calories, 1 gram of fat = 9 calories. Track your food intake and compare against your daily macro targets."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2148,6 +2951,10 @@
       {
         "q": "How do I calculate pace from time and distance?",
         "a": "Pace = Total Time ÷ Distance. For example, running 10 km in 50 minutes gives a pace of 5:00 min/km or speed of 12 km/h."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2186,6 +2993,14 @@
       {
         "q": "What is the difference between mean, median, and mode?",
         "a": "Mean is the sum divided by count. Median is the middle value when sorted. Mode is the most frequent value. For symmetric data they are similar; for skewed data they can differ significantly."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2218,6 +3033,14 @@
       {
         "q": "What is the Rule of Three?",
         "a": "The Rule of Three is a method to find an unknown value when three values are known and related proportionally. If A:B = C:X, then X = (B × C) / A."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2226,7 +3049,8 @@
       "valA": 2,
       "valB": 4,
       "valC": 6
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "gcd-lcm-calculator",
@@ -2255,13 +3079,22 @@
       {
         "q": "What is GCD used for?",
         "a": "GCD (Greatest Common Divisor) is used to simplify fractions, find common factors, and solve problems in number theory. Also called HCF (Highest Common Factor) in Indian syllabuses."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Find GCD & LCM",
     "defaults": {
       "numbers": "12, 18, 24"
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "fraction-calculator",
@@ -2289,6 +3122,14 @@
       {
         "q": "How do I add fractions with different denominators?",
         "a": "Find the LCM of the denominators, convert each fraction to an equivalent fraction with that denominator, then add the numerators. For example: 1/3 + 1/4 = 4/12 + 3/12 = 7/12."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2370,10 +3211,19 @@
       {
         "q": "What is the difference between population and sample standard deviation?",
         "a": "Population SD divides by N (when you have all data points). Sample SD divides by N-1 (Bessel's correction) when you have a subset. Use sample SD for most real-world data analysis."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate SD"
+    "ctaLabel": "Calculate SD",
+    "deemphasize": true
   },
   {
     "id": "permutation-combination-calculator",
@@ -2403,6 +3253,14 @@
       {
         "q": "What is the difference between permutation and combination?",
         "a": "Permutation (nPr) counts arrangements where order matters. Combination (nCr) counts selections where order does not matter. For example, choosing 3 from 5: nPr = 60 (arrangements), nCr = 10 (groups)."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2410,7 +3268,8 @@
     "defaults": {
       "nVal": 10,
       "rVal": 3
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "ratio-calculator",
@@ -2483,13 +3342,22 @@
       {
         "q": "What is the Indian numbering system?",
         "a": "India uses lakh (1,00,000) and crore (1,00,00,000) instead of million and billion. The comma placement is also different: 1,00,00,000 (one crore) vs 10,000,000 (ten million)."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Convert to Words",
     "defaults": {
       "number": 123456
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "scientific-calculator",
@@ -2530,7 +3398,8 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate"
+    "ctaLabel": "Calculate",
+    "deemphasize": true
   },
   {
     "id": "matrix-calculator",
@@ -2559,10 +3428,19 @@
       {
         "q": "When can two matrices be multiplied?",
         "a": "Matrix A (m×n) can be multiplied by Matrix B (p×q) only when n = p (columns of A equals rows of B). The result has dimensions m×q."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate"
+    "ctaLabel": "Calculate",
+    "deemphasize": true
   },
   {
     "id": "probability-calculator",
@@ -2591,6 +3469,14 @@
       {
         "q": "What is the probability formula?",
         "a": "Probability = Favourable Outcomes ÷ Total Outcomes. The value ranges from 0 (impossible) to 1 (certain). Multiply by 100 to express as a percentage."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2598,13 +3484,38 @@
     "defaults": {
       "favorable": 3,
       "total": 10
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "profit-margin-calculator",
     "title": "Profit Margin Calculator",
     "shortTitle": "Profit Margin",
     "slug": "profit-margin-calculator",
+    "interpretation": {
+      "title": "Healthy margin benchmarks",
+      "intro": "Margins vary wildly by industry. Compare against your sector, not a generic average.",
+      "tiers": [
+        {
+          "label": "Thin",
+          "range": "< 5 %",
+          "tone": "warn",
+          "message": "Common in retail, distribution. Volume is everything; small cost shocks hurt."
+        },
+        {
+          "label": "Healthy",
+          "range": "10 – 20 %",
+          "tone": "good",
+          "message": "Typical for services, manufacturing with brand power."
+        },
+        {
+          "label": "Strong",
+          "range": "> 25 %",
+          "tone": "info",
+          "message": "Software, IP-led businesses. Watch for new entrants compressing it."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate gross profit margin, net profit margin, and markup from cost and revenue. See profit amount and margin percentage.",
@@ -2631,6 +3542,10 @@
       {
         "q": "What is a good profit margin?",
         "a": "It varies by industry. Retail: 2-5% net margin. Software: 15-25%. Manufacturing: 5-10%. A gross margin above 50% is generally considered healthy for most businesses."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2638,7 +3553,12 @@
     "defaults": {
       "costPrice": 500,
       "revenue": 800
-    }
+    },
+    "nextTools": [
+      "markup-calculator",
+      "operating-margin-calculator",
+      "break-even-calculator"
+    ]
   },
   {
     "id": "break-even-calculator",
@@ -2671,6 +3591,10 @@
       {
         "q": "How do I calculate break-even?",
         "a": "Break-Even Units = Fixed Costs ÷ (Selling Price per Unit − Variable Cost per Unit). The denominator is called the contribution margin per unit."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2679,7 +3603,12 @@
       "fixedCosts": 100000,
       "variableCost": 30,
       "sellingPrice": 50
-    }
+    },
+    "nextTools": [
+      "profit-margin-calculator",
+      "roi-calculator",
+      "working-capital-calculator"
+    ]
   },
   {
     "id": "roi-calculator",
@@ -2707,6 +3636,14 @@
       {
         "q": "How is ROI calculated?",
         "a": "ROI = (Final Value − Initial Investment) / Initial Investment × 100. For example, investing ₹1,00,000 and getting back ₹1,50,000 gives an ROI of 50%."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2715,7 +3652,11 @@
       "initialInvestment": 100000,
       "finalValue": 150000,
       "timePeriod": 2
-    }
+    },
+    "nextTools": [
+      "payback-period-calculator",
+      "break-even-calculator"
+    ]
   },
   {
     "id": "markup-calculator",
@@ -2744,6 +3685,14 @@
       {
         "q": "How do I convert markup to margin?",
         "a": "Margin = Markup / (1 + Markup). For example, a 100% markup gives a 50% margin. A 50% markup gives a 33.3% margin."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2751,7 +3700,11 @@
     "defaults": {
       "costPrice": 500,
       "sellingPrice": 800
-    }
+    },
+    "nextTools": [
+      "profit-margin-calculator",
+      "cost-per-unit-calculator"
+    ]
   },
   {
     "id": "depreciation-calculator",
@@ -2785,6 +3738,10 @@
       {
         "q": "Which method is used for Indian income tax?",
         "a": "The Indian Income Tax Act allows WDV method for most assets. Companies Act allows both SLM and WDV. WDV rates range from 5% to 40% depending on the asset category."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2821,6 +3778,14 @@
       {
         "q": "What is a good payback period?",
         "a": "Generally, shorter is better. Most businesses prefer a payback period of 3-5 years. For small investments, 1-2 years may be expected. It depends on the industry and risk tolerance."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2857,6 +3822,14 @@
       {
         "q": "What is a healthy current ratio?",
         "a": "A current ratio between 1.5 and 3.0 is generally considered healthy. Below 1.0 means liabilities exceed assets (liquidity risk). Above 3.0 may indicate inefficient use of assets."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2897,6 +3870,14 @@
       {
         "q": "How is GST calculated on an invoice?",
         "a": "GST is calculated on the taxable amount (subtotal after discount). For intra-state sales, GST is split equally as CGST and SGST. For inter-state sales, the full rate applies as IGST."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2934,6 +3915,14 @@
       {
         "q": "How is cost per unit calculated?",
         "a": "Cost per Unit = (Total Fixed Costs + Total Variable Costs) ÷ Number of Units Produced. As production increases, the fixed cost per unit decreases, lowering the total cost per unit."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -2972,6 +3961,14 @@
       {
         "q": "How is profit split by capital ratio?",
         "a": "Each partner's share = (Partner's Capital ÷ Total Capital) × Total Profit. For example, if A invested ₹60,000 and B invested ₹40,000, A gets 60% and B gets 40% of the profit."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3009,6 +4006,14 @@
       {
         "q": "How does tiered commission work?",
         "a": "Tiered commission applies different rates at different sales levels. For example: 5% on the first ₹1 lakh, 8% on ₹1-3 lakh, 12% above ₹3 lakh. Only the amount in each tier is charged at that tier's rate."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3044,6 +4049,14 @@
       {
         "q": "What is operating margin?",
         "a": "Operating Margin = Operating Income ÷ Revenue × 100. It shows what percentage of revenue remains after covering operating expenses (before interest and taxes). Higher is better."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3060,6 +4073,28 @@
     "title": "CGPA to Percentage Calculator",
     "shortTitle": "CGPA→%",
     "slug": "cgpa-to-percentage-calculator",
+    "interpretation": {
+      "title": "Which conversion formula to use",
+      "intro": "There is no single national formula. Use the one your university officially accepts.",
+      "tiers": [
+        {
+          "label": "CBSE (10th)",
+          "tone": "info",
+          "message": "Percentage = CGPA × 9.5"
+        },
+        {
+          "label": "VTU / Mumbai Univ",
+          "tone": "info",
+          "message": "Percentage = (CGPA − 0.75) × 10"
+        },
+        {
+          "label": "Anna Univ",
+          "tone": "info",
+          "message": "Percentage = (CGPA − 0.5) × 10"
+        }
+      ],
+      "note": "Always carry a screenshot of the rule from your university website when applying for jobs or higher studies."
+    },
     "category": "education",
     "categoryLabel": "Education",
     "description": "Convert CGPA to percentage for CBSE, VTU, Anna University, Mumbai University, and other Indian boards. Supports multiple conversion formulas.",
@@ -3086,12 +4121,35 @@
       {
         "q": "Is the conversion formula the same for all universities?",
         "a": "No. CBSE uses ×9.5, VTU uses ×10 − 7.5, Anna University uses ×10, and Mumbai University uses ×8.8. Always check your specific institution's formula."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Convert to Percentage",
     "defaults": {
       "cgpa": 8.5
+    },
+    "nextTools": [
+      "percentage-to-cgpa-calculator",
+      "gpa-calculator",
+      "aggregate-calculator"
+    ],
+    "disambiguation": {
+      "intro": "CGPA-related tools convert in opposite directions or compute different things.",
+      "thisOne": "Convert a 10-point CGPA into a percentage using the UGC formula (CGPA × 9.5).",
+      "alternatives": [
+        {
+          "slug": "percentage-to-cgpa-calculator",
+          "use": "You have a percentage and want the equivalent CGPA."
+        },
+        {
+          "slug": "gpa-calculator",
+          "use": "Compute GPA from individual subject grades and credits."
+        }
+      ]
     }
   },
   {
@@ -3120,13 +4178,26 @@
       {
         "q": "How to convert percentage to CGPA for CBSE?",
         "a": "Divide your percentage by 9.5. For example, 85% ÷ 9.5 = 8.95 CGPA. This is the reverse of the CBSE CGPA-to-percentage formula."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Convert to CGPA",
     "defaults": {
       "percentage": 85
-    }
+    },
+    "nextTools": [
+      "cgpa-to-percentage-calculator",
+      "gpa-calculator"
+    ],
+    "deemphasize": true
   },
   {
     "id": "gpa-calculator",
@@ -3155,10 +4226,22 @@
       {
         "q": "How is GPA calculated?",
         "a": "GPA = Sum of (Grade Points × Credit Hours) ÷ Total Credit Hours. For example, if you have 3 subjects with grades A (4.0), B (3.0), C (2.0) and credits 4, 3, 3 respectively: GPA = (4×4 + 3×3 + 2×3) ÷ (4+3+3) = 3.1."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate GPA"
+    "ctaLabel": "Calculate GPA",
+    "nextTools": [
+      "cgpa-to-percentage-calculator",
+      "grade-calculator"
+    ]
   },
   {
     "id": "grade-calculator",
@@ -3187,10 +4270,19 @@
       {
         "q": "How does weighted grading work?",
         "a": "Each category (assignments, exams, projects) has a weight (e.g., 30%, 50%, 20%). Your grade = Σ(category average × category weight). Weights must total 100%."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate Grade"
+    "ctaLabel": "Calculate Grade",
+    "deemphasize": true
   },
   {
     "id": "marks-percentage-calculator",
@@ -3233,7 +4325,8 @@
     "defaults": {
       "singleObtained": 425,
       "singleTotal": 500
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "aggregate-calculator",
@@ -3272,7 +4365,8 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate Aggregate"
+    "ctaLabel": "Calculate Aggregate",
+    "deemphasize": true
   },
   {
     "id": "scholarship-eligibility-calculator",
@@ -3302,6 +4396,14 @@
       {
         "q": "What criteria do most scholarships use?",
         "a": "Most Indian scholarships consider academic marks (typically 60-80% minimum), family income (usually below ₹2.5-8 lakh/year), category (SC/ST/OBC/General), and course type (engineering, medical, arts, etc.)."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3309,7 +4411,8 @@
     "defaults": {
       "marks": 85,
       "income": 300000
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "study-hours-calculator",
@@ -3349,7 +4452,8 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Plan Study Hours"
+    "ctaLabel": "Plan Study Hours",
+    "deemphasize": true
   },
   {
     "id": "college-fee-calculator",
@@ -3378,6 +4482,14 @@
       {
         "q": "How much do college fees increase each year?",
         "a": "Indian college fees typically increase 5-10% annually. Top private engineering colleges see 8-10% hikes, while government colleges have smaller increases of 3-5%. This calculator helps you plan for the total cost."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3386,7 +4498,8 @@
       "annualFee": 100000,
       "duration": 4,
       "feeHike": 8
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "exam-score-calculator",
@@ -3415,6 +4528,14 @@
       {
         "q": "How do I calculate the score I need on my final?",
         "a": "Required Score = (Target % − Current Weighted %) ÷ Final Exam Weight × 100. For example, if you need 75% overall, have 68% from assignments (weight 60%), and the final is worth 40%: Required = (75 − 68×0.6) ÷ 0.4 = 85.5%."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3424,7 +4545,8 @@
       "currentWeight": 60,
       "targetGrade": 80,
       "finalWeight": 40
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "date-difference-calculator",
@@ -3456,10 +4578,18 @@
       {
         "q": "Does it count the end date?",
         "a": "By default, the end date is excluded (e.g., Jan 1 to Jan 3 = 2 days). Toggle 'Include end date' to count it as 3 days."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate Difference"
+    "ctaLabel": "Calculate Difference",
+    "nextTools": [
+      "work-days-calculator",
+      "age-in-days-calculator"
+    ]
   },
   {
     "id": "time-zone-converter",
@@ -3488,6 +4618,14 @@
       {
         "q": "What is IST offset from UTC?",
         "a": "IST (Indian Standard Time) is UTC+5:30. India does not observe daylight saving time, so the offset remains constant year-round."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3519,6 +4657,14 @@
       {
         "q": "What counts as a business day?",
         "a": "Monday through Friday are business days. Saturdays, Sundays, and public holidays are excluded. Some organisations also exclude second/fourth Saturdays."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3562,7 +4708,8 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Format Date"
+    "ctaLabel": "Format Date",
+    "deemphasize": true
   },
   {
     "id": "date-to-day-converter",
@@ -3601,7 +4748,8 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Find the Day"
+    "ctaLabel": "Find the Day",
+    "deemphasize": true
   },
   {
     "id": "week-number-calculator",
@@ -3629,10 +4777,19 @@
       {
         "q": "What is ISO week numbering?",
         "a": "ISO 8601 defines week 1 as the week containing the first Thursday of the year. Weeks start on Monday. A year has 52 or 53 weeks."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Find Week Number"
+    "ctaLabel": "Find Week Number",
+    "deemphasize": true
   },
   {
     "id": "time-duration-calculator",
@@ -3700,10 +4857,19 @@
       {
         "q": "What is a Unix timestamp?",
         "a": "A Unix timestamp is the number of seconds elapsed since January 1, 1970, 00:00:00 UTC (the Unix epoch). It is widely used in programming and databases to store date/time values."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Convert"
+    "ctaLabel": "Convert",
+    "deemphasize": true
   },
   {
     "id": "countdown-calculator",
@@ -3771,6 +4937,14 @@
       {
         "q": "How many days old am I?",
         "a": "Enter your date of birth and the calculator instantly shows your age in total days, hours, minutes, and even seconds. It updates based on the current date and time."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3802,6 +4976,14 @@
       {
         "q": "How much should I tip in India?",
         "a": "In India, tipping 10-15% of the bill is customary at restaurants. Some restaurants add a service charge of 5-10% automatically. At hotels, ₹50-100 per service is common."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3818,6 +5000,7 @@
     "shortTitle": "Fuel Cost",
     "slug": "fuel-cost-calculator",
     "category": "utility",
+    "scope": "india",
     "categoryLabel": "Utility",
     "description": "Calculate trip fuel cost based on distance, vehicle mileage, and fuel price. Compare costs between petrol, diesel, CNG, and electric vehicles.",
     "metaTitle": "Fuel Cost Calculator — Trip Fuel Expense | figuretools.com",
@@ -3839,6 +5022,14 @@
       {
         "q": "How is fuel cost calculated?",
         "a": "Fuel Cost = (Distance ÷ Mileage) × Fuel Price. For example, a 500 km trip in a car with 15 km/l mileage at ₹100/litre costs (500/15) × 100 = ₹3,333."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3847,7 +5038,8 @@
       "distance": 200,
       "mileage": 15,
       "fuelPrice": 104
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "electricity-bill-calculator",
@@ -3855,6 +5047,7 @@
     "shortTitle": "Electricity",
     "slug": "electricity-bill-calculator",
     "category": "utility",
+    "scope": "india",
     "categoryLabel": "Utility",
     "description": "Estimate your monthly electricity bill based on units consumed and state-wise tariff slabs. Covers domestic tariffs for major Indian states.",
     "metaTitle": "Electricity Bill Calculator — State-wise Tariff | figuretools.com",
@@ -3877,13 +5070,22 @@
       {
         "q": "How is the electricity bill calculated?",
         "a": "Electricity bills use a slab system — different rates apply to different consumption ranges. For example, the first 100 units may cost ₹3/unit, the next 100 at ₹5/unit, and so on. Fixed charges and taxes are added separately."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Estimate Bill",
     "defaults": {
       "unitsConsumed": 300
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "gold-price-calculator",
@@ -3891,6 +5093,7 @@
     "shortTitle": "Gold Price",
     "slug": "gold-price-calculator",
     "category": "utility",
+    "scope": "india",
     "categoryLabel": "Utility",
     "description": "Calculate gold value based on weight and purity. Enter today's gold rate to find the price of 24K, 22K, 18K, or custom karat gold.",
     "metaTitle": "Gold Price Calculator — By Weight & Purity | figuretools.com",
@@ -3917,6 +5120,10 @@
       {
         "q": "What is 1 tola in grams?",
         "a": "1 tola = 11.6638 grams. Tola is commonly used in India for gold transactions. The gold rate in India is often quoted per 10 grams or per tola."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -3976,6 +5183,7 @@
     "shortTitle": "LPG",
     "slug": "lpg-subsidy-calculator",
     "category": "utility",
+    "scope": "india",
     "categoryLabel": "Utility",
     "description": "Calculate your LPG cylinder cost and subsidy amount under current Indian pricing. Compare subsidised vs market price for domestic cylinders.",
     "metaTitle": "LPG Subsidy Calculator — Cylinder Price & Subsidy | figuretools.com",
@@ -3997,10 +5205,19 @@
       {
         "q": "How is the LPG subsidy calculated?",
         "a": "The government sets a subsidised price for domestic LPG cylinders (up to 12 per year). The subsidy = Market Price − Subsidised Price. This amount is transferred directly to your bank account (DBTL/PAHAL scheme)."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate Subsidy"
+    "ctaLabel": "Calculate Subsidy",
+    "deemphasize": true
   },
   {
     "id": "paint-calculator",
@@ -4029,6 +5246,14 @@
       {
         "q": "How much area does 1 litre of paint cover?",
         "a": "Most interior wall paints cover 100-120 sq ft per litre per coat. Exterior paints cover 80-100 sq ft. Premium paints may cover 120-140 sq ft. Always check the manufacturer's specifications."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -4040,7 +5265,8 @@
       "numDoors": 1,
       "numWindows": 2,
       "numCoats": 2
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "rain-water-harvesting-calculator",
@@ -4070,6 +5296,14 @@
       {
         "q": "How much rainwater can I harvest?",
         "a": "Annual harvest (litres) = Roof Area (m²) × Annual Rainfall (mm) × Runoff Coefficient (0.8 for concrete/tiles). For a 100 m² roof with 1000 mm rainfall: 100 × 1000 × 0.8 = 80,000 litres per year."
+      },
+      {
+        "q": "Is this calculator free, and do I need to sign up?",
+        "a": "Yes, it is completely free with no sign-up. There are no usage limits and no paywalls."
+      },
+      {
+        "q": "Are my inputs saved or sent to any server?",
+        "a": "No. Every calculation happens entirely in your browser. Nothing you type is uploaded, logged, or shared with us or any third party."
       }
     ],
     "lastUpdated": "2026-03-31",
@@ -4079,6 +5313,7 @@
       "annualRainfall": 800,
       "runoffCoeff": 0.8,
       "dailyDemand": 200
-    }
+    },
+    "deemphasize": true
   }
 ]

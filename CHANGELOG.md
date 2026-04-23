@@ -8,6 +8,175 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [7.2.0] — 2026-04-03
+
+### Fixed — Security Hardening
+
+**Critical — Remote Code Execution (Scientific Calculator):**
+- **`new Function()` eliminated** — Scientific calculator's expression evaluator replaced with a safe recursive descent parser (`safeParse()`). The old approach used `new Function()` with a regex-based sanitizer that was bypassable, allowing arbitrary JavaScript execution via crafted URL parameters. The new parser only supports arithmetic operations (+, −, ×, ÷, ^, %, !), trig/log functions (sin, cos, tan, log, ln, sqrt), and constants (π, e). No code execution path exists. (`src/tools/scientific-calculator.njk`)
+
+**High — Cross-Site Scripting (3 tools):**
+- **Bill Split Calculator XSS fix** — Person names from text inputs were concatenated into HTML via `innerHTML` without escaping. Now uses `escapeHtml()`. (`src/tools/bill-split-calculator.njk`)
+- **Invoice Calculator XSS fix** — Item names from text inputs were concatenated into HTML via `innerHTML` without escaping. Now uses `escapeHtml()`. (`src/tools/invoice-calculator.njk`)
+- **Study Hours Calculator XSS fix** — Subject names from text inputs were concatenated into HTML via `innerHTML` without escaping. Now uses `escapeHtml()`. (`src/tools/study-hours-calculator.njk`)
+
+**Medium — Missing Security Headers:**
+- **Cloudflare `_headers` file added** — Applies to all pages on deployment: `Content-Security-Policy` (default-src 'self', script-src 'self' 'unsafe-inline', frame-ancestors 'none'), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone, geolocation denied). (`src/static/_headers`)
+
+### Added
+- **`escapeHtml()` utility** — New function in `utils.js` (~545 lines) that escapes `& < > " '` for safe HTML string construction. Exposed on `FT` namespace and as global alias. (`src/js/utils.js`)
+- **ESLint global** — `escapeHtml` added to ESLint project globals. (`eslint.config.mjs`)
+
+## [7.1.0] — 2026-04-03
+
+### Added — Testing System Overhaul
+
+**Formula Module Extraction:**
+- **43 pure-function formula modules** extracted from inline `.njk` `<script>` blocks into `src/js/formulas/` — importable, testable ES modules organized by category:
+  - `finance/` — 19 modules: emi, sip, compound-interest, income-tax (calcSlabTax + calcHRA), gst, simple-interest, fd, rd, ppf, nps, cagr, roi, gratuity, home-loan-eligibility, tds, lumpsum, swp, inflation, discount
+  - `health/` — 9 modules: bmi (Indian + WHO categories), bmr (Mifflin-St Jeor + Harris-Benedict), tdee, body-fat (US Navy method), ideal-weight (Devine/Robinson/Miller/Hamwi), heart-rate (Karvonen), macros, protein, water-intake
+  - `business/` — 10 modules: break-even, commission (flat + tiered), cost-per-unit, depreciation (SLM + WDV), markup, profit-margin, operating-margin, partnership, payback-period (equal + unequal), working-capital
+  - `converters/` — 5 modules: temperature, length (incl. Indian units: gaj, hath, angul), weight (kg-based, incl. masha, ratti), area (incl. gunta, cent, kanal, marla), number-system
+
+**Test Suite Expansion (170 → 381 tests):**
+- **14 new test files** added (16 total), organized into `tests/formulas/`, `tests/data/`, `tests/filters/`:
+  - `tests/data/` — 3 files: tools-schema (9 tests), categories-schema (6 tests), tax-config (13 tests) — validate JSON data file structure, uniqueness, cross-references
+  - `tests/formulas/finance/` — 7 files: emi (8), sip (5), compound-interest (6), income-tax (14), gst (5), misc-finance (17), investment (11) — covering FD, RD, PPF, NPS, SWP, CAGR, ROI, gratuity, home-loan, TDS, lumpsum, inflation, discount
+  - `tests/formulas/health/` — 1 file (38 tests): BMI, BMR, TDEE, body fat, ideal weight, heart rate zones, macros, protein, water intake
+  - `tests/formulas/business/` — 1 file (22 tests): break-even, commission, depreciation, markup, profit-margin, operating-margin, partnership, payback-period, working-capital
+  - `tests/formulas/converters/` — 1 file (39 tests): temperature, length (incl. Indian units), weight (incl. Indian units), area (incl. Indian units), number-system, null-safety for invalid units
+  - `tests/filters/` — 1 file (18 tests): Eleventy custom filter validation (inr, jsonify, truncate, findCategory, populatedCategories, byCategory, trending, searchData)
+- **`test:coverage`** npm script added for coverage reporting
+
+### Changed
+- **`package.json`** — Added `test:coverage` script
+
+## [7.0.0] — 2026-04-02
+
+### Added — SEO, Performance & Discoverability Audit (Phases 1–3)
+
+**Phase 1 — Critical Accessibility Fixes:**
+- **Color contrast fix** — `--color-text-muted` updated from `#737b8b` (4.1:1) to `#5f6775` (~5.2:1 on white) in light mode, and from `#8293a7` to `#9ba8b9` (~5.1:1 on `#0f172a`) in dark mode. Now passes WCAG AA 1.4.3 Contrast Minimum. (`_variables.css`)
+- **Results `role="status"`** — Added `role="status"` to `#resultsContent` (inner results div) so screen readers properly announce calculation results when they appear. Placed on inner div to avoid double-announcements with parent `aria-live="polite"`. (`tool.njk`)
+- **Card semantics** — Category grid cards refactored from `<a><h3>` to `<article class="cat-card"><h3><a>` pattern. Full-card clickability maintained via `::after` pseudo-element overlay. Focus outline on card when inner link focused, with `@supports selector(:has(*))` progressive enhancement and `:focus-visible` fallback for older browsers. (`category-grid.njk`, `tools-directory.njk`, `_components.css`)
+
+**Phase 2 — Search Infrastructure Improvements:**
+- **Zero-results message** — Header search dropdown now shows "No tools found. Try a different term." when no matches, instead of silently hiding. New `.search-item-empty` CSS class. (`base.njk`, `_layout.css`)
+- **Directory search debounce** — `/tools/` page search filter now debounced at 300ms to prevent jank when filtering 100+ cards on slower devices. (`tools-directory.njk`)
+- **`Ctrl+K` / `/` search shortcut** — Global keyboard shortcut focuses header search input. Guards against firing in `<input>`, `<textarea>`, and `contenteditable` elements. (`base.njk`)
+
+**Phase 3 — Build Pipeline & Performance:**
+- **HTML minification** — Eleventy transform via `html-minifier-terser` minifies all HTML output including inline JS and CSS (collapseWhitespace, removeComments, minifyJS, minifyCSS). (`eleventy.config.js`)
+- **CSS minification** — Post-build `clean-css` level 2 minification of all CSS files in `_site/`. Saves ~16.7 KB (24% reduction) across 8 CSS files. New `scripts/minify-assets.js`. (`scripts/minify-assets.js`, `package.json`)
+- **Build script** — `npm run build` now runs Eleventy then `node scripts/minify-assets.js` for production-ready output. (`package.json`)
+
+### Changed
+- **`_variables.css`** — `--color-text-muted` updated (light: `#5f6775`, dark: `#9ba8b9`) for WCAG AA compliance
+- **`_components.css`** — `.cat-card` refactored: `position: relative`, `:has(:focus-visible)` hover/focus, `h3 a::after` overlay, `@supports` progressive enhancement (~1020L)
+- **`_layout.css`** — Added `.search-item-empty` style (~225L)
+- **`tool.njk`** — `role="status"` on `#resultsContent` instead of outer `#results` div
+- **`base.njk`** — Search zero-results DOM, `Ctrl+K`/`/` shortcut with `isContentEditable` guard
+- **`category-grid.njk`** — `<a class="cat-card">` → `<article class="cat-card"><h3><a>` (both subcategory and flat grid variants)
+- **`tools-directory.njk`** — Same card semantic fix + 300ms debounce on search input
+- **`eleventy.config.js`** — Added `html-minifier-terser` transform
+- **`package.json`** — Build script includes post-build minification; added `html-minifier-terser` and `clean-css` devDependencies (now 8 total)
+
+## [6.1.0] — 2026-04-02
+
+### Added
+- **Footer branding** — "Dev by **Contra**" with GitHub and LinkedIn SVG icon links in footer-bottom-left. Flex layout with copyright on right, stacks vertically on mobile. (`base.njk`, `_components.css`, `_responsive.css`)
+
+### Fixed
+- **Education tool result summaries silent fail** — 5 tools had wrong element IDs in `_sf` summary functions (`percentResult` → `percentageResult`, `requiredScore` → `requiredResult`, `totalFees` → `totalFeesResult`, `overallGrade` → `avgResult`), causing summary text to silently return empty. (`cgpa-to-percentage-calculator.njk`, `marks-percentage-calculator.njk`, `exam-score-calculator.njk`, `college-fee-calculator.njk`, `grade-calculator.njk`)
+- **Wrong CSS variable names in inline styles** — `var(--border)` → `var(--color-border)` in college-fee and study-hours dynamic tables; `var(--text-secondary)` → `var(--color-text-muted)` and `var(--primary)` → `var(--color-primary)` in scholarship-eligibility results. (`college-fee-calculator.njk`, `study-hours-calculator.njk`, `scholarship-eligibility-calculator.njk`)
+- **Search icon overlapping placeholder text on mobile** — Generic 480px input `padding` shorthand was overriding `.header-search input` padding-left, causing search icon to sit on top of text. (`_responsive.css`)
+- **Currency/unit icon overlapping input text on mobile** — Same 480px `padding` shorthand was overriding `.has-unit-left` (₹ prefix) and `.has-unit-right` (% / months suffix) padding, causing symbols to overlap input values. Added explicit mobile overrides for unit-prefixed inputs. (`_responsive.css`)
+
+## [6.0.0] — 2026-04-02
+
+### Added — UI/UX Audit & Accessibility Overhaul (Phases 1–4)
+
+**Phase 1 — Critical Accessibility (WCAG 2.1 AA):**
+- **Focus-visible states** — `:focus-visible` with `2px solid var(--color-primary)` on all interactive elements: `.btn*`, `.info-tab`, `.related-tool-link`, `.footer-col a`, `.cat-card`, `.main-nav a`, `.mega-menu-trigger`, `.nav-link`, `.mega-menu-card`, `.sidebar-link`, `.home-chip`, `.bento-card`, `.trending-card`, `.filter-pill`. (`_components.css`, `_layout.css`, `home.css`, `directory.css`)
+- **Search dropdown ARIA** — `role="listbox"`, `aria-controls`, `aria-autocomplete="list"` on search inputs; `role="option"` on dropdown items. Both homepage and header search. (`base.njk`, `index.njk`)
+- **Tab ARIA wiring** — Info bar tabs now have `id`, `role="tab"`, `aria-controls`, `aria-selected`; panels have `role="tabpanel"`, `aria-labelledby`. (`tool.njk`)
+- **Filter pill `aria-pressed`** — Directory filter pills toggle `aria-pressed="true/false"` via JS. Match count and empty state have `aria-live="polite"`. (`tools-directory.njk`)
+- **Theme toggle `aria-pressed`** — Synced on init and click. (`base.njk`)
+- **Error ID standardization** — Date-difference and GPA calculator error IDs changed to kebab-case (`startDate-error`, `credits1-error`); proper `showDateErr`/`clearDateErr` with `role="alert"`. (`date-difference-calculator.njk`, `gpa-calculator.njk`)
+- **Touch targets** — Theme toggle min 44×44px; `.tab-btn` min-height 44px at mobile. (`_variables.css`, `_responsive.css`)
+- **Search labels** — `aria-label` on all search inputs. (`index.njk`, `tools-directory.njk`)
+- **External links** — `aria-label` with "(opens in new tab)" on all `target="_blank"` links. (`about.njk`, `contact.njk`, `tool.njk`)
+- **Decorative elements** — `aria-hidden="true"` on SVG icons, trust bar dividers, category icons. (`index.njk`, `about.njk`, `tool.njk`)
+
+**Phase 2 — High-Priority UX Friction:**
+- **Body text link underlines** — Links in `.tool-content`, `.static-page`, `.tool-faqs`, `.info-panel` now have `text-decoration: underline` with subtle `text-decoration-color` that darkens on hover (WCAG 2.4.4). (`_base.css`)
+- **Hardcoded color removal** — `.logo-mark` uses `var(--color-text)`, dark mode uses `var(--color-bg)` and `var(--color-primary)`; print styles use `var(--color-border)` and `var(--color-text-muted)`. (`_layout.css`, `_responsive.css`)
+- **Disabled state styling** — `input:disabled`, `select:disabled`, `textarea:disabled` get `opacity: 0.5; cursor: not-allowed`; `.btn:disabled` adds `pointer-events: none`. (`_components.css`)
+- **Input constraint hints** — EMI calculator shows "Min ₹1,000", "0.1% – 50%", "1 – 600 months" via `.input-hint` spans. (`emi-calculator.njk`)
+- **Date swap notification** — Date-difference calculator shows "Note: Start date was after end date — dates were swapped for calculation" in result summary. (`date-difference-calculator.njk`)
+- **Inline error placement** — Percentage calculator divide-by-zero and zero-change errors now appear as inline validation with `role="alert"` and `aria-invalid` instead of fake results. (`percentage-calculator.njk`)
+- **GPA max subjects feedback** — Shows "Maximum 8 subjects reached" message when limit hit, instead of silently hiding button. (`gpa-calculator.njk`)
+- **Mega-menu arrow key navigation** — ArrowDown/ArrowUp/Home/End cycle through `a[role="menuitem"]` elements with `e.preventDefault()`. (`base.njk`)
+- **Semantic stats** — About page stats converted from `<div>/<span>` to `<dl>/<dt>/<dd>` with CSS `order: -1` to keep number visually first. (`about.njk`, `_components.css`)
+- **404 link structure** — Links wrapped in `<nav aria-label>` with `<ul>/<li>` structure. (`404.njk`)
+
+**Phase 3 — Polish & Quality-of-Life:**
+- **Z-index token system** — 7 tokens added to `:root`: `--z-skip` (9999), `--z-dropdown` (300), `--z-header` (200), `--z-mega-menu` (190), `--z-overlay` (180), `--z-sidebar` (150), `--z-sidebar-backdrop` (140). All 9 hardcoded z-index values replaced. (`_variables.css`, `_layout.css`, `_base.css`, `_responsive.css`, `home.css`)
+- **Button transition normalization** — `.btn` mixed `0.15s`/`0.2s` standardized to `0.2s var(--ease-out)`. (`_components.css`)
+- **Amortization table responsive height** — `max-height: 320px` → `min(80vh, 320px)`. (`_components.css`)
+- **Result hero overflow protection** — `.result-hero-value` gets `overflow-wrap: break-word; word-break: break-word`. (`_components.css`)
+- **Smart percentage formatting** — `smartFmt()` helper uses 0 decimals for whole numbers, 2 for fractions. No more "100.00" for clean results. (`percentage-calculator.njk`)
+- **BMI classList fix** — `el.className = "result-value " + color` replaced with `classList.remove/add` to avoid clobbering existing classes. (`bmi-calculator.njk`)
+- **GPA scale grade mapping** — Changing grading scale now proportionally maps selected grades to new scale positions instead of resetting. (`gpa-calculator.njk`)
+- **Comparison table base overflow** — `display: block; overflow-x: auto` moved from responsive-only to base rule. (`_components.css`)
+- **Header search flexible width** — `width: 240px` → `max-width: 240px; width: 100%`. (`_layout.css`)
+
+**Phase 4 — Nice-to-Have Refinements:**
+- **Date-diff checkbox helper text** — "Adds 1 day to the total (useful for rental or event durations)" below include-end-date checkbox. (`date-difference-calculator.njk`)
+- **Trending badge `aria-label`** — `aria-label="Trending: {{ t.badge }}"` on homepage trending badges. (`index.njk`)
+- **Percentage change wording** — Result label changed from "% Change from X to Y" to "Increase/Decrease from X to Y" with formula in note. (`percentage-calculator.njk`)
+- **GPA running credit total** — Live "Total credits: N" display with `aria-live="polite"`, updates on every credit input. (`gpa-calculator.njk`)
+- **Focus return on mega-menu close** — `closeMega()` returns focus to trigger button when menu was actually open (guarded with `wasOpen` flag). (`base.njk`)
+- **Popstate URL param restore** — `createCalculator` adds `popstate` listener to restore inputs and recalculate on browser back/forward. (`utils.js`)
+- **Animation frame cancellation** — `animateValue()` cancels previous `requestAnimationFrame` before starting new animation via `_animFrames` map. (`utils.js`)
+- **Double-init guard** — `createCalculator()` sets `data-ft-init` on form and bails with warning on second call. (`utils.js`)
+- **Mid-range tablet breakpoint** — New `(min-width: 481px) and (max-width: 768px)` media query with 2-column grids for results, categories, forms, and footer. (`_responsive.css`)
+
+### Changed
+- **`_variables.css`** — Added 7 z-index tokens; theme toggle min 44×44px
+- **`_base.css`** — Added body text link underlines; skip link uses `var(--z-skip)`
+- **`_layout.css`** — All z-index values use tokens; logo colors use variables; header search flexible width
+- **`_components.css`** — Disabled states; `.btn` transition normalized; result-hero overflow; comparison table overflow-x; amort table responsive height; about-stat `order: -1`
+- **`_responsive.css`** — Z-index tokens; mid-range tablet breakpoint; removed redundant comparison-table rule; `.tab-btn` touch target
+- **`home.css`** — Home search dropdown uses `var(--z-dropdown)`
+- **`directory.css`** — Filter pill `:focus-visible`
+- **`utils.js`** — ~530 → ~545 lines (rAF cancellation map, double-init guard, popstate listener, duplicate `var form` removed)
+- **`base.njk`** — Mega-menu arrow keys, `wasOpen` focus guard, search ARIA, theme toggle `aria-pressed`
+- **`tool.njk`** — Tab ARIA wiring, WhatsApp `aria-label`, category icon `aria-hidden`
+- **Responsive breakpoints** — 5 → 6 (added 481–768px mid-range tablet)
+- **Build output** — 118 files in ~1.5s
+
+### Fixed
+- **Focus invisible** on keyboard navigation across all interactive elements
+- **Missing ARIA roles** on search dropdowns, tabs, filter pills, theme toggle
+- **Hardcoded hex colors** in logo and print styles (dark mode inconsistency)
+- **No disabled state** styling on inputs/buttons
+- **Date-difference silent swap** — no user notification when dates were reordered
+- **Percentage calculator fake result errors** — divide-by-zero shown as result instead of validation error
+- **BMI className clobber** — `el.className =` replaced all classes on result element
+- **GPA scale change wipe** — changing scale reset all grades to first option
+- **Arbitrary z-index values** — 7 unhierarchied values replaced with semantic tokens
+- **Mixed button transition timings** — 0.15s and 0.2s in same shorthand
+- **Amortization table too short** on small viewports (fixed 320px max-height)
+- **Result hero value overflow** on narrow screens with large numbers
+- **Percentage "100.00"** display for whole-number results
+- **Comparison table horizontal scroll** only at mobile breakpoint (now base rule)
+- **Header search fixed width** causing shrink issues
+- **Mega-menu focus steal** — `closeMega()` called `trigger.focus()` even when menu wasn't open
+- **Duplicate `var form`** declaration in `createCalculator()`
+- **About page `<dd>` before `<dt>`** — invalid HTML spec ordering (fixed with CSS `order: -1`)
+- **Overlapping `requestAnimationFrame`** calls in `animateValue()`
+
 ## [5.0.0] — 2026-04-01
 
 ### Added — UX Audit & Improvement (Phases 1–5)

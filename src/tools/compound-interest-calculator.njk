@@ -17,6 +17,8 @@ permalink: /finance/compound-interest-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="principal" placeholder="e.g. 100000" min="1" step="1">
   </div>
+  <input type="range" id="principalSlider" min="1000" max="10000000" step="1000" value="100000" aria-label="Principal slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹1K</span><span>₹1Cr</span></div>
   <span class="error-msg" id="principal-error"></span>
 </div>
 
@@ -26,6 +28,8 @@ permalink: /finance/compound-interest-calculator/
     <input type="number" id="rate" placeholder="e.g. 8" min="0.01" max="100" step="0.01">
     <span class="input-unit-right">%</span>
   </div>
+  <input type="range" id="rateSlider" min="1" max="30" step="0.25" value="8" aria-label="Rate slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>1%</span><span>30%</span></div>
   <span class="error-msg" id="rate-error"></span>
 </div>
 
@@ -35,6 +39,8 @@ permalink: /finance/compound-interest-calculator/
     <input type="number" id="time" placeholder="e.g. 5" min="0.1" max="50" step="0.1">
     <span class="input-unit-right">yrs</span>
   </div>
+  <input type="range" id="timeSlider" min="1" max="40" step="1" value="5" aria-label="Time slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>1 yr</span><span>40 yr</span></div>
   <span class="error-msg" id="time-error"></span>
 </div>
 
@@ -172,11 +178,44 @@ function calculate() {
 
   setResult("resultSummary", _sf());
 
+  // Scenario strip: compare tenures
+  var tenures = [
+    Math.max(1, Math.round(T * 0.5)),
+    T,
+    Math.min(50, Math.round(T * 2))
+  ];
+  if (tenures[0] === tenures[1]) tenures[0] = Math.max(0.5, T - 2);
+  if (tenures[2] === tenures[1]) tenures[2] = Math.min(50, T + 5);
+  var scenarios = [];
+  for (var si = 0; si < tenures.length; si++) {
+    var st = tenures[si];
+    var sa = P * Math.pow(1 + r / n, n * st);
+    var sci = sa - P;
+    scenarios.push({
+      title: st + " yr",
+      values: { totalAmount: formatCurrency(Math.round(sa)) },
+      detail: "Interest: " + formatCurrency(Math.round(sci)),
+      active: st === T
+    });
+  }
+  FT.renderScenarios("scenarioStrip", {
+    label: "Compare tenures",
+    key: "totalAmount",
+    scenarios: scenarios
+  });
+
   show("results");
   show("shareBar");
   scrollToResults();
 }
 
-FT.createCalculator({ calculate: calculate });
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function(){
+    FT.initSliderSync('principalSlider', 'principal');
+    FT.initSliderSync('rateSlider', 'rate');
+    FT.initSliderSync('timeSlider', 'time');
+  }
+});
 </script>
 {% endblock %}

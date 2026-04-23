@@ -30,6 +30,8 @@ permalink: /health/bmi-calculator/
     <input type="number" id="weight" placeholder="e.g. 70" min="1" max="500" step="0.1">
     <span class="input-unit-right">kg</span>
   </div>
+  <input type="range" id="weightSlider" min="30" max="200" step="0.5" value="70" aria-label="Weight slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>30 kg</span><span>200 kg</span></div>
   <span class="error-msg" id="weight-error"></span>
 </div>
 <div class="form-group">
@@ -38,6 +40,8 @@ permalink: /health/bmi-calculator/
     <input type="number" id="heightCm" placeholder="e.g. 170" min="50" max="300" step="0.1">
     <span class="input-unit-right">cm</span>
   </div>
+  <input type="range" id="heightCmSlider" min="100" max="230" step="1" value="170" aria-label="Height slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>100 cm</span><span>230 cm</span></div>
   <span class="error-msg" id="heightCm-error"></span>
 </div>
 {% endblock %}
@@ -127,7 +131,8 @@ function calculate() {
   var bmiEl = document.getElementById("bmiCategory");
   if (bmiEl) {
     bmiEl.textContent = indian.label;
-    bmiEl.className = "result-value " + indian.color;
+    bmiEl.classList.remove("positive", "negative");
+    if (indian.color) bmiEl.classList.add(indian.color);
   }
   setResult("bmiWho", who);
   setResult("healthyRange", minWeight + " – " + maxWeight + " kg");
@@ -135,10 +140,37 @@ function calculate() {
   var v = document.getElementById("bmiResult");
   var c = document.getElementById("bmiCategory");
   setResult("resultSummary", v && c ? "Your BMI is " + v.textContent + " \u2014 " + c.textContent + "." : "");
-
+  // Scenario strip: compare at different weights
+  var weights = [
+    Math.max(1, Math.round(weight - 5)),
+    weight,
+    Math.min(500, Math.round(weight + 5))
+  ];
+  var scenarios = [];
+  for (var si = 0; si < weights.length; si++) {
+    var sb = weights[si] / (heightM * heightM);
+    var sc = getIndianCategory(sb);
+    scenarios.push({
+      title: weights[si] + " kg",
+      values: { bmiValue: formatNumber(sb, 1) },
+      detail: sc.label,
+      active: weights[si] === weight
+    });
+  }
+  FT.renderScenarios("scenarioStrip", {
+    label: "Compare weights",
+    key: "bmiValue",
+    scenarios: scenarios
+  });
   show("results");
 }
 
-FT.createCalculator({ calculate: calculate });
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function(){
+    FT.initSliderSync('weightSlider', 'weight');
+    FT.initSliderSync('heightCmSlider', 'heightCm');
+  }
+});
 </script>
 {% endblock %}

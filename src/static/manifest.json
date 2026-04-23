@@ -1,16 +1,41 @@
 {
-  "name": "figuretools.com — Free Online Calculators & Tools",
+  "name": "figuretools — India's Money Decisions",
   "short_name": "figuretools",
-  "description": "Free online calculators and tools for India — tax, EMI, SIP, GST, BMI and more.",
+  "description": "Opinionated calculators for India. Don't just calculate. Decide.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
+  "lang": "en-IN",
+  "dir": "ltr",
   "theme_color": "#1a56db",
   "background_color": "#ffffff",
+  "categories": ["utilities", "productivity", "finance", "education"],
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

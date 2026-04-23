@@ -36,11 +36,11 @@ figuretools.com is a collection of **100 free online calculators and converters*
 - **Trust bar** — homepage indicators (100+ tools, FY 2025-26, no sign-up, made for India)
 - **Verified badge** — "Runs in your browser · Updated {date}" on every tool page
 - **Contextual sidebar** — shows related tools from same category on tool pages
-- **Contact form** — Formspree-powered feedback form + GitHub issues
+- **Contact** — GitHub issues for feedback and bug reports
 - **CSS splitting** — page-specific stylesheets (home.css, directory.css) for faster tool page loads
 - **Input grouping** — complex tools use `<fieldset>` with `<legend>` for logical input sections
-- **Mobile-first** — 48px touch targets, responsive at 3 breakpoints
-- **Accessible** — `role="alert"` errors, `aria-live` results, keyboard focus-visible, reduced-motion support
+- **Mobile-first** — 48px touch targets, responsive at 6 breakpoints (including 481–768px mid-range tablets)
+- WCAG 2.1 AA accessible — z-index token system, `role="alert"` errors, `role="status"` results, `aria-live` regions, `aria-pressed` toggles, keyboard mega-menu (arrow keys), focus-visible, reduced-motion support, proper tab ARIA, semantic `<article>` cards with `:has()` focus forwarding
 - **Shareable results** — pre-filled URL sharing (WhatsApp, clipboard)
 - **FAQ schema** — structured FAQ data on every tool for Google rich results
 - **Print styles** — clean print output with navigation stripped, results forced visible
@@ -53,15 +53,17 @@ figuretools.com is a collection of **100 free online calculators and converters*
 |-----------|---------|
 | [Eleventy](https://www.11ty.dev/) 3.1.5 | Static site generator |
 | Nunjucks | Templating (3-level inheritance: base → tool → page) |
-| Vanilla CSS | Design system with custom properties, 5 partials via `@import` + 2 page-specific files |
-| Vanilla JavaScript | Calculator logic (100 inline scripts + shared utils ~530 lines, IIFE-namespaced `FT` object) |
-| [Vitest](https://vitest.dev/) 3.x + jsdom | 170 unit tests (utils + 10 flagship calculator formulas) |
+| Vanilla CSS | Design system with custom properties, 5 partials via `@import` + 2 page-specific files, 7 z-index tokens |
+| Vanilla JavaScript | Calculator logic (100 inline scripts + shared utils ~545 lines, IIFE-namespaced `FT` object, rAF cancellation, double-init guard) |
+| [Vitest](https://vitest.dev/) 3.x + jsdom | 381 unit tests (utils, calculator formulas, data schemas, Eleventy filters, 43 extracted formula modules) |
 | [ESLint](https://eslint.org/) 9.x | JS linting (flat config) |
 | [Stylelint](https://stylelint.io/) 17.x | CSS linting (stylelint-config-standard) |
 | [Anton](https://fonts.google.com/specimen/Anton) | Display font (logo only, self-hosted, 18KB) |
+| [html-minifier-terser](https://github.com/terser/html-minifier-terser) | HTML + inline JS/CSS minification (Eleventy transform) |
+| [clean-css](https://github.com/clean-css/clean-css) | CSS minification (post-build, level 2, ~24% size reduction) |
 | GitHub Actions | CI pipeline (lint → build → verify → test + Lighthouse on PRs) |
 
-**Zero production dependencies.** Six devDependencies (`@11ty/eleventy`, `vitest`, `jsdom`, `eslint`, `stylelint`, `stylelint-config-standard`).
+**Zero production dependencies.** Eight devDependencies (`@11ty/eleventy`, `vitest`, `jsdom`, `eslint`, `stylelint`, `stylelint-config-standard`, `html-minifier-terser`, `clean-css`).
 
 ---
 
@@ -77,16 +79,33 @@ src/
 ├── css/
 │   ├── global.css    # @import hub for 5 partials
 │   ├── partials/     # _variables.css, _base.css, _layout.css, _components.css, _responsive.css
+│                     # (~260L + ~150L + ~215L + ~1020L + ~200L) — z-index tokens, disabled states, overflow handling
 │   ├── home.css      # Homepage-only styles (~400 lines)
 │   └── directory.css # Directory-only styles (~80 lines)
-├── js/               # utils.js (~530 lines — IIFE namespace, FT object, createCalculator factory)
-│                     # search-data.njk → generates /js/search-data.js (cacheable tool index)
+├── js/
+│   ├── utils.js      # Shared utilities (~545 lines — IIFE namespace, FT object, createCalculator factory)
+│   ├── search-data.njk  # Generates /js/search-data.js (cacheable tool index)
+│   └── formulas/     # 43 extracted pure-function formula modules (testable outside browser)
+│       ├── finance/  # 19 modules (emi, sip, compound-interest, income-tax, gst, fd, rd, ppf, ...)
+│       ├── health/   # 9 modules (bmi, bmr, tdee, body-fat, ideal-weight, heart-rate, macros, ...)
+│       ├── business/ # 10 modules (break-even, commission, depreciation, markup, profit-margin, ...)
+│       └── converters/ # 5 modules (temperature, length, weight, area, number-system)
 ├── static/           # robots.txt, favicon.svg, og-default.png, manifest.json
 │   └── fonts/        # anton-regular.woff2 (18KB)
 └── [pages]           # index, 8 category pages, tools directory, about, contact, privacy, terms, sitemap, 404
 
-tests/                # vitest + jsdom (utils.test.js, calculators.test.js — 170 tests)
+tests/                # vitest + jsdom — 381 tests across 16 test files
+├── utils.test.js     # 89 tests — shared utility functions
+├── calculators.test.js # 81 tests — 10 flagship calculator formulas
+├── data/             # 28 tests — schema validation (tools.json, categories.json, taxConfig.json)
+├── formulas/         # 165 tests — extracted formula modules
+│   ├── finance/      # 7 test files (emi, sip, compound-interest, income-tax, gst, misc, investment)
+│   ├── health/       # 1 test file (bmi, bmr, tdee, body-fat, ideal-weight, heart-rate, macros, protein, water)
+│   ├── business/     # 1 test file (break-even, commission, depreciation, markup, profit-margin, ...)
+│   └── converters/   # 1 test file (temperature, length, weight, area, number-system)
+└── filters/          # 18 tests — Eleventy custom filter validation
 scripts/              # new-tool.js — scaffolding CLI (npm run new-tool <slug> <category>)
+#                     # minify-assets.js — post-build CSS minification (clean-css level 2)
 .github/workflows/    # ci.yml — lint → build → verify → test + Lighthouse on PRs
 ```
 
@@ -105,12 +124,15 @@ npm install
 # Develop (live reload)
 npm run dev
 
-# Build
+# Build (with HTML + CSS minification)
 npm run build
-# → outputs 118 files to _site/ in ~0.5s
+# → outputs 118 files to _site/ in ~3s (includes post-build CSS minification)
 
-# Test (170 unit tests)
+# Test (381 unit tests)
 npm test
+
+# Test with coverage
+npm run test:coverage
 
 # Lint (JS + CSS)
 npm run lint
@@ -131,14 +153,21 @@ npm run new-tool <slug> <category>
 - 100 tools with full calculation logic, SEO content, and FAQ schema
 - 8 category pages with subcategory grouping (Finance, Health, Business)
 - Searchable tools directory with category filtering, match count, and empty state
-- Mega-menu navigation with tool counts, subcategory labels, and Escape key focus return
+- Mega-menu navigation with tool counts, subcategory labels, arrow-key keyboard nav, and Escape key focus return
 - "Browse All" nav link + homepage hero chip for direct directory access
-- Tabbed info bar (Related Tools / About / Formula) replacing right sidebar
+- `Ctrl+K` / `/` keyboard shortcut to focus header search from anywhere
+- Header search zero-results message ("No tools found. Try a different term.")
+- Directory search debounced (300ms) to prevent jank on slower devices
+- Tabbed info bar (Related Tools / About / Formula) with full ARIA wiring (role="tab", aria-controls, aria-labelledby)
 - Trust bar on homepage (100+ tools, FY 2025-26, no sign-up, made for India)
 - Verified badge on tool pages ("Runs in your browser · Updated {date}")
 - Contextual sidebar — related tools from same category on tool pages
 - Contact via GitHub issues for feedback
 - CSS splitting — homepage-only and directory-only styles in separate files
+- Z-index token system (7 semantic layers — skip-link through sidebar-backdrop)
+- Disabled state styling for inactive form controls
+- Body text link underlines for WCAG 1.4.1 compliance
+- Browser back/forward URL state restore for calculators
 - Input grouping with `<fieldset>` for complex tools (aggregate, GPA, grade calculators)
 - 8 category accent color systems with SVG icons
 - Smart defaults with auto-calculate on page load
@@ -161,15 +190,19 @@ npm run new-tool <slug> <category>
 - External cacheable search data (/js/search-data.js) instead of inline JSON
 - Externalized tax config (taxConfig.json) and professional tax rates (ptRates.json)
 - Mobile sidebar with scroll lock, focus management, and Escape key support
-- Sub-50KB page weight, ~0.5s build time for 118 pages
-- 170 unit tests (vitest + jsdom) covering shared utils and 10 flagship calculator formulas
+- Sub-50KB page weight, ~3s build time for 118 pages (with HTML + CSS minification)
+- HTML minification via html-minifier-terser (collapseWhitespace, removeComments, minifyJS, minifyCSS)
+- CSS minification via clean-css level 2 (~24% size reduction, ~16.7 KB saved)
+- 381 unit tests (vitest + jsdom) covering shared utils, 10 flagship calculators, 43 extracted formula modules, 3 data schema validators, and Eleventy filter logic
 - ESLint v9 flat config + Stylelint for code quality
 - GitHub Actions CI (lint → build → verify → test) with Lighthouse CI on PRs
 - Tool scaffolding CLI (`npm run new-tool`) generates .njk, tools.json entry, and formula module
 - IIFE-namespaced JS (`FT` object) with `createCalculator` factory (all 100 tools migrated) and backward-compatible global aliases
 - CSS split into 5 partials via `@import` (_variables, _base, _layout, _components, _responsive)
 - Keyboard arrow/Home/End navigation for info bar tabs
+- Semantic `<article>` cards in category grids with full-card clickability via `::after` pseudo-element and `:has(:focus-visible)` with `@supports` fallback
 - Formula module system — 10 reusable HTML formula panels auto-included via `{% include %}`
+- Extracted formula library — 43 pure-function JS modules in `src/js/formulas/` (finance/19, health/9, business/10, converters/5) for testable, importable calculation logic
 
 ---
 

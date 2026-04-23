@@ -1,0 +1,34 @@
+/* Critical above-the-fold CSS inlined in <head> for instant LCP.
+   Keep this small (<6KB). Full styles load async via /css/global.css.
+   Do NOT add component-specific or below-the-fold styles here. */
+:root{--color-primary:#2563eb;--color-primary-hover:#1d4ed8;--color-text:#0f172a;--color-text-secondary:#475569;--color-text-muted:#64748b;--color-bg:#ffffff;--color-bg-alt:#f8fafc;--color-border:#e2e8f0;--color-border-light:#f1f5f9;--color-card-bg:#ffffff;--color-primary-pale:#eff6ff;--color-primary-light:#dbeafe;--font-brand:Anton,Impact,sans-serif;--font-display:ui-serif,Georgia,"Times New Roman",serif;--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-xl:18px;--radius-pill:999px;--shadow-md:0 4px 12px rgba(15,23,42,.08);--shadow-lg:0 10px 30px rgba(15,23,42,.10)}
+[data-theme="dark"]{--color-text:#e5e7eb;--color-text-secondary:#cbd5e1;--color-text-muted:#94a3b8;--color-bg:#0b1220;--color-bg-alt:#111a2e;--color-border:#1e293b;--color-border-light:#1e293b;--color-card-bg:#0f172a;--color-primary:#60a5fa;--color-primary-pale:rgba(96,165,250,.08);--color-primary-light:rgba(96,165,250,.18)}
+@font-face{font-family:Anton;font-style:normal;font-weight:400;font-display:swap;src:url(/static/fonts/anton-regular.woff2) format("woff2")}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font-sans);font-size:16px;line-height:1.55;color:var(--color-text);background:var(--color-bg);-webkit-font-smoothing:antialiased}
+a{color:var(--color-primary);text-decoration:none}
+a:hover{text-decoration:underline}
+img,svg{max-width:100%;display:block}
+.sr-only-focusable{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.sr-only-focusable:focus{position:fixed;left:1rem;top:1rem;width:auto;height:auto;padding:.5rem 1rem;background:var(--color-primary);color:#fff;z-index:9999;border-radius:6px}
+.site-header{position:sticky;top:0;z-index:50;background:var(--color-bg);border-bottom:1px solid var(--color-border-light);backdrop-filter:saturate(180%) blur(8px)}
+.header-inner{max-width:1280px;margin:0 auto;padding:.75rem 1.25rem;display:flex;align-items:center;gap:1.25rem}
+.logo{font-family:var(--font-brand);font-size:1.6rem;line-height:1;letter-spacing:.5px;text-transform:uppercase;color:var(--color-text);text-decoration:none;display:inline-flex;align-items:baseline}
+.logo-mark{color:var(--color-text)}
+.logo-accent{color:var(--color-primary)}
+.main-nav{display:flex;align-items:center;gap:.875rem;margin-left:auto}
+.nav-link{color:var(--color-text-secondary);font-weight:600;font-size:.9rem}
+main{display:block}
+.container,.editorial-container,.home-container{max-width:1280px;margin:0 auto;padding:0 1.25rem}
+.home-hero,.home-hero--split{padding:2.5rem 0 2rem}
+.home-hero--split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:3rem;align-items:center}
+.home-hero--split h1{font-family:var(--font-display);font-size:clamp(2rem,3.4vw + .6rem,3.25rem);line-height:1.05;margin:0;font-weight:800}
+.home-hero--split h1 em{font-style:italic;color:var(--color-primary)}
+.home-hero__eyebrow{display:inline-block;font-size:.6875rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--color-primary);background:var(--color-primary-pale);padding:.3rem .7rem;border-radius:var(--radius-pill);margin-bottom:1rem}
+.home-hero-subtitle{margin:.875rem 0 0;max-width:520px;font-size:1rem;color:var(--color-text-secondary)}
+.home-search{display:flex;align-items:center;gap:.5rem;max-width:520px;margin:1.25rem 0 0;background:var(--color-card-bg);border:1px solid var(--color-border);border-radius:var(--radius-pill);padding:.4rem .4rem .4rem 1rem;box-shadow:var(--shadow-md)}
+.home-search input{flex:1;border:0;outline:0;background:transparent;color:var(--color-text);font-size:.95rem;font-family:inherit}
+.btn-search{background:var(--color-primary);color:#fff;border:0;padding:.55rem 1.1rem;border-radius:var(--radius-pill);font-weight:600;font-size:.875rem;cursor:pointer}
+.hero-preview-card{width:100%;max-width:360px;background:var(--color-card-bg);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:1.25rem;box-shadow:var(--shadow-lg)}
+@media (max-width:900px){.home-hero--split{grid-template-columns:1fr;gap:2rem;text-align:center}.home-hero__copy{display:flex;flex-direction:column;align-items:center}}

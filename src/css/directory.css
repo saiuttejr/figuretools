@@ -28,7 +28,8 @@
   font-family: var(--font-sans);
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.filter-pill:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.filter-pill:hover,
+.filter-pill:focus-visible { border-color: var(--color-primary); color: var(--color-primary); }
 .filter-pill.active {
   background: var(--color-primary);
   color: var(--color-on-primary);

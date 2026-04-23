@@ -2,14 +2,59 @@
 {% set cat = categories | findCategory(categoryId) %}
 {% set catTools = tools | byCategory(categoryId) %}
 
-<div class="cat-hero">
-  <span class="category-label">{{ cat.tagline }}</span>
-  <h1>{{ cat.label }}</h1>
-  <p>{{ cat.description }} <strong>{{ catTools | length }}</strong> tools available.</p>
-</div>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li aria-current="page">{{ cat.label }}</li>
+  </ol>
+</nav>
+
+<header class="cat-hero cat-hero--editorial">
+  <div class="cat-hero__copy">
+    <span class="cat-hero__eyebrow">{{ cat.tagline }}</span>
+    <h1 class="cat-hero__title">{{ cat.label }}</h1>
+    <p class="cat-hero__lede">{{ cat.description }}</p>
+    <div class="cat-hero__meta">
+      <span class="cat-hero__badge"><strong>{{ catTools | length }}</strong> tools</span>
+      {% if cat.subcategories and cat.subcategories | length > 0 %}
+      <span class="cat-hero__badge cat-hero__badge--ghost">{{ cat.subcategories | length }} subcategories</span>
+      {% endif %}
+      <span class="cat-hero__badge cat-hero__badge--ghost">Updated FY 2026-27</span>
+    </div>
+  </div>
+  {% if cat.subcategories and cat.subcategories | length > 0 %}
+  <nav class="cat-hero__rail" aria-label="Jump to subcategory">
+    {% for sub in cat.subcategories %}
+    <a href="#{{ sub | lower | replace(' ', '-') | replace('&', 'and') }}" class="cat-hero__rail-link">{{ sub }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+</header>
 
 {% if cat.longDescription %}
 <p class="category-intro">{{ cat.longDescription }}</p>
+{% endif %}
+
+{# Reserved leaderboard ad slot above tools — no CLS, AdSense-ready #}
+<div class="ad-slot ad-slot--cat-top" data-ad-size="leaderboard" aria-hidden="true"></div>
+
+{# ===== POPULAR PICKS — flagship tools to anchor the page ===== #}
+{% if cat.popularToolSlugs and cat.popularToolSlugs | length > 0 %}
+<section class="cat-popular" aria-labelledby="cat-popular-heading">
+  <h2 id="cat-popular-heading" class="cat-popular-title">Popular {{ cat.shortLabel }} tools</h2>
+  <div class="cat-popular-grid">
+    {% for slug in cat.popularToolSlugs %}
+      {% for tool in catTools %}
+        {% if tool.slug == slug %}
+        <a href="/{{ tool.category }}/{{ tool.slug }}/" class="cat-popular-card">
+          <strong>{{ tool.shortTitle or tool.title }}</strong>
+          <span>{{ tool.description | truncate(90) }}</span>
+        </a>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+</section>
 {% endif %}
 
 {% if cat.subcategories and cat.subcategories | length > 0 %}
@@ -25,10 +70,14 @@
       <h2 class="cat-subcategory-title">{{ sub }}</h2>
       <div class="cat-grid">
         {% for tool in subTools %}
-        <a href="/{{ tool.category }}/{{ tool.slug }}/" class="cat-card">
-          <h3>{{ tool.shortTitle or tool.title }}</h3>
+        <article class="cat-card">
+          <div class="cat-card__head">
+            {% if tool.badge %}<span class="cat-card__badge">{{ tool.badge }}</span>{% endif %}
+            <span class="cat-card__cat">{{ sub | upper }}</span>
+          </div>
+          <h3><a href="/{{ tool.category }}/{{ tool.slug }}/">{{ tool.shortTitle or tool.title }}</a></h3>
           <p>{{ tool.description | truncate(100) }}</p>
-        </a>
+        </article>
         {% endfor %}
       </div>
     </section>
@@ -37,10 +86,47 @@
 {% else %}
   <div class="cat-grid">
     {% for tool in catTools %}
-    <a href="/{{ tool.category }}/{{ tool.slug }}/" class="cat-card">
-      <h3>{{ tool.shortTitle or tool.title }}</h3>
+    <article class="cat-card">
+      <div class="cat-card__head">
+        {% if tool.badge %}<span class="cat-card__badge">{{ tool.badge }}</span>{% endif %}
+        <span class="cat-card__cat">{{ cat.shortLabel | upper }}</span>
+      </div>
+      <h3><a href="/{{ tool.category }}/{{ tool.slug }}/">{{ tool.shortTitle or tool.title }}</a></h3>
       <p>{{ tool.description | truncate(100) }}</p>
-    </a>
+    </article>
+    {% if loop.index == 12 and catTools | length > 14 %}
+    <div class="ad-slot ad-slot--cat-mid" data-ad-size="responsive" aria-hidden="true"></div>
+    {% endif %}
     {% endfor %}
   </div>
+{% endif %}
+
+{# ===== CATEGORY FAQ — surfaces SEO and reduces support friction ===== #}
+{% if cat.faqs and cat.faqs | length > 0 %}
+<section class="cat-faqs" aria-labelledby="cat-faqs-heading">
+  <h2 id="cat-faqs-heading">Frequently asked about {{ cat.shortLabel | lower }} tools</h2>
+  <div class="tool-faqs">
+    {% for faq in cat.faqs %}
+    <details>
+      <summary>{{ faq.q }}</summary>
+      <p>{{ faq.a }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for faq in cat.faqs %}
+    {
+      "@type": "Question",
+      "name": "{{ faq.q }}",
+      "acceptedAnswer": { "@type": "Answer", "text": "{{ faq.a }}" }
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
 {% endif %}

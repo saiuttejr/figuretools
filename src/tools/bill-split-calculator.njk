@@ -1,6 +1,6 @@
 ---
 title: Bill Split Calculator
-metaTitle: "Bill Split Calculator - Split Bills Equally or Custom | Toolsz"
+metaTitle: "Bill Split Calculator - Split Bills Equally or Custom | figuretools.com"
 metaDescription: "Split bills equally or with custom amounts per person. Handles 2-6 people with validation. Perfect for group dinners, trips, and shared expenses."
 description: "Split bills equally or with custom per-person amounts. Supports 2-6 people with automatic validation."
 icon: ""
@@ -175,7 +175,7 @@ function calculate() {
 
         let cardsHTML = "";
         for (const s of shares) {
-            cardsHTML += '<div class="result-card"><div class="result-label">' + s.name + '</div><div class="result-value">' + formatINR(s.amt) + '</div></div>';
+            cardsHTML += '<div class="result-card"><div class="result-label">' + escapeHtml(s.name) + '</div><div class="result-value">' + formatINR(s.amt) + '</div></div>';
         }
         document.getElementById("customResultCards").innerHTML = cardsHTML;
         document.getElementById("customResults").style.display = "block";

@@ -95,9 +95,9 @@ permalink: /business/cost-per-unit-calculator/
     var totalUnits = getNum("totalUnits");
     var sellingPrice = getNum("sellingPrice");
 
-    if (!validateNum("fixedCosts", "fixedCostsError", "Fixed costs are required", true)) return;
-    if (!validateNum("variableCost", "variableCostError", "Variable cost is required", true)) return;
-    if (!validateNum("totalUnits", "totalUnitsError", "Total units are required")) return;
+    if (!validateNum(fixedCosts, "fixedCostsError", "Fixed costs are required", true)) return;
+    if (!validateNum(variableCost, "variableCostError", "Variable cost is required", true)) return;
+    if (!validateNum(totalUnits, "totalUnitsError", "Total units are required")) return;
     if (totalUnits <= 0) { document.getElementById("totalUnitsError").textContent = "Units must be greater than zero"; return; }
 
     var fixedPerUnit = fixedCosts / totalUnits;

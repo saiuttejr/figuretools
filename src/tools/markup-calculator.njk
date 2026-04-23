@@ -103,21 +103,21 @@ permalink: /business/markup-calculator/
     var mode = getVal("mode");
     var cost = getNum("costPrice");
 
-    if (!validateNum("cost", "costPriceError", "Cost price is required")) return;
+    if (!validateNum(cost, "costPriceError", "Cost price is required")) return;
     if (cost === 0) { document.getElementById("costPriceError").textContent = "Cost price cannot be zero"; return; }
 
     var sp, markupPct, profit, marginPct;
 
     if (mode === "findMarkup") {
       sp = getNum("sellingPrice");
-      if (!validateNum("sp", "sellingPriceError", "Selling price is required")) return;
+      if (!validateNum(sp, "sellingPriceError", "Selling price is required")) return;
 
       profit = sp - cost;
       markupPct = (profit / cost) * 100;
       marginPct = sp > 0 ? (profit / sp) * 100 : 0;
     } else {
       markupPct = getNum("markupPct");
-      if (!validateNum("markupPct", "markupPctError", "Markup % is required", true)) return;
+      if (!validateNum(markupPct, "markupPctError", "Markup % is required", true)) return;
 
       sp = cost * (1 + markupPct / 100);
       profit = sp - cost;

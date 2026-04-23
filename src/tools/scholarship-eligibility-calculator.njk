@@ -187,8 +187,8 @@ permalink: /education/scholarship-eligibility-calculator/
     const course = getVal("course");
     const state = getVal("state");
 
-    if (!validateNum("marks", 0, 100, "marksError", "Enter marks between 0 and 100")) return;
-    if (!validateNum("income", 0, 100000000, "incomeError", "Enter a valid income amount")) return;
+    if (!validateNum(marks, 0, 100, "marksError", "Enter marks between 0 and 100")) return;
+    if (!validateNum(income, 0, 100000000, "incomeError", "Enter a valid income amount")) return;
 
     const matched = [];
     scholarships.forEach(function(s) {
@@ -201,12 +201,12 @@ permalink: /education/scholarship-eligibility-calculator/
 
     const listEl = document.getElementById("scholarshipList");
     if (matched.length === 0) {
-      listEl.innerHTML = '<p style="text-align:center;color:var(--text-secondary);">No matching scholarships found. Try adjusting your criteria.</p>';
+      listEl.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);">No matching scholarships found. Try adjusting your criteria.</p>';
     } else {
       let html = "";
       matched.forEach(function(s) {
         html += '<div class="result-card" style="margin-bottom:0.75rem;">';
-        html += '<div class="result-label" style="font-weight:600;color:var(--primary);">' + s.name + '</div>';
+        html += '<div class="result-label" style="font-weight:600;color:var(--color-primary);">' + s.name + '</div>';
         html += '<div class="result-note">' + s.description + '</div>';
         html += '</div>';
       });

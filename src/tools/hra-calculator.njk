@@ -141,6 +141,22 @@ function calculate() {
 
   setResult("resultSummary", _sf());
 
+  // Prescriptive HRA recommendation \u2014 which rule binds, and what to do about it
+  (function decideHRA() {
+    var msg, tone = null;
+    if (rent === 0) {
+      msg = "You're not claiming any rent \u2014 entire HRA of <strong>" + formatCurrency(Math.round(hra)) + "</strong> is taxable. If you actually pay rent, claim it (rent receipts up to \u20b91 lakh/year don't need landlord PAN).";
+      tone = "warn";
+    } else if (ruleA === minVal) {
+      msg = "Your employer's HRA component is the bottleneck. Ask HR to <strong>increase HRA share of CTC</strong> at the next revision \u2014 it's the only lever to lift this exemption.";
+    } else if (ruleC === minVal) {
+      msg = "Rule C (rent \u2212 10% basic) caps you. Paying <strong>" + formatCurrency(Math.round((Math.min(ruleA, ruleB) + 0.10 * basic) - rent)) + "/year more rent</strong> would maximise your exemption \u2014 only worth it if rent rises naturally.";
+    } else {
+      msg = "City-cap binds: in a " + (isMetro ? "metro" : "non-metro") + ", " + (isMetro ? "50%" : "40%") + " of basic is your ceiling. You're already capturing the full allowed exemption of <strong>" + formatCurrency(Math.round(exemption)) + "</strong>.";
+    }
+    setDecisionSummary(msg, tone ? { tone: tone } : null);
+  })();
+
   show("results");
   show("shareBar");
 }

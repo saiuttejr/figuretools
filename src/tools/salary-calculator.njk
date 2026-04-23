@@ -1,5 +1,5 @@
 ---
-title: "Salary Slip Breakdown"
+title: "Salary Calculator"
 metaTitle: "CTC to In-Hand Salary Calculator | figuretools.com"
 metaDescription: "Free CTC to in-hand salary calculator. Get full salary slip breakdown with PF, HRA, professional tax, and gratuity for all Indian states. Instant results."
 description: "Convert CTC to in-hand salary with complete breakup — basic, HRA, PF, professional tax, gratuity, and take-home pay for all Indian states."
@@ -188,6 +188,21 @@ function calculate() {
   var _sf = () => { const net = document.getElementById("monthlyNet"); return net ? "Your monthly take-home pay: " + net.textContent + "." : ""; };
 
   setResult("resultSummary", _sf());
+
+  // Prescriptive salary insight \u2014 take-home gap + structure suggestion
+  (function decideSalary() {
+    var monthlyCTC = ctc / 12;
+    var leakage = monthlyCTC - netMonthly;
+    var leakagePct = monthlyCTC > 0 ? Math.round(leakage / monthlyCTC * 100) : 0;
+    var msg, tone = null;
+    if (leakagePct > 30) {
+      msg = "<strong>" + leakagePct + "%</strong> of your CTC vanishes before take-home. Most of it (PF + tax) is forced savings or unavoidable. Negotiate <strong>basic at ~40% of CTC</strong> next time \u2014 lifts HRA and gratuity without changing CTC.";
+      tone = "warn";
+    } else {
+      msg = "Take-home of <strong>" + f(netMonthly) + "/month</strong> is healthy for your CTC. Park 20% in SIPs before lifestyle inflation kicks in \u2014 the rule that compounds wealth fastest.";
+    }
+    setDecisionSummary(msg, tone ? { tone: tone } : null);
+  })();
 
   show("results");
   show("shareBar");
