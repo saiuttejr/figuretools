@@ -10,40 +10,94 @@ permalink: /finance/hra-calculator/
 ---
 {% extends "tool.njk" %}
 {% block toolInputs %}
-<div class="form-group">
-  <label for="basicAnnual">Annual Basic Salary</label>
-  <div class="input-wrapper has-unit-left">
-    <span class="input-unit">₹</span>
-    <input type="number" id="basicAnnual" placeholder="e.g. 600000" min="0" step="1000">
-  </div>
-  <span class="error-msg" id="basicAnnual-error"></span>
+<div class="vs-mode-toggle" id="vsModeToggle">
+  <button type="button" class="vs-btn vs-btn--active" data-mode="single">Single Calculation</button>
+  <button type="button" class="vs-btn" data-mode="compare">Compare Two Scenarios</button>
 </div>
-<div class="form-group">
-  <label for="hraReceived">HRA Received (Annual)</label>
-  <div class="input-wrapper has-unit-left">
-    <span class="input-unit">₹</span>
-    <input type="number" id="hraReceived" placeholder="e.g. 300000" min="0" step="1000">
+
+<div class="vs-columns" id="vsColumns">
+<div class="vs-col vs-col--a" id="vsColA">
+  <div class="vs-col-label hidden" id="vsLabelA">Scenario A</div>
+  <div class="form-group">
+    <label for="basicAnnual">Annual Basic Salary</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="basicAnnual" placeholder="e.g. 600000" min="0" step="1000">
+    </div>
+    <input type="range" id="basicAnnualSlider" min="100000" max="5000000" step="10000" value="600000" aria-label="Basic salary slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹1L</span><span>₹50L</span></div>
+    <span class="error-msg" id="basicAnnual-error"></span>
   </div>
-  <span class="error-msg" id="hraReceived-error"></span>
-</div>
-<div class="form-group">
-  <label for="rentPaid">Total Rent Paid (Annual)</label>
-  <div class="input-wrapper has-unit-left">
-    <span class="input-unit">₹</span>
-    <input type="number" id="rentPaid" placeholder="e.g. 240000" min="0" step="1000">
+  <div class="form-group">
+    <label for="hraReceived">HRA Received (Annual)</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="hraReceived" placeholder="e.g. 300000" min="0" step="1000">
+    </div>
+    <span class="error-msg" id="hraReceived-error"></span>
   </div>
-  <span class="error-msg" id="rentPaid-error"></span>
+  <div class="form-group">
+    <label for="rentPaid">Total Rent Paid (Annual)</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="rentPaid" placeholder="e.g. 240000" min="0" step="1000">
+    </div>
+    <input type="range" id="rentPaidSlider" min="0" max="600000" step="5000" value="240000" aria-label="Rent paid slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹0</span><span>₹6L</span></div>
+    <span class="error-msg" id="rentPaid-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="isMetro">City Type</label>
+    <select id="isMetro">
+      <option value="metro">Metro (Delhi, Mumbai, Chennai, Kolkata)</option>
+      <option value="non-metro">Non-Metro</option>
+    </select>
+  </div>
 </div>
-<div class="form-group">
-  <label for="isMetro">City Type</label>
-  <select id="isMetro">
-    <option value="metro">Metro (Delhi, Mumbai, Chennai, Kolkata)</option>
-    <option value="non-metro">Non-Metro</option>
-  </select>
+
+<div class="vs-col vs-col--b hidden" id="vsColB">
+  <div class="vs-col-label">Scenario B</div>
+  <div class="form-group">
+    <label for="basicAnnualB">Annual Basic Salary</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="basicAnnualB" placeholder="e.g. 600000" min="0" step="1000">
+    </div>
+    <input type="range" id="basicAnnualBSlider" min="100000" max="5000000" step="10000" value="600000" aria-label="Scenario B basic salary slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹1L</span><span>₹50L</span></div>
+    <span class="error-msg" id="basicAnnualB-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="hraReceivedB">HRA Received (Annual)</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="hraReceivedB" placeholder="e.g. 300000" min="0" step="1000">
+    </div>
+    <span class="error-msg" id="hraReceivedB-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="rentPaidB">Total Rent Paid (Annual)</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="rentPaidB" placeholder="e.g. 300000" min="0" step="1000">
+    </div>
+    <input type="range" id="rentPaidBSlider" min="0" max="600000" step="5000" value="300000" aria-label="Scenario B rent paid slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹0</span><span>₹6L</span></div>
+    <span class="error-msg" id="rentPaidB-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="isMetroB">City Type</label>
+    <select id="isMetroB">
+      <option value="metro">Metro (Delhi, Mumbai, Chennai, Kolkata)</option>
+      <option value="non-metro">Non-Metro</option>
+    </select>
+  </div>
+</div>
 </div>
 {% endblock %}
 
 {% block toolResults %}
+<div id="singleResults">
 <div class="result-grid">
   <div class="result-card highlight full-width">
     <div class="result-label">HRA Exemption (Tax-Free)</div>
@@ -73,6 +127,23 @@ permalink: /finance/hra-calculator/
     </tbody>
   </table>
 </div>
+</div>
+
+<div id="compareResults" class="hidden">
+  <div class="comparison-table-wrap">
+    <table class="comparison-table" id="compareTable">
+      <thead>
+        <tr><th></th><th>Scenario A</th><th>Scenario B</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>HRA Exemption</td><td id="cmpExA">—</td><td id="cmpExB">—</td></tr>
+        <tr><td>Taxable HRA</td><td id="cmpTaxA">—</td><td id="cmpTaxB">—</td></tr>
+        <tr><td>Monthly Tax Saving</td><td id="cmpSavA">—</td><td id="cmpSavB">—</td></tr>
+        <tr><td>Binding Rule</td><td id="cmpRuleA">—</td><td id="cmpRuleB">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}
 
 {% block toolContent %}
@@ -100,7 +171,25 @@ permalink: /finance/hra-calculator/
 
 {% block toolScript %}
 <script>
+FT.initVsMode();
+
+function calcHRA(basic, hra, rent, isMetro) {
+  var ruleA = hra;
+  var ruleB = (isMetro ? 0.50 : 0.40) * basic;
+  var ruleC = Math.max(0, rent - 0.10 * basic);
+  var exemption = Math.min(ruleA, ruleB, ruleC);
+  var taxableHRA = Math.max(0, hra - exemption);
+  var monthlySaving = Math.round(exemption * 0.30 / 12);
+  var bindingRule = exemption === ruleA ? "A (HRA received)" : exemption === ruleC ? "C (Rent − 10% basic)" : "B (" + (isMetro ? "50%" : "40%") + " basic)";
+  return { ruleA: ruleA, ruleB: ruleB, ruleC: ruleC, exemption: exemption, taxableHRA: taxableHRA, monthlySaving: monthlySaving, bindingRule: bindingRule };
+}
+
 function calculate() {
+  if (vsMode === "compare") return calculateCompare();
+
+  document.getElementById("singleResults").classList.remove("hidden");
+  document.getElementById("compareResults").classList.add("hidden");
+
   const bOk = validateNum("basicAnnual", { min: 0, required: true });
   const hOk = validateNum("hraReceived", { min: 0, required: true });
   const rOk = validateNum("rentPaid", { min: 0, required: true });
@@ -111,48 +200,38 @@ function calculate() {
   const rent = getNum("rentPaid");
   const isMetro = getVal("isMetro") === "metro";
 
-  const ruleA = hra;
-  const ruleB = (isMetro ? 0.50 : 0.40) * basic;
-  const ruleC = Math.max(0, rent - 0.10 * basic);
+  var res = calcHRA(basic, hra, rent, isMetro);
 
-  const exemption = Math.min(ruleA, ruleB, ruleC);
-  const taxableHRA = Math.max(0, hra - exemption);
-  const monthlySaving = Math.round(exemption * 0.30 / 12);
-
-  // Determine which rule is the minimum
-  const minVal = exemption;
-
-  setResult("hraExemption", formatCurrency(Math.round(exemption)));
+  setResult("hraExemption", formatCurrency(Math.round(res.exemption)));
   setResult("hraNote", "Minimum of the three values below");
-  setResult("taxableHRA", formatCurrency(Math.round(taxableHRA)));
-  setResult("monthlySaving", formatCurrency(monthlySaving));
+  setResult("taxableHRA", formatCurrency(Math.round(res.taxableHRA)));
+  setResult("monthlySaving", formatCurrency(res.monthlySaving));
 
-  setResult("ruleA", formatCurrency(Math.round(ruleA)));
+  setResult("ruleA", formatCurrency(Math.round(res.ruleA)));
   setResult("ruleBLabel", "B. " + (isMetro ? "50%" : "40%") + " of Basic Salary");
-  setResult("ruleB", formatCurrency(Math.round(ruleB)));
-  setResult("ruleC", formatCurrency(Math.round(ruleC)));
+  setResult("ruleB", formatCurrency(Math.round(res.ruleB)));
+  setResult("ruleC", formatCurrency(Math.round(res.ruleC)));
 
-  // Flag the winning (minimum) rule
-  setResult("ruleA_flag", ruleA === minVal ? "← Minimum" : "");
-  setResult("ruleB_flag", ruleB === minVal && ruleA !== minVal ? "← Minimum" : "");
-  setResult("ruleC_flag", ruleC === minVal && ruleA !== minVal && ruleB !== minVal ? "← Minimum" : "");
+  setResult("ruleA_flag", res.ruleA === res.exemption ? "← Minimum" : "");
+  setResult("ruleB_flag", res.ruleB === res.exemption && res.ruleA !== res.exemption ? "← Minimum" : "");
+  setResult("ruleC_flag", res.ruleC === res.exemption && res.ruleA !== res.exemption && res.ruleB !== res.exemption ? "← Minimum" : "");
 
   var _sf = () => { const ex = document.getElementById("hraExemption"); return ex ? "Maximum HRA exemption: " + ex.textContent + " per year." : ""; };
 
   setResult("resultSummary", _sf());
 
-  // Prescriptive HRA recommendation \u2014 which rule binds, and what to do about it
+  // Prescriptive HRA recommendation
   (function decideHRA() {
     var msg, tone = null;
     if (rent === 0) {
       msg = "You're not claiming any rent \u2014 entire HRA of <strong>" + formatCurrency(Math.round(hra)) + "</strong> is taxable. If you actually pay rent, claim it (rent receipts up to \u20b91 lakh/year don't need landlord PAN).";
       tone = "warn";
-    } else if (ruleA === minVal) {
+    } else if (res.ruleA === res.exemption) {
       msg = "Your employer's HRA component is the bottleneck. Ask HR to <strong>increase HRA share of CTC</strong> at the next revision \u2014 it's the only lever to lift this exemption.";
-    } else if (ruleC === minVal) {
-      msg = "Rule C (rent \u2212 10% basic) caps you. Paying <strong>" + formatCurrency(Math.round((Math.min(ruleA, ruleB) + 0.10 * basic) - rent)) + "/year more rent</strong> would maximise your exemption \u2014 only worth it if rent rises naturally.";
+    } else if (res.ruleC === res.exemption) {
+      msg = "Rule C (rent \u2212 10% basic) caps you. Paying <strong>" + formatCurrency(Math.round((Math.min(res.ruleA, res.ruleB) + 0.10 * basic) - rent)) + "/year more rent</strong> would maximise your exemption \u2014 only worth it if rent rises naturally.";
     } else {
-      msg = "City-cap binds: in a " + (isMetro ? "metro" : "non-metro") + ", " + (isMetro ? "50%" : "40%") + " of basic is your ceiling. You're already capturing the full allowed exemption of <strong>" + formatCurrency(Math.round(exemption)) + "</strong>.";
+      msg = "City-cap binds: in a " + (isMetro ? "metro" : "non-metro") + ", " + (isMetro ? "50%" : "40%") + " of basic is your ceiling. You're already capturing the full allowed exemption of <strong>" + formatCurrency(Math.round(res.exemption)) + "</strong>.";
     }
     setDecisionSummary(msg, tone ? { tone: tone } : null);
   })();
@@ -161,6 +240,63 @@ function calculate() {
   show("shareBar");
 }
 
-FT.createCalculator({ calculate: calculate, autoCalc: false });
+function calculateCompare() {
+  var bOkA = validateNum("basicAnnual", { min: 0, required: true });
+  var hOkA = validateNum("hraReceived", { min: 0, required: true });
+  var rOkA = validateNum("rentPaid", { min: 0, required: true });
+  var bOkB = validateNum("basicAnnualB", { min: 0, required: true });
+  var hOkB = validateNum("hraReceivedB", { min: 0, required: true });
+  var rOkB = validateNum("rentPaidB", { min: 0, required: true });
+  if (!bOkA || !hOkA || !rOkA || !bOkB || !hOkB || !rOkB) return;
+
+  var resA = calcHRA(getNum("basicAnnual"), getNum("hraReceived"), getNum("rentPaid"), getVal("isMetro") === "metro");
+  var resB = calcHRA(getNum("basicAnnualB"), getNum("hraReceivedB"), getNum("rentPaidB"), getVal("isMetroB") === "metro");
+
+  document.getElementById("singleResults").classList.add("hidden");
+  document.getElementById("compareResults").classList.remove("hidden");
+
+  function setCell(id, val, isWinner) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = val;
+    el.className = isWinner ? "winner" : "";
+  }
+
+  var exWin = resA.exemption >= resB.exemption ? "A" : "B";
+  var savWin = resA.monthlySaving >= resB.monthlySaving ? "A" : "B";
+
+  setCell("cmpExA", formatCurrency(Math.round(resA.exemption)), exWin === "A");
+  setCell("cmpExB", formatCurrency(Math.round(resB.exemption)), exWin === "B");
+  setCell("cmpTaxA", formatCurrency(Math.round(resA.taxableHRA)), false);
+  setCell("cmpTaxB", formatCurrency(Math.round(resB.taxableHRA)), false);
+  setCell("cmpSavA", formatCurrency(resA.monthlySaving), savWin === "A");
+  setCell("cmpSavB", formatCurrency(resB.monthlySaving), savWin === "B");
+  setCell("cmpRuleA", resA.bindingRule, false);
+  setCell("cmpRuleB", resB.bindingRule, false);
+
+  var diff = Math.abs(resA.exemption - resB.exemption);
+  var winner = resA.exemption >= resB.exemption ? "A" : "B";
+  var msg;
+  if (diff < 500) {
+    msg = "Both scenarios yield nearly the same HRA exemption. The binding rule differs \u2014 check which one gives you more room to optimise.";
+  } else {
+    msg = "<strong>Scenario " + winner + " saves " + formatCurrency(Math.round(diff)) + " more per year</strong> in tax-free HRA. That's roughly <strong>" + formatCurrency(Math.round(diff * 0.30 / 12)) + "/month</strong> extra at the 30% slab.";
+  }
+  setDecisionSummary(msg);
+
+  show("results");
+  show("shareBar");
+}
+
+FT.createCalculator({
+  calculate: calculate,
+  autoCalc: false,
+  onInit: function() {
+    FT.initSliderSync('basicAnnualSlider', 'basicAnnual');
+    FT.initSliderSync('rentPaidSlider', 'rentPaid');
+    FT.initSliderSync('basicAnnualBSlider', 'basicAnnualB');
+    FT.initSliderSync('rentPaidBSlider', 'rentPaidB');
+  }
+});
 </script>
 {% endblock %}

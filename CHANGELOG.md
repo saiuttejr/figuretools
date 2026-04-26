@@ -8,6 +8,185 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [8.1.0] — 2026-04-27
+
+### Added — Phase 4A-D: Decision Layer, Engagement & Monetisation Prep
+
+This release adds the **interpretation tier system**, **slider-synced inputs**, **seasonal urgency banners**, **WhatsApp share enrichment**, **category in-grid ad slots**, **search icon fix**, and **expanded tests**.
+
+**Phase 4A — Slider Sync & Interpretation Tiers**
+- **Slider sync on salary-calculator** — 4 range sliders (annualCTC ₹3L–₹1Cr, basicPercent 10–100%) in both VS-mode columns, wired via `FT.initSliderSync()`
+- **Slider sync on home-loan-eligibility-calculator** — 8 range sliders (monthlySalary, existingEMIs, rate, tenure × 2 VS columns) wired via `FT.initSliderSync()`
+- **Interpretation tiers on 46 tools** — Data-driven result context cards (`tools.json → tool.njk → .interpretation-card`). Each tool gets a title, intro paragraph, and 3–5 labelled tiers with range, tone (`good`/`info`/`warn`/`danger`), and plain-language message. Coverage: 12 finance, 8 health, 11 business, plus 15 pre-existing tools.
+
+**Phase 4B — Share Upgrade & Seasonal Banners**
+- **WhatsApp share enrichment** — Share handler now checks for `#resultSummary` element and appends its text after the URL, giving recipients context without visiting the page
+- **Seasonal urgency banners** — Data-driven banner system in `tool.njk`. Configured per tool in `tools.json` with `seasonal.emoji`, `seasonal.message`, `seasonal.startMMDD`, `seasonal.endMMDD`. JS checks current date against range (supports year-wrap), respects localStorage dismiss (`seasonal_dismissed_{slug}`). CSS in `_components.css`. 3 tools configured: salary-calculator (Mar–May appraisal season), income-tax-calculator (Apr–Jul ITR filing), gst-calculator (Jan–Dec year-round)
+
+**Phase 4C — Category Ad Slots & Search Fix**
+- **Category in-grid ad slots** — `ad-slot--cat-mid` div inserted after every 2nd subcategory section in `category-grid.njk` (finance, health, business pages). Uses `divisibleby(2)` Nunjucks filter with `not loop.last` guard. `aria-hidden="true"`, `data-ad-size="responsive"`.
+- **Search icon spinner fix** — Header search SVG was 14×14px with stroke-width 2, making the circle look like a loading spinner. Fixed to 16×16px, stroke-width 2.5, `stroke-linecap="round"` for a crisper magnifying-glass appearance. CSS `.search-icon` dimensions updated to match.
+
+**Phase 4D — Test Hardening**
+- **Schema tests** — 3 new tests in `tools-schema.test.js`: interpretation tier structure validation (title, intro, tiers array with label/message/tone), minimum 20 tools with interpretation, seasonal field structure (message, startMMDD/endMMDD as 4-digit strings)
+- **Utils tests** — 2 new `describe` blocks in `utils.test.js`: `initVsMode` (3 tests: namespace registration, no-crash on missing elements, toggle compare class) and `WhatsApp share with resultSummary` (1 test: initShareButtons registration)
+
+### Changed
+- `src/_data/tools.json` — 46 tools now have `interpretation` object (title, intro, tiers[]); 3 tools have `seasonal` object
+- `src/tools/salary-calculator.njk` — 4 range sliders added (2 inputs × 2 VS columns) with `initSliderSync()` calls
+- `src/tools/home-loan-eligibility-calculator.njk` — 8 range sliders added (4 inputs × 2 VS columns) with `initSliderSync()` calls
+- `src/js/utils.js` — WhatsApp share handler upgraded to append `#resultSummary` text
+- `src/templates/tool.njk` — Seasonal banner HTML block + client-side date-range JS with localStorage dismiss
+- `src/css/partials/_components.css` — `.seasonal-banner` styles (flex layout, accent background, close button)
+- `src/templates/partials/category-grid.njk` — In-grid ad slot after every 2nd subcategory section
+- `src/templates/base.njk` — Search icon SVG: 16×16, stroke-width 2.5, stroke-linecap round
+- `src/css/partials/_layout.css` — `.header-search .search-icon` dimensions updated to 16px
+
+### Build / Test Status
+- **Build**: 120 files (Eleventy 3.1.5)
+- **Tests**: 473 tests / 17 files (vitest) — up from 466
+
+## [8.0.0] — 2026-04-26
+
+### Changed — Decision-Brand Repositioning (Phases 0–3)
+
+This release transforms figuretools.com from a generic calculator directory into a **decision-brand** — tools that help users make financial and life decisions, not just crunch numbers. Encompasses Phases 0 (strategic repositioning), 1 (de-emphasize low-value tools), 1.5 (Plausible analytics), 2 (embed mode, vs-mode, cross-linking, slider sync), and 3 (ad loader, FOUC fix, SEO touches).
+
+**Phase 0 — Strategic Repositioning**
+- Repositioned 67 tools as "active" decision-making tools; 33 commodity tools de-emphasized (noindex, removed from sitemap/search, hidden from directory)
+- `tools.json` updated: `deemphasized: true` flag on 33 tools; `nextTools[]` array for cross-linking decision journeys
+- Plausible Analytics integrated (`script.tagged-events.js`) with 5 custom events and 20-cap per session via `FT.track()`
+
+**Phase 1 — Embed Mode & VS-Mode**
+- Embed mode via `?embed=1` query param: CSS-level chrome hiding (header, sidebar, footer stripped before paint via `html.is-embed` class)
+- `src/static/embed.js` — standalone loader for third-party sites (no FT dependency)
+- `src/pages/embed.njk` — embed documentation page
+- VS-mode (Compare) pattern for financial tools: side-by-side scenario comparison with toggle
+- `initVsMode()` centralized in `utils.js` — eliminates per-tool IIFE duplication
+- `initSliderSync()` — range sliders synced to text inputs for tactile scenario exploration
+- Embed event forwarding via `postMessage` for analytics on embedding partner sites
+
+**Phase 2 — FOUC Prevention (Critical Fix)**
+- Root cause: `global.css` loaded async via `preload+onload`; all visibility-hiding rules (`.hidden`, `.mega-menu`, `.mobile-menu-btn`, `.currency-menu`, `.sidebar`) were ONLY in async CSS — elements flashed visible during load gap
+- Fix: expanded `src/templates/critical.css` (~500 bytes) with `display:none` rules for all JS-toggled interactive elements
+- Added footer defensive grid rules to critical CSS
+- Switched CSS loading from `preload+onload` to `media="print" onload="this.media='all'"` pattern (more reliable async loading)
+
+**Phase 3 — Ad Loader System**
+- Created `src/js/ad-loader.js`: IntersectionObserver lazy loading, format selection (leaderboard/medium-rect/responsive), embed skip, `FT_AD_REFRESH` export with 30s cooldown
+- Wired into `base.njk` (gated on `site.adsenseApproved === true`, currently `false` — zero impact until approval)
+- Ad refresh in `initVsMode()` for in-results slot on compare toggle
+- Added `adConfig` to `site.json`: `{ maxSlotsPerPage: 3, refreshOnCompare: true, stickyMobileAnchor: false }`
+
+**Phase 4 — SEO Finishing Touches**
+- SearchAction JSON-LD on homepage for Google sitelinks search box (`/tools/?q={search_term}`)
+- CollectionPage JSON-LD on homepage
+- `twitter:site` meta tag from `site.twitterHandle`
+- SW cache bumped to `ft-v3-2026-04-26`
+
+### Added
+- `src/js/ad-loader.js` — lazy ad loading with IntersectionObserver
+- `src/static/embed.js` — standalone embed loader for third-party sites
+- `src/pages/embed.njk` — embed mode documentation page
+- `site.json`: `adConfig`, `twitterHandle`, `plausibleDomain` fields
+- Eleventy filters: `activeTools`, `activeByCategory`, `toolScope`
+
+### Changed
+- `src/templates/critical.css` — expanded with FOUC-preventing display:none rules (~500 bytes added)
+- `src/templates/base.njk` — CSS loading strategy (print+onload), ad-loader script tag (gated), twitter:site meta
+- `src/js/utils.js` — `~1080 lines` (was ~545): added `FT.track()`, `initVsMode()`, `initSliderSync()`, embed detection, ad refresh on vs-mode toggle
+- `src/_data/site.json` — added adConfig, twitterHandle; removed newsletter config
+- `src/index.njk` — SearchAction + CollectionPage JSON-LD schemas
+- `src/static/sw.js` — cache version `ft-v3-2026-04-26`
+- `src/css/partials/_components.css` — embed-mode hiding rules, vs-mode toggle styles, slider-sync styles
+- `eleventy.config.js` — `activeTools`, `activeByCategory`, `toolScope` filters added
+
+### Removed (Blog & Newsletter — built then killed)
+- Blog engine was built (post.njk, blog.njk, feed.njk, blog collection, readingTime filter, blog CSS, blog nav link, sitemap entries, draft placeholder post) then **removed** per user decision — not needed for current phase
+- Newsletter signup was built (partial template, JS handler in utils.js with localStorage queue/honeypot/dedup/Plausible event, newsletter CSS, tool.njk + blog placement) then **removed** per user decision
+- Deleted files: `src/templates/post.njk`, `src/blog.njk`, `src/feed.njk`, `src/templates/partials/newsletter-signup.njk`, `src/content/blog/`
+
+### Build / Test Status
+- **Build**: 120 files (Eleventy 3.1.5)
+- **Tests**: 466 tests / 17 files (vitest)
+
+## [7.3.0] — 2026-04-23
+
+### Changed — Editorial Tool-Page Reskin (Round 1 + Round 2)
+
+**Layout: 3-column → unified Calculator Card + editorial river**
+
+The previous tool-page layout (form | results | meta-rail) felt cramped at 1207px and left the right-side rail dominated by an empty 600px ad slot. Replaced with a unified 2-column Calculator Card and full-width editorial sections below.
+
+- **`tool-card` primitive** — `src/templates/tool.njk` 3-col `.tool-body` wrapper replaced with 2-col `.tool-card` (form left, results right) using a vertical divider. Results column tinted with `var(--color-bg-alt)` so the answer side reads as primary. Form-col padding `clamp(1.25rem, 2.5vw, 2rem)`. Stacks at `<960px` (form on top, divider becomes horizontal). (`src/css/partials/_components.css`, `src/css/partials/_responsive.css`)
+- **Meta-rail dropped entirely** — Old `<aside class="tool-meta-rail">` (formula card + half-page ad + TOC + footnote) removed. Bottom `<details id="panelFormula">` accordion also removed. (`src/templates/tool.njk`)
+- **Inline `tool-section--formula`** — Formula promoted to a full-width `<section>` with serif H2 (`tool-section__heading`, `var(--font-display)` clamp size), narrow editorial measure (max-width 80ch), and "Reference" eyebrow (`tool-section__eyebrow`). Preserves `#panelFormula` anchor. (`src/templates/tool.njk`, `src/css/partials/_components.css`)
+- **`tool-aftercard` editorial river** — Round 2 lifted `.scenario-strip`, `.interpretation-card`, and `.next-step-card` out of the cramped right-half of `.tool-card` into a new full-width `<section class="tool-aftercard hidden" id="toolAftercard">` rendered below the card and above the formula section. Hidden by default; revealed by `showResults()`; re-hidden on reset. Max-width 90ch, vertical flex column, gap `clamp(1.25rem, 2.5vw, 2rem)`. (`src/templates/tool.njk`, `src/js/utils.js`)
+- **Result hero promotion** — `.tool-card .result-card.highlight` spans full width of the results grid with display-serif numeric (`var(--font-display)`, `clamp(2rem, 3.5vw + 0.5rem, 3rem)`, weight 600, letter-spacing −0.02em) and a 4px primary accent left-bar. Other `result-card` items collapse to a compact label/value strip below with top border separators. (`src/css/partials/_components.css`)
+- **`result-summary` restyled inside card** — Now an italic editorial eyebrow above the hero (`var(--font-display)`, italic, 1rem, secondary color) instead of the legacy beige callout box. (`src/css/partials/_components.css`)
+- **Scenario strip full-width restyle** — Inside `.tool-aftercard`, tiles enlarge (`padding: 1rem 0.875rem`, value `font-size: 1.375rem`, gap `0.875rem`) and stack 1-column at `<720px`. (`src/css/partials/_components.css`)
+- **Formula section editorial tightening** — `.tool-section--formula .formula-reference` strips its accordion-era chrome (transparent background, no padding, line-height 1.65). H3/H4 use display serif. `pre`/`code`/`.formula-block` get a left-accent callout treatment (3px primary border, `var(--color-bg-alt)` background, padded 1rem/1.25rem). (`src/css/partials/_components.css`)
+
+**Sidebar: auto-collapsing rail on tool pages**
+
+- **`<body data-page-type="tool">` attribute** — `src/templates/base.njk` body tag now emits `data-page-type="tool"` when `isToolPage` is truthy, enabling page-type-scoped CSS.
+- **`--sidebar-collapsed-width: 56px`** added to design tokens. (`src/css/partials/_variables.css`)
+- **Auto-collapse behavior** — At `min-width: 769px`, `body[data-page-type="tool"] .sidebar` collapses to 56px with all children visibility-hidden. Hover or focus-within expands to 220px with elevated `--shadow-md`. Zero JS, 200ms transition. (`src/css/partials/_layout.css`)
+- **Chevron + "Browse" hint** — Collapsed rail shows a `›` chevron at top + small vertical "Browse" label (Round 2 upgrade from the original vertical "Tools" text). Both pseudos fade out on hover/focus. `cursor: pointer` cue on the rail. (`src/css/partials/_layout.css`)
+
+**Empty ad slots no longer take up space**
+
+- **`.ad-slot { display: none }` by default** — Reservations only become visible when AdSense fills the slot (`[data-ad-loaded="true"]`). Removes the empty 300×600 / 728×90 boxes that previously dominated layouts. (`src/css/partials/_editorial.css`)
+
+### Added — Google AdSense Integration (Verification Phase)
+
+- **AdSense loader gated by feature flags** — `src/templates/base.njk` head emits `<meta name="google-adsense-account">` + async `adsbygoogle.js` loader when `site.adsenseClient` is set AND (`site.adsenseApproved` OR `site.adsenseVerifying`). No `<ins>` ad units yet — verification-only mode avoids unfilled boxes during AdSense site review. (`src/templates/base.njk`)
+- **Site flags** — `adsenseClient: "ca-pub-2931660375656047"`, `adsenseVerifying: true`, `adsenseApproved: false` added to `src/_data/site.json`. Flip `adsenseApproved` after AdSense approval to switch from verification mode to live ads.
+- **`/ads.txt`** — Created at `src/static/ads.txt` (deploys to site root via passthrough) with publisher line `google.com, pub-2931660375656047, DIRECT, f08c47fec0942fa0`.
+- **CSP allowlist for AdSense** — `src/static/_headers` Content-Security-Policy expanded with `pagead2.googlesyndication.com`, `*.googlesyndication.com`, `*.googleadservices.com`, `*.google.com`, `*.doubleclick.net`, `*.gstatic.com` across `script-src`, `style-src`, `img-src`, `connect-src`, `frame-src`. (Note: `_headers` is a Netlify/Cloudflare Pages convention; Vercel ignores it. Still applied at the Eleventy level for future deployment portability.)
+
+### Changed — Contact Page Rewrite
+
+- **GitHub-issues-only support model** — `src/contact.njk` rewritten. Removed `hello@figuretools.com` mailto + Formspree placeholder (no inbox infrastructure exists). Two prominent CTAs link to `https://github.com/saiuttejr/figuretools-feedback/issues/new?...` (Report wrong result / Suggest calculator) plus an explicit "Email support is not currently offered" note.
+
+### Fixed — Production Deployment Issues
+
+**Stale Service Worker serving 0-byte cached CSS:**
+- **SW version bump** — `VERSION` constant in `src/static/sw.js` advanced from `'ft-v1'` to `'ft-v2-2026-04-23'`. The activate handler deletes any cache key not matching the new version, forcing all clients to re-fetch fresh shell + assets after activation.
+- **Auto-update + auto-reload** — `src/templates/base.njk` SW registration now: (a) calls `reg.update()` on every page load to proactively re-check `sw.js`; (b) posts `{ type: 'SKIP_WAITING' }` to any waiting/installed worker so it activates immediately; (c) listens for `controllerchange` and reloads the page once so fresh CSS/JS apply without manual refresh. Existing `SKIP_WAITING` message handler in `sw.js` already supported this contract.
+
+**Font 404 (`/static/fonts/anton-regular.woff2`):**
+- Eleventy passthrough mounts `src/static` at site root `/`, so the font deploys to `/fonts/anton-regular.woff2` — not `/static/fonts/...`. Updated all 4 stale references: preload link in `src/templates/base.njk`, `@font-face` `src` in `src/css/partials/_variables.css`, inline critical-CSS `@font-face` in `src/templates/critical.css`, and SW shell precache in `src/static/sw.js`.
+
+**`global.css` deploying as 0 bytes on Vercel (root cause of "site looks broken in production"):**
+- `src/css/global.css` is purely a chain of `@import url('partials/_xxx.css')` statements. `clean-css` v5 with `level: 2` was attempting to inline those imports during post-build minification; on Vercel's Linux build environment the inlining failed silently and overwrote `_site/css/global.css` with empty output (locally on Windows it left the file alone — different cwd resolution behavior). Browsers then fetched a 200 OK / 0-byte stylesheet, no styles loaded, page rendered unstyled.
+- **Fix in `scripts/minify-assets.js`**: added `inline: false` to the `CleanCSS` constructor (preserves `@import` statements; browser fetches each partial individually) and a defensive guard `result.styles.length > 0` before overwriting any file (never replace a non-empty source with an empty minified output, even when no errors are reported).
+
+### Build / Test Status
+- **Build**: 119 files (Eleventy 3.1.5)
+- **SEO check**: 118 pages — all required meta + JSON-LD present
+- **Tests**: 453 tests / 17 files (vitest)
+
+### Files Modified
+- `src/templates/tool.njk` — `.tool-card` 2-col wrapper, meta-rail removed, inline `tool-section--formula`, `tool-aftercard` lifted secondaries
+- `src/templates/base.njk` — `data-page-type="tool"` body attr, AdSense loader (gated), font preload path, SW auto-update + auto-reload registration
+- `src/templates/critical.css` — `@font-face` path → `/fonts/`
+- `src/contact.njk` — GitHub-issues-only rewrite
+- `src/_data/site.json` — `adsenseClient`, `adsenseVerifying`, `adsenseApproved` flags
+- `src/css/partials/_variables.css` — `--sidebar-collapsed-width`, font src path → `/fonts/`
+- `src/css/partials/_layout.css` — sidebar auto-collapse + chevron/Browse hint
+- `src/css/partials/_components.css` — `.tool-card`, `.tool-form-col`, `.tool-results-col`, `.tool-section`, `.tool-section--formula`, `.tool-section__eyebrow`, `.tool-section__heading`, `.tool-aftercard`, result hero promotion, scenario-strip restyle, formula section editorial tightening, calc/result chrome neutralization inside the card
+- `src/css/partials/_responsive.css` — `<960px` `.tool-card` stack rule, removed legacy `.tool-body`/`.tool-meta-rail` overrides
+- `src/css/partials/_editorial.css` — `.ad-slot` hidden until `data-ad-loaded="true"`, standalone `.input-slider` styles
+- `src/js/utils.js` — `showResults()` reveals `#toolAftercard`; `initResetButton()` re-hides it
+- `src/static/sw.js` — `VERSION` bump, font shell-precache path → `/fonts/`
+- `src/static/_headers` — CSP expanded for AdSense origins
+- `src/static/ads.txt` — New (publisher verification line)
+- `scripts/minify-assets.js` — `inline: false` for CleanCSS + empty-output guard
+
+### Git
+- Not yet committed (push triggers Vercel deploy)
+
 ## [7.2.0] — 2026-04-03
 
 ### Fixed — Security Hardening

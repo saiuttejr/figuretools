@@ -19,6 +19,46 @@
     if (_DEV && typeof console !== "undefined") console.warn("[FT] " + msg);
   }
 
+  // ── Analytics ────────────────────────────────
+
+  /** True when page is loaded inside an embed iframe (?embed=1) */
+  var _isEmbed = typeof root.location !== "undefined" && /[?&]embed=1/.test(root.location.search);
+
+  /** Set of slider IDs already tracked this session (dedup) */
+  var _trackedSliders = {};
+
+  /**
+   * Fire a Plausible custom event.
+   * No-op when plausible() is not defined (e.g. ad-blocker, local dev).
+   * Auto-populates tool & category from page DOM when not supplied.
+   * In embed mode, also posts the event to the parent frame.
+   */
+  function track(eventName, props) {
+    props = props || {};
+    // Auto-populate tool/category from page meta if not supplied
+    if (!props.tool || !props.category) {
+      var form = document.getElementById("calcForm");
+      var layout = document.querySelector(".tool-layout");
+      if (!props.tool && form) props.tool = form.getAttribute("data-tool-slug") || "";
+      if (!props.category && layout) props.category = layout.getAttribute("data-category") || "";
+    }
+    // Fire to Plausible
+    if (typeof root.plausible === "function") {
+      root.plausible(eventName, { props: props });
+    }
+    // In embed mode, forward event to parent via postMessage
+    if (_isEmbed && root.parent !== root) {
+      try {
+        root.parent.postMessage({
+          type: "figuretools:event",
+          event: eventName,
+          props: props
+        }, "*");
+      } catch (e) { /* cross-origin — ignore */ }
+    }
+    if (_DEV) _warn("track: " + eventName + " " + JSON.stringify(props));
+  }
+
   // ── Formatting ───────────────────────────────
 
   /** Format a number as Indian currency string (no symbol) */
@@ -266,6 +306,7 @@
         var orig = copyBtn.textContent;
         navigator.clipboard.writeText(url).then(function () {
           copyBtn.textContent = "✓ Copied!";
+          track("Share", { method: "copy-link" });
           setTimeout(function () { copyBtn.textContent = orig; }, 2000);
         }).catch(function () {
           copyBtn.textContent = "⚠ Failed";
@@ -284,6 +325,7 @@
         var orig = copyResultBtn.textContent;
         navigator.clipboard.writeText(header + text).then(function () {
           copyResultBtn.textContent = "✓ Copied!";
+          track("Share", { method: "copy-result" });
           setTimeout(function () { copyResultBtn.textContent = orig; }, 2000);
         }).catch(function () {
           copyResultBtn.textContent = "⚠ Failed";
@@ -300,8 +342,14 @@
         }
         var h1 = document.querySelector("h1");
         var title = h1 ? h1.textContent : "Calculator";
-        var text = encodeURIComponent(title + " — " + url);
+        var summary = "";
+        var sumEl = document.getElementById("resultSummary");
+        if (sumEl && sumEl.textContent.trim()) {
+          summary = "\n" + sumEl.textContent.trim();
+        }
+        var text = encodeURIComponent(title + " — " + url + summary);
         waBtn.href = "https://wa.me/?text=" + text;
+        track("Share", { method: "whatsapp" });
       });
     }
   }
@@ -346,6 +394,54 @@
       if (!isNaN(num)) {
         slider.value = Math.min(Math.max(num, parseFloat(slider.min || 0)), parseFloat(slider.max || 100));
       }
+    });
+    // Track slider interaction once per slider per session
+    slider.addEventListener("change", function () {
+      if (!_trackedSliders[sliderId]) {
+        _trackedSliders[sliderId] = true;
+        track("Slider", { slider: sliderId });
+      }
+    });
+  }
+
+  /**
+   * initVsMode — shared vs-mode toggle handler.
+   * Sets root.vsMode and fires a Compare event when switching to compare.
+   * Call from onInit in tools that have a vs-mode toggle.
+   */
+  function initVsMode() {
+    root.vsMode = root.vsMode || "single";
+    var toggleEl = document.getElementById("vsModeToggle");
+    if (!toggleEl) return;
+    var btns = toggleEl.querySelectorAll(".vs-btn");
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var mode = btn.getAttribute("data-mode");
+        if (mode === root.vsMode) return;
+        root.vsMode = mode;
+        btns.forEach(function (b) { b.classList.remove("vs-btn--active"); });
+        btn.classList.add("vs-btn--active");
+        var colB = document.getElementById("vsColB");
+        var labelA = document.getElementById("vsLabelA");
+        var cols = document.getElementById("vsColumns");
+        if (mode === "compare") {
+          colB.classList.remove("hidden");
+          labelA.classList.remove("hidden");
+          cols.classList.add("vs-columns--compare");
+          track("Compare");
+        } else {
+          colB.classList.add("hidden");
+          labelA.classList.add("hidden");
+          cols.classList.remove("vs-columns--compare");
+        }
+        // Refresh in-results ad slot on mode switch
+        if (typeof root.FT_AD_REFRESH === "function") {
+          var adSlot = document.querySelector('.ad-slot[data-ad-position="in-results"]');
+          if (adSlot && adSlot.getAttribute("data-ad-loaded") === "true") {
+            root.FT_AD_REFRESH(adSlot);
+          }
+        }
+      });
     });
   }
 
@@ -722,31 +818,42 @@
     if (form && form.dataset.ftInit) { _warn("createCalculator: already initialized on #" + formId); return; }
     if (form) form.dataset.ftInit = "1";
 
+    // Tracked wrapper: fires Calculate event after successful calcFn
+    var _calcCount = 0;
+    function trackedCalc() {
+      calcFn();
+      _calcCount++;
+      // Only track first 20 per session to avoid noise from autoCalc
+      if (_calcCount <= 20) {
+        track("Calculate", { mode: root.vsMode || "single" });
+      }
+    }
+
     // Wire calculate button
     var btn = document.getElementById("calculateBtn");
-    if (btn) btn.addEventListener("click", calcFn);
+    if (btn) btn.addEventListener("click", trackedCalc);
 
     // Enter key triggers calculate on form inputs
     if (form) {
       form.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
           e.preventDefault();
-          calcFn();
+          trackedCalc();
         }
       });
     }
 
     // Auto-calculate (debounced)
-    if (autoCalc) initAutoCalc(formId, calcFn);
+    if (autoCalc) initAutoCalc(formId, trackedCalc);
 
     // Custom init (e.g. toggle listeners)
     if (opts.onInit) opts.onInit();
 
     // Restore from URL or apply defaults
     if (restoreFromURL(formId)) {
-      calcFn();
+      trackedCalc();
     } else {
-      applyDefaults(formId, calcFn);
+      applyDefaults(formId, trackedCalc);
     }
 
     // Share + reset
@@ -757,6 +864,19 @@
     root.addEventListener('popstate', function() {
       if (restoreFromURL(formId)) calcFn();
     });
+
+    // Track NextTool clicks (delegated)
+    var nextLinks = document.querySelector(".next-step-links");
+    if (nextLinks) {
+      nextLinks.addEventListener("click", function (e) {
+        var link = e.target.closest(".next-step-link");
+        if (!link) return;
+        var href = link.getAttribute("href") || "";
+        var parts = href.replace(/^\/|\/$/g, "").split("/");
+        var targetSlug = parts[parts.length - 1] || "";
+        track("NextTool", { target: targetSlug });
+      });
+    }
   }
 
   // ── Currency module ──────────────────────────
@@ -816,6 +936,78 @@
     symbol:      _curSymbol
   };
 
+  // ── Result history (localStorage) ────────────
+  var _HISTORY_MAX = 5;
+  var _HISTORY_PREFIX = "ft_history_";
+
+  function saveResult(slug, resultObj) {
+    if (!slug || !resultObj) return;
+    try {
+      var key = _HISTORY_PREFIX + slug;
+      var history = JSON.parse(root.localStorage.getItem(key) || "[]");
+      history.unshift({ result: resultObj, ts: Date.now() });
+      if (history.length > _HISTORY_MAX) history = history.slice(0, _HISTORY_MAX);
+      root.localStorage.setItem(key, JSON.stringify(history));
+    } catch (e) { /* quota / private mode */ }
+  }
+
+  function getHistory(slug) {
+    if (!slug) return [];
+    try {
+      return JSON.parse(root.localStorage.getItem(_HISTORY_PREFIX + slug) || "[]");
+    } catch (e) { return []; }
+  }
+
+  function clearHistory(slug) {
+    if (!slug) return;
+    try { root.localStorage.removeItem(_HISTORY_PREFIX + slug); } catch (e) { /* ignore */ }
+  }
+
+  function renderHistory(slug, containerId) {
+    var container = document.getElementById(containerId || "historyPanel");
+    if (!container) return;
+    var history = getHistory(slug);
+    if (!history.length) { container.classList.add("hidden"); return; }
+
+    container.classList.remove("hidden");
+    var html = '<details class="history-section"><summary class="history-toggle">Your recent calculations <span class="history-count">' + history.length + '</span></summary><div class="history-list">';
+    for (var i = 0; i < history.length; i++) {
+      var entry = history[i];
+      var dateStr = new Date(entry.ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      var label = entry.result.label || "Result";
+      var value = entry.result.value || "";
+      var params = entry.result.params || "";
+      html += '<div class="history-entry">' +
+        '<span class="history-entry__value">' + escapeHtml(value) + '</span>' +
+        '<span class="history-entry__meta">' + escapeHtml(label) + ' · ' + dateStr + '</span>';
+      if (params) {
+        html += '<button type="button" class="history-entry__load btn btn-ghost" data-params="' + escapeHtml(params) + '">Load</button>';
+      }
+      html += '</div>';
+    }
+    html += '</div><button type="button" class="history-clear btn btn-ghost" data-slug="' + escapeHtml(slug) + '">Clear history</button></details>';
+    container.innerHTML = html;
+
+    // Wire load buttons
+    container.querySelectorAll(".history-entry__load").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var url = root.location.pathname + "?" + btn.getAttribute("data-params");
+        root.history.replaceState(null, "", url);
+        root.dispatchEvent(new root.PopStateEvent("popstate"));
+      });
+    });
+
+    // Wire clear button
+    var clearBtn = container.querySelector(".history-clear");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function() {
+        clearHistory(clearBtn.getAttribute("data-slug"));
+        container.classList.add("hidden");
+        container.innerHTML = "";
+      });
+    }
+  }
+
   // ── Expose on FT namespace ───────────────────
 
   FT.formatINR       = formatINR;
@@ -834,6 +1026,7 @@
   FT.initShareButtons = initShareButtons;
   FT.initResetButton = initResetButton;
   FT.initSliderSync  = initSliderSync;
+  FT.initVsMode     = initVsMode;
   FT.initAutoCalc    = initAutoCalc;
   FT.applyDefaults   = applyDefaults;
   FT.animateValue    = animateValue;
@@ -846,6 +1039,12 @@
   FT.renderRankedCards = renderRankedCards;
   FT.initEmbedMode   = initEmbedMode;
   FT.postEmbedHeight = postEmbedHeight;
+  FT.saveResult      = saveResult;
+  FT.getHistory      = getHistory;
+  FT.clearHistory    = clearHistory;
+  FT.renderHistory   = renderHistory;
+  FT.track           = track;
+  FT.isEmbed         = _isEmbed;
 
   root.FT = FT;
 
@@ -869,6 +1068,7 @@
   root.initShareButtons = initShareButtons;
   root.initResetButton = initResetButton;
   root.initSliderSync  = initSliderSync;
+  root.initVsMode    = initVsMode;
   root.initAutoCalc    = initAutoCalc;
   root.applyDefaults   = applyDefaults;
   root.animateValue    = animateValue;

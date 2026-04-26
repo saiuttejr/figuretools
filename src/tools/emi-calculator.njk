@@ -10,40 +10,84 @@ permalink: /finance/emi-calculator/
 ---
 {% extends "tool.njk" %}
 {% block toolInputs %}
-<div class="form-group">
-  <label for="principal">Loan Amount</label>
-  <div class="input-wrapper has-unit-left">
-    <span class="input-unit">₹</span>
-    <input type="number" id="principal" placeholder="e.g. 2500000" min="1000" step="1000">
-  </div>
-  <input type="range" id="principalSlider" min="100000" max="20000000" step="50000" value="2500000" aria-label="Loan amount slider" class="input-slider">
-  <div class="input-slider-row__bounds"><span>₹1L</span><span>₹2Cr</span></div>
-  <span class="error-msg" id="principal-error"></span>
+<div class="vs-mode-toggle" id="vsModeToggle">
+  <button type="button" class="vs-btn vs-btn--active" data-mode="single">Single Loan</button>
+  <button type="button" class="vs-btn" data-mode="compare">Compare Two Loans</button>
 </div>
-<div class="form-group">
-  <label for="rate">Annual Interest Rate</label>
-  <div class="input-wrapper has-unit-right">
-    <input type="number" id="rate" placeholder="e.g. 8.5" min="0.1" max="50" step="0.1">
-    <span class="input-unit-right">%</span>
+
+<div class="vs-columns" id="vsColumns">
+<div class="vs-col vs-col--a" id="vsColA">
+  <div class="vs-col-label" id="vsLabelA">Loan A</div>
+  <div class="form-group">
+    <label for="principal">Loan Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="principal" placeholder="e.g. 2500000" min="1000" step="1000">
+    </div>
+    <input type="range" id="principalSlider" min="100000" max="20000000" step="50000" value="2500000" aria-label="Loan amount slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹1L</span><span>₹2Cr</span></div>
+    <span class="error-msg" id="principal-error"></span>
   </div>
-  <input type="range" id="rateSlider" min="1" max="24" step="0.1" value="8.5" aria-label="Interest rate slider" class="input-slider">
-  <div class="input-slider-row__bounds"><span>1%</span><span>24%</span></div>
-  <span class="error-msg" id="rate-error"></span>
+  <div class="form-group">
+    <label for="rate">Annual Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rate" placeholder="e.g. 8.5" min="0.1" max="50" step="0.1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <input type="range" id="rateSlider" min="1" max="24" step="0.1" value="8.5" aria-label="Interest rate slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1%</span><span>24%</span></div>
+    <span class="error-msg" id="rate-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="tenure">Loan Tenure</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="tenure" placeholder="e.g. 240" min="1" max="600" step="1">
+      <span class="input-unit-right">months</span>
+    </div>
+    <input type="range" id="tenureSlider" min="6" max="360" step="6" value="240" aria-label="Loan tenure slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>6 mo</span><span>30 yr</span></div>
+    <span class="error-msg" id="tenure-error"></span>
+  </div>
 </div>
-<div class="form-group">
-  <label for="tenure">Loan Tenure</label>
-  <div class="input-wrapper has-unit-right">
-    <input type="number" id="tenure" placeholder="e.g. 240" min="1" max="600" step="1">
-    <span class="input-unit-right">months</span>
+
+<div class="vs-col vs-col--b hidden" id="vsColB">
+  <div class="vs-col-label">Loan B</div>
+  <div class="form-group">
+    <label for="principalB">Loan Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="principalB" placeholder="e.g. 2500000" min="1000" step="1000">
+    </div>
+    <input type="range" id="principalBSlider" min="100000" max="20000000" step="50000" value="2500000" aria-label="Loan B amount slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹1L</span><span>₹2Cr</span></div>
+    <span class="error-msg" id="principalB-error"></span>
   </div>
-  <input type="range" id="tenureSlider" min="6" max="360" step="6" value="240" aria-label="Loan tenure slider" class="input-slider">
-  <div class="input-slider-row__bounds"><span>6 mo</span><span>30 yr</span></div>
-  <span class="error-msg" id="tenure-error"></span>
+  <div class="form-group">
+    <label for="rateB">Annual Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rateB" placeholder="e.g. 9.0" min="0.1" max="50" step="0.1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <input type="range" id="rateBSlider" min="1" max="24" step="0.1" value="9" aria-label="Loan B rate slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1%</span><span>24%</span></div>
+    <span class="error-msg" id="rateB-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="tenureB">Loan Tenure</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="tenureB" placeholder="e.g. 180" min="1" max="600" step="1">
+      <span class="input-unit-right">months</span>
+    </div>
+    <input type="range" id="tenureBSlider" min="6" max="360" step="6" value="180" aria-label="Loan B tenure slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>6 mo</span><span>30 yr</span></div>
+    <span class="error-msg" id="tenureB-error"></span>
+  </div>
+</div>
 </div>
 {% endblock %}
 
 {% block toolResults %}
-<div class="result-grid">
+<div class="result-grid" id="singleResults">
   <div class="result-card highlight">
     <div class="result-label">Monthly EMI</div>
     <div class="result-value" id="emiAmount">—</div>
@@ -59,6 +103,22 @@ permalink: /finance/emi-calculator/
   <div class="result-card">
     <div class="result-label">Interest to Principal Ratio</div>
     <div class="result-value" id="interestRatio">—</div>
+  </div>
+</div>
+
+<div id="compareResults" class="hidden">
+  <div class="comparison-table-wrap" open>
+    <table class="comparison-table" id="compareTable">
+      <thead>
+        <tr><th></th><th>Loan A</th><th>Loan B</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Monthly EMI</td><td id="cmpEmiA">—</td><td id="cmpEmiB">—</td></tr>
+        <tr><td>Total Interest</td><td id="cmpIntA">—</td><td id="cmpIntB">—</td></tr>
+        <tr><td>Total Payment</td><td id="cmpTotalA">—</td><td id="cmpTotalB">—</td></tr>
+        <tr><td>Interest Ratio</td><td id="cmpRatioA">—</td><td id="cmpRatioB">—</td></tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -98,6 +158,11 @@ n = Total number of monthly instalments</div>
 
 {% block toolScript %}
 <script>
+FT.initVsMode();
+// hide Loan A label in single mode initially
+var labelA = document.getElementById("vsLabelA");
+if (labelA) labelA.classList.add("hidden");
+
 function calcEMI(p, annualRate, months) {
   const r = annualRate / 12 / 100;
   if (r === 0) return p / months;
@@ -130,6 +195,11 @@ function buildAmortTable(p, annualRate, months, emi) {
 }
 
 function calculate() {
+  if (vsMode === "compare") return calculateCompare();
+
+  document.getElementById("singleResults").classList.remove("hidden");
+  document.getElementById("compareResults").classList.add("hidden");
+
   const pOk = validateNum("principal", { min: 1000, required: true });
   const rOk = validateNum("rate", { min: 0.1, max: 50, required: true });
   const tOk = validateNum("tenure", { min: 1, max: 600, required: true });
@@ -203,6 +273,91 @@ function calculate() {
   show("results");
   show("shareBar");
   scrollToResults();
+
+  // Save to history
+  FT.saveResult("emi-calculator", {
+    label: "EMI",
+    value: formatCurrency(Math.round(emi)) + "/mo",
+    params: "principal=" + p + "&rate=" + rate + "&tenure=" + months
+  });
+  FT.renderHistory("emi-calculator");
+}
+
+function calculateCompare() {
+  // Validate Loan A
+  var pOkA = validateNum("principal", { min: 1000, required: true });
+  var rOkA = validateNum("rate", { min: 0.1, max: 50, required: true });
+  var tOkA = validateNum("tenure", { min: 1, max: 600, required: true });
+  // Validate Loan B
+  var pOkB = validateNum("principalB", { min: 1000, required: true });
+  var rOkB = validateNum("rateB", { min: 0.1, max: 50, required: true });
+  var tOkB = validateNum("tenureB", { min: 1, max: 600, required: true });
+  if (!pOkA || !rOkA || !tOkA || !pOkB || !rOkB || !tOkB) return;
+
+  var pA = getNum("principal"), rA = getNum("rate"), mA = getNum("tenure");
+  var pB = getNum("principalB"), rB = getNum("rateB"), mB = getNum("tenureB");
+
+  var emiA = calcEMI(pA, rA, mA), emiB = calcEMI(pB, rB, mB);
+  var totalA = emiA * mA, totalB = emiB * mB;
+  var intA = totalA - pA, intB = totalB - pB;
+  var ratioA = intA / pA * 100, ratioB = intB / pB * 100;
+
+  // Show compare, hide single
+  document.getElementById("singleResults").classList.add("hidden");
+  document.getElementById("compareResults").classList.remove("hidden");
+
+  // Helper to set cell + winner class
+  function setCell(id, val, isWinner) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = val;
+    el.className = isWinner ? "winner" : "";
+  }
+
+  var emiWin = emiA <= emiB ? "A" : "B";
+  var intWin = intA <= intB ? "A" : "B";
+  var totalWin = totalA <= totalB ? "A" : "B";
+  var ratioWin = ratioA <= ratioB ? "A" : "B";
+
+  setCell("cmpEmiA", formatCurrency(Math.round(emiA)), emiWin === "A");
+  setCell("cmpEmiB", formatCurrency(Math.round(emiB)), emiWin === "B");
+  setCell("cmpIntA", formatCurrency(Math.round(intA)), intWin === "A");
+  setCell("cmpIntB", formatCurrency(Math.round(intB)), intWin === "B");
+  setCell("cmpTotalA", formatCurrency(Math.round(totalA)), totalWin === "A");
+  setCell("cmpTotalB", formatCurrency(Math.round(totalB)), totalWin === "B");
+  setCell("cmpRatioA", formatNumber(ratioA, 1) + "%", ratioWin === "A");
+  setCell("cmpRatioB", formatNumber(ratioB, 1) + "%", ratioWin === "B");
+
+  // Decision summary — opinionated comparison
+  var diff = Math.abs(totalA - totalB);
+  var winner = totalA < totalB ? "A" : "B";
+  var msg;
+  if (diff < 1000) {
+    msg = "Both loans cost nearly the same. Pick the one with the <strong>lower EMI</strong> if cash flow matters, or the <strong>shorter tenure</strong> to be debt-free sooner.";
+  } else {
+    var reason = "";
+    if (winner === "A") {
+      reason = rA < rB ? "The lower rate on Loan A matters more than tenure." : "Loan A\u2019s shorter tenure saves more despite the higher rate.";
+    } else {
+      reason = rB < rA ? "The lower rate on Loan B matters more than tenure." : "Loan B\u2019s shorter tenure saves more despite the higher rate.";
+    }
+    msg = "<strong>Loan " + winner + " saves you " + formatCurrency(Math.round(diff)) + "</strong> over the full term. " + reason;
+  }
+  setDecisionSummary(msg);
+
+  // Amortization for winner
+  var wrapper = document.getElementById("amortWrapper");
+  if (wrapper) {
+    if (winner === "A") {
+      wrapper.innerHTML = buildAmortTable(pA, rA, mA, emiA);
+    } else {
+      wrapper.innerHTML = buildAmortTable(pB, rB, mB, emiB);
+    }
+  }
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
 }
 
 FT.createCalculator({
@@ -211,6 +366,9 @@ FT.createCalculator({
     FT.initSliderSync('principalSlider', 'principal');
     FT.initSliderSync('rateSlider', 'rate');
     FT.initSliderSync('tenureSlider', 'tenure');
+    FT.initSliderSync('principalBSlider', 'principalB');
+    FT.initSliderSync('rateBSlider', 'rateB');
+    FT.initSliderSync('tenureBSlider', 'tenureB');
   }
 });
 </script>

@@ -16,6 +16,8 @@ permalink: /finance/epf-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="basicSalary" placeholder="e.g. 30000" min="1000" step="500">
   </div>
+  <input type="range" id="basicSalarySlider" min="5000" max="200000" step="1000" value="30000" aria-label="Monthly salary slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹5K</span><span>₹2L</span></div>
   <span class="error-msg" id="basicSalary-error"></span>
 </div>
 <div class="form-group">
@@ -24,6 +26,8 @@ permalink: /finance/epf-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="currentBalance" placeholder="e.g. 200000" min="0" step="1000">
   </div>
+  <input type="range" id="currentBalanceSlider" min="0" max="5000000" step="10000" value="200000" aria-label="Current EPF balance slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹0</span><span>₹50L</span></div>
   <span class="error-msg" id="currentBalance-error"></span>
 </div>
 <div class="form-group">
@@ -187,6 +191,13 @@ function calculate() {
   show("shareBar");
 }
 
-FT.createCalculator({ calculate: calculate, autoCalc: false });
+FT.createCalculator({
+  calculate: calculate,
+  autoCalc: false,
+  onInit: function() {
+    FT.initSliderSync('basicSalarySlider', 'basicSalary');
+    FT.initSliderSync('currentBalanceSlider', 'currentBalance');
+  }
+});
 </script>
 {% endblock %}

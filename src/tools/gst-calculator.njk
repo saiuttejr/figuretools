@@ -16,6 +16,8 @@ permalink: /finance/gst-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="amount" placeholder="e.g. 10000" min="0" step="any">
   </div>
+  <input type="range" id="amountSlider" min="100" max="1000000" step="100" value="10000" aria-label="Amount slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹100</span><span>₹10L</span></div>
   <span class="error-msg" id="amount-error"></span>
 </div>
 <div class="form-group">
@@ -141,8 +143,21 @@ function calculate() {
   })();
 
   show("results");
+
+  // Save to history
+  FT.saveResult("gst-calculator", {
+    label: "GST",
+    value: formatCurrency(Math.round(gstAmt * 100) / 100),
+    params: "₹" + amount + ", " + rate + "%, " + mode
+  });
+  FT.renderHistory("gst-calculator");
 }
 
-FT.createCalculator({ calculate: calculate });
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function() {
+    FT.initSliderSync('amountSlider', 'amount');
+  }
+});
 </script>
 {% endblock %}

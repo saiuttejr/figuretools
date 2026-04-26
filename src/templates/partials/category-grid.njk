@@ -1,6 +1,6 @@
 {# Reusable category page grid — expects: categoryId, tools, categories #}
 {% set cat = categories | findCategory(categoryId) %}
-{% set catTools = tools | byCategory(categoryId) %}
+{% set catTools = tools | activeByCategory(categoryId) %}
 
 <nav class="breadcrumb" aria-label="Breadcrumb">
   <ol>
@@ -81,6 +81,10 @@
         {% endfor %}
       </div>
     </section>
+    {# In-grid ad slot after every 2nd subcategory section #}
+    {% if loop.index is divisibleby(2) and not loop.last %}
+    <div class="ad-slot ad-slot--cat-mid" data-ad-size="responsive" aria-hidden="true"></div>
+    {% endif %}
     {% endif %}
   {% endfor %}
 {% else %}

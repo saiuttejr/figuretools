@@ -23,6 +23,8 @@ permalink: /finance/income-tax-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="grossCTC" placeholder="e.g. 1200000" min="0" step="10000">
   </div>
+  <input type="range" id="grossCTCSlider" min="300000" max="20000000" step="50000" value="1200000" aria-label="Gross income slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹3L</span><span>₹2Cr</span></div>
   <span class="error-msg" id="grossCTC-error"></span>
 </div>
 <div class="form-group">
@@ -60,6 +62,8 @@ permalink: /finance/income-tax-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="section80C" placeholder="e.g. 150000" min="0" max="150000" step="1000">
   </div>
+  <input type="range" id="section80CSlider" min="0" max="150000" step="5000" value="0" aria-label="Section 80C slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹0</span><span>₹1.5L</span></div>
   <span class="input-hint">Maximum ₹1,50,000</span>
 </div>
 <div class="form-group">
@@ -68,6 +72,8 @@ permalink: /finance/income-tax-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="section80D" placeholder="e.g. 25000" min="0" max="100000" step="1000">
   </div>
+  <input type="range" id="section80DSlider" min="0" max="100000" step="5000" value="0" aria-label="Section 80D slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹0</span><span>₹1L</span></div>
   <span class="input-hint">Self: ₹25,000 | Self + Parents (senior): up to ₹1,00,000</span>
 </div>
 <div class="form-group">
@@ -131,6 +137,11 @@ permalink: /finance/income-tax-calculator/
     <div class="result-value positive" id="recommendation">—</div>
     <div class="result-note" id="savingsNote"></div>
   </div>
+</div>
+
+<div class="vs-mode-toggle" id="taxModeToggle" hidden>
+  <button type="button" class="vs-btn vs-btn--active" data-mode="simple">Simple</button>
+  <button type="button" class="vs-btn" data-mode="optimizer">Optimizer</button>
 </div>
 
 <details class="comparison-table-wrap" id="comparisonDetails">
@@ -399,15 +410,71 @@ function calculate() {
         existing.innerHTML = existing.innerHTML + " <br>" + addOn;
       }
     }
+    // Show toggle and auto-switch mode
+    if (window._taxModeToggle) {
+      window._taxModeToggle.el.removeAttribute("hidden");
+      window._taxModeToggle.setMode(optResult.ranked.length > 0 ? "optimizer" : "simple");
+    }
   } catch (e) {
     // Optimizer failure must not break the calculator
     if (window && window.console) window.console.warn("Optimizer error:", e);
+    if (window._taxModeToggle) {
+      window._taxModeToggle.el.removeAttribute("hidden");
+      window._taxModeToggle.setMode("simple");
+    }
   }
 
   show("results");
   show("shareBar");
+
+  // Save to history
+  FT.saveResult("income-tax-calculator", {
+    label: "Tax",
+    value: formatCurrency(Math.min(oldTotal, newTotal)),
+    params: "₹" + gross
+  });
+  FT.renderHistory("income-tax-calculator");
 }
 
-FT.createCalculator({ calculate: calculate, autoCalc: false });
+// Simple / Optimizer toggle
+(function initTaxModeToggle() {
+  var toggle = document.getElementById("taxModeToggle");
+  var comparison = document.getElementById("comparisonDetails");
+  var optimizer  = document.getElementById("optimizerResults");
+  if (!toggle || !comparison || !optimizer) return;
+
+  function setMode(mode) {
+    var btns = toggle.querySelectorAll(".vs-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("vs-btn--active", btns[i].getAttribute("data-mode") === mode);
+    }
+    if (mode === "simple") {
+      comparison.removeAttribute("hidden");
+      optimizer.setAttribute("hidden", "hidden");
+    } else {
+      comparison.setAttribute("hidden", "hidden");
+      optimizer.removeAttribute("hidden");
+    }
+  }
+
+  toggle.addEventListener("click", function (e) {
+    var btn = e.target.closest(".vs-btn");
+    if (!btn) return;
+    setMode(btn.getAttribute("data-mode"));
+  });
+
+  // Expose for calculate() to auto-switch and show toggle
+  window._taxModeToggle = { setMode: setMode, el: toggle };
+})();
+
+FT.createCalculator({
+  calculate: calculate,
+  autoCalc: false,
+  onInit: function() {
+    FT.initSliderSync('grossCTCSlider', 'grossCTC');
+    FT.initSliderSync('section80CSlider', 'section80C');
+    FT.initSliderSync('section80DSlider', 'section80D');
+  }
+});
 </script>
 {% endblock %}

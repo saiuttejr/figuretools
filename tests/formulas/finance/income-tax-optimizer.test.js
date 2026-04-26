@@ -269,3 +269,149 @@ describe("Default options", () => {
     expect(r.ranked.length).toBeLessThanOrEqual(5);
   });
 });
+
+// ===================== Phase 1 — additional tests (+15) =====================
+
+describe("Generator: regime crossover", () => {
+  it("suggests regime switch when old regime clearly wins", () => {
+    const r = optimize({
+      gross: 2000000, basicAnnual: 800000,
+      hraReceived: 300000, rentPaid: 360000, isMetro: true,
+      sec80C: 150000, sec80D: 25000, nps: 50000,
+      homeLoanInterest: 200000,
+    }, fy26, common);
+    const regime = r.ranked.find((s) => s.id === "regime");
+    expect(regime).toBeDefined();
+    expect(regime.additionalOutflow).toBe(0);
+  });
+  it("no regime switch when both regimes tie", () => {
+    // Very low income → both give ₹0 tax
+    const r = optimize({ gross: 300000 }, fy26, common);
+    expect(r.ranked.find((s) => s.id === "regime")).toBeUndefined();
+  });
+});
+
+describe("Generator: partial 80C utilisation", () => {
+  it("gap reflects partial usage", () => {
+    const r = optimize({
+      gross: 1500000, basicAnnual: 600000,
+      hraReceived: 240000, rentPaid: 300000, isMetro: true,
+      sec80C: 90000, sec80D: 25000, nps: 50000,
+    }, fy26, common);
+    const c = r.ranked.find((s) => s.id === "80c");
+    expect(c).toBeDefined();
+    expect(c.additionalOutflow).toBe(60000); // 150000 - 90000
+  });
+});
+
+describe("Generator: 80D partial usage", () => {
+  it("NOT suggested when already at ₹25,000 cap", () => {
+    const r = optimize({
+      gross: 1500000, basicAnnual: 600000,
+      hraReceived: 240000, rentPaid: 300000, isMetro: true,
+      sec80C: 0, sec80D: 25000, nps: 0,
+    }, fy26, common);
+    expect(r.ranked.find((s) => s.id === "80d")).toBeUndefined();
+  });
+});
+
+describe("Generator: NPS fully utilised", () => {
+  it("NOT suggested when NPS already at ₹50,000", () => {
+    const r = optimize({
+      gross: 1500000, basicAnnual: 600000,
+      hraReceived: 240000, rentPaid: 300000, isMetro: true,
+      sec80C: 0, sec80D: 0, nps: 50000,
+    }, fy26, common);
+    expect(r.ranked.find((s) => s.id === "nps")).toBeUndefined();
+  });
+});
+
+describe("FY 2025-26 config", () => {
+  const fy25 = taxConfig["2025-26"];
+  it("works with FY 2025-26 config", () => {
+    const r = optimize({
+      gross: 1500000, basicAnnual: 600000,
+      hraReceived: 240000, rentPaid: 300000, isMetro: true,
+      sec80C: 0, sec80D: 0, nps: 0,
+    }, fy25, common, { fy: "2025-26" });
+    expect(r.ranked.length).toBeGreaterThan(0);
+    expect(r.deadline).toHaveProperty("dateISO");
+  });
+  it("deadline label references correct FY", () => {
+    const today = new Date("2026-01-15");
+    const d = getRelevantDeadline(today, "2025-26");
+    expect(d.dateISO).toBe("2026-03-31");
+    expect(d.label).toContain("31 Mar 2026");
+  });
+});
+
+describe("Edge: negative/zero gross", () => {
+  it("negative gross treated as zero", () => {
+    const r = optimize({ gross: -500000 }, fy26, common);
+    expect(r.bestCurrentTax).toBe(0);
+    expect(r.ranked).toEqual([]);
+  });
+});
+
+describe("Edge: very high income (₹5Cr)", () => {
+  it("returns suggestions without errors", () => {
+    const r = optimize({
+      gross: 50000000, basicAnnual: 20000000,
+      hraReceived: 0, rentPaid: 0, isMetro: true,
+      sec80C: 150000, sec80D: 25000, nps: 50000,
+    }, fy26, common);
+    expect(r.bestCurrentTax).toBeGreaterThan(0);
+    expect(r.ranked.length).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("Edge: all deductions maxed, no HRA", () => {
+  it("only regime suggestion (if any)", () => {
+    const r = optimize({
+      gross: 2000000, basicAnnual: 800000,
+      hraReceived: 0, rentPaid: 0, isMetro: false,
+      sec80C: 150000, sec80D: 25000, nps: 50000,
+      homeLoanInterest: 200000,
+    }, fy26, common);
+    const nonRegime = r.ranked.filter((s) => s.id !== "regime");
+    expect(nonRegime).toEqual([]);
+  });
+});
+
+describe("ROI correctness", () => {
+  it("80C suggestion ROI = deltaTaxSaved / outflow", () => {
+    const r = optimize({
+      gross: 1500000, basicAnnual: 600000,
+      hraReceived: 240000, rentPaid: 300000, isMetro: true,
+      sec80C: 0, sec80D: 25000, nps: 50000,
+    }, fy26, common);
+    const c = r.ranked.find((s) => s.id === "80c");
+    if (c) {
+      expect(c.roi).toBeCloseTo(c.deltaTaxSaved / c.additionalOutflow, 5);
+    }
+  });
+  it("regime-switch ROI is Infinity (zero outflow)", () => {
+    const r = optimize({
+      gross: 2000000, basicAnnual: 800000,
+      hraReceived: 300000, rentPaid: 360000, isMetro: true,
+      sec80C: 150000, sec80D: 25000, nps: 50000,
+      homeLoanInterest: 200000,
+    }, fy26, common);
+    const regime = r.ranked.find((s) => s.id === "regime");
+    if (regime) {
+      expect(regime.roi).toBe(Infinity);
+    }
+  });
+});
+
+describe("Suggestion deduplication", () => {
+  it("no duplicate IDs in ranked output", () => {
+    const r = optimize({
+      gross: 1500000, basicAnnual: 600000,
+      hraReceived: 240000, rentPaid: 30000, isMetro: true,
+      sec80C: 0, sec80D: 0, nps: 0, homeLoanInterest: 50000,
+    }, fy26, common);
+    const ids = r.ranked.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});

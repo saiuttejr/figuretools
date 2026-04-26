@@ -71,6 +71,12 @@
 </nav>
 <div class="tool-layout" data-category="{{ category }}">
   <article class="tool-main-col">
+    {% if toolData and toolData.seasonal %}
+    <div class="seasonal-banner hidden" id="seasonalBanner" data-start="{{ toolData.seasonal.startMMDD }}" data-end="{{ toolData.seasonal.endMMDD }}">
+      <span class="seasonal-banner__text">{{ toolData.seasonal.emoji | safe }} {{ toolData.seasonal.message }}</span>
+      <button type="button" class="seasonal-banner__close" aria-label="Dismiss banner">&times;</button>
+    </div>
+    {% endif %}
     <div class="tool-header">
       <span class="category-label">{% if thisCat and thisCat.icon %}<span aria-hidden="true">{{ thisCat.icon | safe }}</span> {% endif %}{{ thisCat.tagline if thisCat else (category | upper) }}</span>
       <h1>{{ title }}</h1>
@@ -86,7 +92,7 @@
     <div class="tool-card">
       <div class="tool-form-col">
         <section class="tool-calculator" id="calculator">
-          <form class="calc-form" id="calcForm" onsubmit="return false;">
+          <form class="calc-form" id="calcForm" data-tool-slug="{{ slug }}" onsubmit="return false;">
             {% block toolInputs %}{% endblock %}
             <button type="button" class="btn btn-primary" id="calculateBtn">{{ toolData.ctaLabel if toolData and toolData.ctaLabel else "Calculate" }}</button>
             <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
@@ -117,7 +123,14 @@
           </details>
         </div>
       </div>
+      <p class="embed-branding">Powered by <a href="https://figuretools.com/?utm_source=embed&amp;utm_medium=branding" target="_blank" rel="noopener">figuretools.com</a></p>
     </div>
+
+    <div class="hidden" id="historyPanel"></div>
+
+    {% if site.adsenseVerifying or site.adsenseApproved %}
+    <div class="ad-slot" data-ad-size="responsive" data-ad-position="in-results"></div>
+    {% endif %}
 
     <section class="tool-aftercard hidden" id="toolAftercard" aria-label="Result context">
       <div class="scenario-strip hidden" id="scenarioStrip" aria-label="Scenario comparison"></div>
@@ -143,11 +156,16 @@
       <aside class="next-step-card" aria-labelledby="next-step-heading">
         <span id="next-step-heading" class="next-step-label">Next step</span>
         <div class="next-step-links">
-          {% for nextSlug in toolData.nextTools %}
+          {% for nextItem in toolData.nextTools %}
+            {% set nextSlug = nextItem.slug if nextItem.slug else nextItem %}
+            {% set nextLabel = nextItem.label if nextItem.label else null %}
+            {% set nextPrefill = nextItem.prefill if nextItem.prefill else null %}
             {% for t in tools %}
               {% if t.slug == nextSlug %}
-              <a href="/{{ t.category }}/{{ t.slug }}/" class="next-step-link">
-                <strong>{{ t.shortTitle or t.title }}</strong>
+              {% set href = "/" + t.category + "/" + t.slug + "/" %}
+              {% if nextPrefill %}{% set href = href + "?" + nextPrefill %}{% endif %}
+              <a href="{{ href }}" class="next-step-link">
+                <strong>{{ nextLabel or t.shortTitle or t.title }}</strong>
                 <span>{{ t.description | truncate(70) }}</span>
                 <span class="next-step-arrow" aria-hidden="true">→</span>
               </a>
@@ -172,6 +190,10 @@
 
     {% block toolExtra %}{% endblock %}
 
+    {% if site.adsenseVerifying or site.adsenseApproved %}
+    <div class="ad-slot" data-ad-size="responsive" data-ad-position="mid-page"></div>
+    {% endif %}
+
     <div class="tool-info-bar" id="toolInfoBar">
       <details class="info-accordion" id="panelRelated">
         <summary><span class="info-accordion__label">Related Tools</span><span class="info-accordion__chev" aria-hidden="true">▾</span></summary>
@@ -179,7 +201,7 @@
           {% set relatedShown = 0 %}
           <div class="related-tools-grid">
           {%- for tool in tools -%}
-            {%- if tool.category == category and tool.slug != slug and relatedShown < 5 -%}
+            {%- if tool.category == category and tool.slug != slug and not tool.deemphasize and relatedShown < 5 -%}
             <a href="/{{ tool.category }}/{{ tool.slug }}/" class="related-tool-link">
               <span>{{ tool.shortTitle }}<small>{{ tool.categoryLabel }}</small></span>
             </a>
@@ -254,7 +276,36 @@
 {% endblock %}
 
 {% block scripts %}
+<script>
+  // Embed mode: detect ?embed=1 and apply .is-embed before first paint
+  (function () {
+    if (/[?&]embed=1(?:&|$)/.test(location.search)) {
+      document.documentElement.classList.add("is-embed");
+    }
+  })();
+</script>
 <script src="/js/utils.js"></script>
+{% if toolData and toolData.seasonal %}
+<script>
+  (function () {
+    var banner = document.getElementById("seasonalBanner");
+    if (!banner) return;
+    var key = "seasonal_dismissed_" + "{{ slug }}";
+    if (localStorage.getItem(key)) return;
+    var now = new Date();
+    var mmdd = (now.getMonth() + 1) * 100 + now.getDate();
+    var start = parseInt(banner.dataset.start, 10);
+    var end = parseInt(banner.dataset.end, 10);
+    var inRange = start <= end ? (mmdd >= start && mmdd <= end) : (mmdd >= start || mmdd <= end);
+    if (!inRange) return;
+    banner.classList.remove("hidden");
+    banner.querySelector(".seasonal-banner__close").addEventListener("click", function () {
+      banner.classList.add("hidden");
+      localStorage.setItem(key, "1");
+    });
+  })();
+</script>
+{% endif %}
 <script>
   // Open <details> when its id is the URL hash or when an in-page link targets it.
   (function () {

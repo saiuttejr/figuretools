@@ -1,6 +1,6 @@
 # figuretools.com — Active Decisions & Direction
 
-> **Last updated**: 2026-04-03
+> **Last updated**: 2026-04-26
 > **Rule**: Only current decisions still in effect. Superseded items move to `context/logs/`.
 
 ---
@@ -178,4 +178,28 @@
 | 136 | Inline styles in JS-generated HTML must use full CSS variable names (`var(--color-border)`, not `var(--border)`) | Shorthand variable names don't exist in the design system; borders and colors rendered as transparent/missing |
 | 137 | Safe recursive descent parser for scientific calculator (no `new Function()` / `eval`) | `new Function()` with regex sanitization was bypassable — attacker-crafted expressions could execute arbitrary JS. Recursive descent parser only supports arithmetic/trig/log/constants; no code execution path exists |
 | 138 | `escapeHtml()` utility for all innerHTML paths with user text | User-supplied strings (person names, item names, subject names) must be HTML-entity-escaped before concatenation into innerHTML strings; prevents reflected XSS via URL parameter injection |
+| 139 | De-emphasise 33 low-value commodity tools (noindex, hide from sitemap/search/directory) | Focus the catalog on 67 decision-making tools; commodity tools still accessible via direct URL but don't dilute SEO authority |
+| 140 | Plausible Analytics over Google Analytics | Privacy-first, no cookie consent needed, lighter script, tagged-events variant enables custom events without extra code |
+| 141 | Embed mode via `?embed=1` query param with CSS-level chrome hiding | CSS class `html.is-embed` hides header/sidebar/footer before paint — no JS flash; third-party sites get clean tool UI |
+| 142 | `embed.js` as standalone loader (no FT dependency) | Third-party embedding sites don't need our full stack; standalone script creates iframe with embed param |
+| 143 | VS-mode (Compare) pattern for financial tools | Layer 2 decision-making: users compare scenarios (e.g., 15yr vs 20yr loan) side-by-side instead of re-running calculator |
+| 144 | `initVsMode()` centralised in utils.js | Eliminates per-tool IIFE duplication for compare toggle logic; all vs-mode tools share one implementation |
+| 145 | Range sliders synced to text inputs via `initSliderSync()` | Tactile exploration of scenarios; users can drag to see how changing a value affects results in real-time |
+| 146 | `nextTools[]` cross-linking in tools.json | Connected decision journeys: after EMI calculation, user sees related tools (stamp duty, home insurance) as next steps |
+| 147 | IntersectionObserver for ad loading in ad-loader.js | No layout shift, no unfilled boxes; ads load only when slot scrolls into viewport |
+| 148 | Ad loader gated on `adsenseApproved` flag in site.json | Zero performance/visual impact until AdSense approval; single flag flip activates entire ad system |
+| 149 | `FT.track()` with 20-cap per session | Prevents Plausible event flooding from power users; tracks Calculate, Share, Compare, Theme, Error events |
+| 150 | Embed event forwarding via `postMessage` | Analytics for embedding partners; parent frame receives tool usage events without cross-origin access |
+| 151 | Critical CSS expanded for FOUC prevention (~500 bytes) | Hide JS-toggled elements (mega-menu, currency-menu, mobile-menu-btn, sidebar, search-dropdown) before async CSS loads |
+| 152 | `media="print" onload` pattern over `preload+onload` for async CSS | More reliable cross-browser async CSS loading; avoids race conditions in preload+onload swap |
+| 153 | SearchAction JSON-LD on homepage | Enables Google sitelinks search box in SERP; target `/tools/?q={search_term}` |
+| 154 | `twitter:site` meta tag from `site.twitterHandle` | Brand attribution in Twitter card previews; configurable via site.json |
+| 155 | Ad refresh on vs-mode toggle with 30s cooldown | AdSense policy compliance; refreshes in-results ad slot when user switches compare scenarios |
+| 156 | Interpretation tiers as data in tools.json (not hardcoded in templates) | Data-driven approach: title, intro, tiers[] with label/range/tone/message. Renderable by tool.njk without per-tool template changes. 46 tools covered. |
+| 157 | 4 interpretation tone values: `good`, `info`, `warn`, `danger` | Maps to CSS classes (`.interpretation-tier-good`, etc.) for visual differentiation. Matches common UX severity patterns. |
+| 158 | Seasonal banners date-gated with MMDD format + localStorage dismiss | MMDD strings avoid timezone issues; localStorage key `seasonal_dismissed_{slug}` prevents repeated dismissals. Year-wrap supported (startMMDD > endMMDD). |
+| 159 | WhatsApp share appends `#resultSummary` text after URL | Recipients see the key takeaway without visiting the page; graceful degradation if element absent. |
+| 160 | Category in-grid ad slots after every 2nd subcategory (not every section) | Balances monetisation with UX; `divisibleby(2) and not loop.last` prevents ad as last element. `aria-hidden="true"` hides from screen readers. |
+| 161 | Range slider HTML pattern: input → slider → bounds → error-msg | Consistent DOM order across all slider-synced tools. Bounds div shows min/max labels. Error span follows last visual element. |
+| 162 | Search icon 16×16px, stroke-width 2.5, stroke-linecap round | At 14×14px with stroke-width 2, the circle path appeared as a loading spinner. Increased size + weight + round caps create a clearly identifiable magnifying glass. |
 | 139 | Cloudflare `_headers` file for security headers (CSP, X-Frame-Options, etc.) | Static sites need server-level headers; Cloudflare Pages reads `_headers` from site root. CSP restricts script/style sources, X-Frame-Options prevents clickjacking, nosniff prevents MIME sniffing |

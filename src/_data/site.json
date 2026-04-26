@@ -1,12 +1,16 @@
 {
   "siteName": "figuretools.com",
   "siteUrl": "https://figuretools.com",
-  "siteDescription": "India's money decision tools — tax, EMI, SIP, GST and more. Opinionated answers, not just numbers. Free, no sign-up.",
+  "siteDescription": "India's money tools that tell you what to do — not just the math. Tax, EMI, SIP, GST and more. Free, no sign-up.",
   "siteTagline": "Don't just calculate. Decide.",
   "author": "figuretools.com",
   "siteImage": "/og-default.png",
   "adsenseApproved": false,
   "adsenseVerifying": true,
   "adsenseClient": "ca-pub-2931660375656047",
-  "googleTagManagerId": "GTM-W4H4H8GB"
+  "adConfig": {
+    "maxSlotsPerPage": 3,
+    "refreshOnCompare": true,
+    "stickyMobileAnchor": false
+  }
 }

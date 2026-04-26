@@ -15,9 +15,9 @@ permalink: /tools/
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "All Tools",
-  "numberOfItems": {{ tools | length }},
+  "numberOfItems": {{ tools | activeTools | length }},
   "itemListElement": [
-    {% for tool in tools %}
+    {% for tool in tools | activeTools %}
     {
       "@type": "ListItem",
       "position": {{ loop.index }},
@@ -35,7 +35,7 @@ permalink: /tools/
 
 <div class="directory-hero">
   <h1>All Tools</h1>
-  <p>Browse all <strong>{{ tools | length }}</strong> free calculators and tools.</p>
+  <p>Browse all <strong>{{ tools | activeTools | length }}</strong> free calculators and tools.</p>
 </div>
 
 <div class="directory-controls">
@@ -47,15 +47,15 @@ permalink: /tools/
   </div>
   <div class="directory-search">
     <input type="text" id="directorySearch" placeholder="Filter tools..." autocomplete="off" aria-label="Filter tools by name">
-    <span class="directory-match-count" id="matchCount" aria-live="polite">{{ tools | length }} tools</span>
+    <span class="directory-match-count" id="matchCount" aria-live="polite">{{ tools | activeTools | length }} tools</span>
   </div>
 </div>
 
 {% for cat in populated %}
 <section class="directory-section" data-category="{{ cat.id }}">
-  <h2 class="directory-section-title">{{ cat.label }} <span class="directory-count">{{ tools | byCategory(cat.id) | length }}</span></h2>
+  <h2 class="directory-section-title">{{ cat.label }} <span class="directory-count">{{ tools | activeByCategory(cat.id) | length }}</span></h2>
   <div class="cat-grid">
-    {% for tool in tools | byCategory(cat.id) %}
+    {% for tool in tools | activeByCategory(cat.id) %}
     <article class="cat-card" data-title="{{ tool.title | lower }}" data-keywords="{{ (tool.keywords or []) | join(' ') | lower }}">
       <h3><a href="/{{ tool.category }}/{{ tool.slug }}/">{{ tool.shortTitle or tool.title }}</a></h3>
       <p>{{ tool.description | truncate(100) }}</p>

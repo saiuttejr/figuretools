@@ -6,7 +6,7 @@
  *   - Cross-origin: pass through (no caching)
  * Bump VERSION on any change to force cache refresh.
  */
-const VERSION = 'ft-v2-2026-04-23';
+const VERSION = 'ft-v3-2026-04-26';
 const SHELL_CACHE = 'ft-shell-' + VERSION;
 const PAGES_CACHE = 'ft-pages-' + VERSION;
 const ASSETS_CACHE = 'ft-assets-' + VERSION;

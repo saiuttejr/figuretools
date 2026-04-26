@@ -1134,3 +1134,48 @@ describe("embed mode (postEmbedHeight / initEmbedMode)", () => {
     expect(() => FT.initEmbedMode()).not.toThrow();
   });
 });
+
+// ──────────────────────────────────────────────
+// initVsMode — compare toggle
+// ──────────────────────────────────────────────
+describe("initVsMode", () => {
+  it("is registered on FT namespace", () => {
+    expect(typeof FT.initVsMode).toBe("function");
+  });
+
+  it("does not crash when no vsModeToggle exists", () => {
+    expect(() => FT.initVsMode()).not.toThrow();
+  });
+
+  it("toggles vs-columns--compare class on button click", () => {
+    document.body.innerHTML = `
+      <div id="vsModeToggle">
+        <button class="vs-btn" data-mode="compare">Compare</button>
+        <button class="vs-btn" data-mode="single">Single</button>
+      </div>
+      <div id="vsColumns" class="vs-columns">
+        <div id="vsLabelA" class="hidden"></div>
+        <div id="vsColB" class="hidden"></div>
+      </div>
+    `;
+    FT.initVsMode();
+    const compareBtn = document.querySelector('[data-mode="compare"]');
+    compareBtn.click();
+    expect(document.getElementById("vsColumns").classList.contains("vs-columns--compare")).toBe(true);
+    expect(document.getElementById("vsColB").classList.contains("hidden")).toBe(false);
+
+    const singleBtn = document.querySelector('[data-mode="single"]');
+    singleBtn.click();
+    expect(document.getElementById("vsColumns").classList.contains("vs-columns--compare")).toBe(false);
+    expect(document.getElementById("vsColB").classList.contains("hidden")).toBe(true);
+  });
+});
+
+// ──────────────────────────────────────────────
+// WhatsApp share includes resultSummary
+// ──────────────────────────────────────────────
+describe("WhatsApp share with resultSummary", () => {
+  it("initShareButtons is registered on FT", () => {
+    expect(typeof FT.initShareButtons).toBe("function");
+  });
+});

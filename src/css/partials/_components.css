@@ -70,6 +70,38 @@
 .formula-quick-ref .formula-ranges li:first-child {
   border-top: none;
 }
+
+/* ===== SEASONAL BANNER ===== */
+.seasonal-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-surface-accent, #fffbe6);
+  border: 1px solid var(--color-border-accent, #f5d060);
+  margin-bottom: 1rem;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.seasonal-banner__text {
+  flex: 1;
+  font-weight: 500;
+}
+.seasonal-banner__close {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  color: var(--color-text-muted);
+  line-height: 1;
+}
+.seasonal-banner__close:hover {
+  color: var(--color-text);
+}
+
 .tool-header { margin-bottom: 1.25rem; }
 .tool-header .category-label {
   display: inline-flex;
@@ -1238,6 +1270,85 @@ input[type="range"]::-moz-range-thumb {
 
 /* ===== (removed: .content-cols, .tab-bar, .tab-btn, .tab-panel — unused) ===== */
 
+/* ===== RESULT HISTORY ===== */
+.history-section { margin-top: 1rem; }
+.history-toggle {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.history-count {
+  background: var(--color-bg-alt);
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+}
+.history-list { padding: 0.5rem 0; }
+.history-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.8125rem;
+}
+.history-entry__value { font-weight: 600; flex-shrink: 0; }
+.history-entry__meta { color: var(--color-text-muted); flex: 1; }
+.history-entry__load { font-size: 0.75rem; padding: 0.25rem 0.5rem; }
+.history-clear {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 0.5rem;
+}
+
+/* ===== VS-MODE TOGGLE ===== */
+.vs-mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.vs-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: none;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.vs-btn--active {
+  background: var(--color-primary);
+  color: #fff;
+}
+.vs-btn:hover:not(.vs-btn--active) {
+  background: var(--color-bg-alt);
+}
+.vs-columns--compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 640px) {
+  .vs-columns--compare {
+    grid-template-columns: 1fr;
+  }
+}
+.vs-col-label {
+  font-weight: 700;
+  font-size: 0.875rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
 /* ===== COMPARISON TABLE ===== */
 .comparison-table-wrap {
   margin-top: 1rem;
@@ -2162,5 +2273,55 @@ input[type="range"]::-moz-range-thumb {
 /* Stack scenario strip on narrow widths */
 @media (max-width: 720px) {
   .tool-aftercard .scenario-cards { grid-template-columns: 1fr; }
+}
+
+/* ===== EMBED MODE (.is-embed on <html>) ===== */
+.is-embed .site-header,
+.is-embed .site-footer,
+.is-embed .breadcrumb,
+.is-embed .tool-info-bar,
+.is-embed .tool-content,
+.is-embed .tool-feedback,
+.is-embed .share-bar,
+.is-embed #historyPanel,
+.is-embed .result-stickybar {
+  display: none !important;
+}
+.is-embed body {
+  margin: 0;
+  padding: 0;
+  min-height: auto;
+  background: transparent;
+}
+.is-embed .tool-layout {
+  padding: 0;
+  gap: var(--space-4);
+}
+.is-embed .tool-main-col {
+  max-width: 100%;
+}
+.is-embed .tool-header {
+  padding: 0;
+}
+.is-embed .tool-meta-pills {
+  display: none;
+}
+.embed-branding {
+  display: none;
+}
+.is-embed .embed-branding {
+  display: block;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) 0;
+}
+.is-embed .embed-branding a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.is-embed .embed-branding a:hover {
+  text-decoration: underline;
 }
 

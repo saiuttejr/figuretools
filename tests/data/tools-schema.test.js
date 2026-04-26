@@ -93,4 +93,41 @@ describe("tools.json schema validation", () => {
       }
     }
   });
+
+  it("interpretation tiers have valid structure when present", () => {
+    const validTones = ["good", "info", "warn", "danger"];
+    for (const tool of tools) {
+      if (!tool.interpretation) continue;
+      const interp = tool.interpretation;
+      expect(typeof interp.title, `${tool.id} interpretation missing title`).toBe("string");
+      expect(typeof interp.intro, `${tool.id} interpretation missing intro`).toBe("string");
+      expect(Array.isArray(interp.tiers), `${tool.id} interpretation.tiers is not an array`).toBe(true);
+      expect(interp.tiers.length, `${tool.id} interpretation has empty tiers`).toBeGreaterThan(0);
+      for (const tier of interp.tiers) {
+        expect(tier.label, `${tool.id} tier missing label`).toBeTruthy();
+        expect(typeof tier.message, `${tool.id} tier missing message`).toBe("string");
+        expect(tier.message.trim().length, `${tool.id} tier has empty message`).toBeGreaterThan(0);
+        if (tier.tone) {
+          expect(validTones, `${tool.id} tier has invalid tone '${tier.tone}'`).toContain(tier.tone);
+        }
+      }
+    }
+  });
+
+  it("at least 20 tools have interpretation tiers", () => {
+    const withInterp = tools.filter(t => t.interpretation);
+    expect(withInterp.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it("seasonal field has valid structure when present", () => {
+    for (const tool of tools) {
+      if (!tool.seasonal) continue;
+      const s = tool.seasonal;
+      expect(typeof s.message, `${tool.id} seasonal missing message`).toBe("string");
+      expect(typeof s.startMMDD, `${tool.id} seasonal missing startMMDD`).toBe("string");
+      expect(s.startMMDD).toMatch(/^\d{4}$/);
+      expect(typeof s.endMMDD, `${tool.id} seasonal missing endMMDD`).toBe("string");
+      expect(s.endMMDD).toMatch(/^\d{4}$/);
+    }
+  });
 });

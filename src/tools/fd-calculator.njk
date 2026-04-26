@@ -11,43 +11,102 @@ permalink: /finance/fd-calculator/
 {% extends "tool.njk" %}
 
 {% block toolInputs %}
-<div class="form-group">
-  <label for="principal">Deposit Amount</label>
-  <div class="input-wrapper has-unit-left">
-    <span class="input-unit">₹</span>
-    <input type="number" id="principal" placeholder="e.g. 100000" min="1" step="1">
+<div class="vs-mode-toggle" id="vsModeToggle">
+  <button type="button" class="vs-btn vs-btn--active" data-mode="single">Single FD</button>
+  <button type="button" class="vs-btn" data-mode="compare">Compare Two FDs</button>
+</div>
+
+<div class="vs-columns" id="vsColumns">
+<div class="vs-col vs-col--a" id="vsColA">
+  <div class="vs-col-label hidden" id="vsLabelA">FD A</div>
+  <div class="form-group">
+    <label for="principal">Deposit Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="principal" placeholder="e.g. 100000" min="1" step="1">
+    </div>
+    <input type="range" id="principalSlider" min="10000" max="10000000" step="10000" value="100000" aria-label="Deposit amount slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹10K</span><span>₹1Cr</span></div>
+    <span class="error-msg" id="principal-error"></span>
   </div>
-  <span class="error-msg" id="principal-error"></span>
-</div>
 
-<div class="form-group">
-  <label for="rate">Annual Interest Rate</label>
-  <div class="input-wrapper has-unit-right">
-    <input type="number" id="rate" placeholder="e.g. 7.1" min="0.1" max="15" step="0.01">
-    <span class="input-unit-right">%</span>
+  <div class="form-group">
+    <label for="rate">Annual Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rate" placeholder="e.g. 7.1" min="0.1" max="15" step="0.01">
+      <span class="input-unit-right">%</span>
+    </div>
+    <input type="range" id="rateSlider" min="1" max="15" step="0.1" value="7.1" aria-label="Interest rate slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1%</span><span>15%</span></div>
+    <span class="error-msg" id="rate-error"></span>
   </div>
-  <span class="error-msg" id="rate-error"></span>
+
+  <div class="form-group">
+    <label for="tenure">Tenure (Months)</label>
+    <input type="number" id="tenure" placeholder="e.g. 12" min="1" max="120" step="1">
+    <input type="range" id="tenureSlider" min="1" max="120" step="1" value="12" aria-label="Tenure slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1 mo</span><span>120 mo</span></div>
+    <span class="error-msg" id="tenure-error"></span>
+  </div>
+
+  <div class="form-group">
+    <label for="compounding">Compounding Frequency</label>
+    <select id="compounding">
+      <option value="4">Quarterly</option>
+      <option value="12">Monthly</option>
+      <option value="2">Half-Yearly</option>
+      <option value="1">Yearly</option>
+    </select>
+  </div>
 </div>
 
-<div class="form-group">
-  <label for="tenure">Tenure (Months)</label>
-  <input type="number" id="tenure" placeholder="e.g. 12" min="1" max="120" step="1">
-  <span class="error-msg" id="tenure-error"></span>
-</div>
+<div class="vs-col vs-col--b hidden" id="vsColB">
+  <div class="vs-col-label">FD B</div>
+  <div class="form-group">
+    <label for="principalB">Deposit Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="principalB" placeholder="e.g. 100000" min="1" step="1">
+    </div>
+    <input type="range" id="principalBSlider" min="10000" max="10000000" step="10000" value="100000" aria-label="FD B deposit amount slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹10K</span><span>₹1Cr</span></div>
+    <span class="error-msg" id="principalB-error"></span>
+  </div>
 
-<div class="form-group">
-  <label for="compounding">Compounding Frequency</label>
-  <select id="compounding">
-    <option value="4">Quarterly</option>
-    <option value="12">Monthly</option>
-    <option value="2">Half-Yearly</option>
-    <option value="1">Yearly</option>
-  </select>
+  <div class="form-group">
+    <label for="rateB">Annual Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rateB" placeholder="e.g. 7.5" min="0.1" max="15" step="0.01">
+      <span class="input-unit-right">%</span>
+    </div>
+    <input type="range" id="rateBSlider" min="1" max="15" step="0.1" value="7.5" aria-label="FD B rate slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1%</span><span>15%</span></div>
+    <span class="error-msg" id="rateB-error"></span>
+  </div>
+
+  <div class="form-group">
+    <label for="tenureB">Tenure (Months)</label>
+    <input type="number" id="tenureB" placeholder="e.g. 24" min="1" max="120" step="1">
+    <input type="range" id="tenureBSlider" min="1" max="120" step="1" value="24" aria-label="FD B tenure slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1 mo</span><span>120 mo</span></div>
+    <span class="error-msg" id="tenureB-error"></span>
+  </div>
+
+  <div class="form-group">
+    <label for="compoundingB">Compounding Frequency</label>
+    <select id="compoundingB">
+      <option value="4">Quarterly</option>
+      <option value="12">Monthly</option>
+      <option value="2">Half-Yearly</option>
+      <option value="1">Yearly</option>
+    </select>
+  </div>
+</div>
 </div>
 {% endblock %}
 
 {% block toolResults %}
-<div class="result-grid">
+<div class="result-grid" id="singleResults">
   <div class="result-card highlight">
     <span class="result-label">Maturity Amount</span>
     <span class="result-value" id="maturityAmount">—</span>
@@ -59,6 +118,21 @@ permalink: /finance/fd-calculator/
   <div class="result-card">
     <span class="result-label">Effective Annual Rate</span>
     <span class="result-value" id="effectiveRate">—</span>
+  </div>
+</div>
+
+<div id="compareResults" class="hidden">
+  <div class="comparison-table-wrap">
+    <table class="comparison-table" id="compareTable">
+      <thead>
+        <tr><th></th><th>FD A</th><th>FD B</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Maturity Amount</td><td id="cmpMatA">—</td><td id="cmpMatB">—</td></tr>
+        <tr><td>Interest Earned</td><td id="cmpIntA">—</td><td id="cmpIntB">—</td></tr>
+        <tr><td>Effective Rate</td><td id="cmpEffA">—</td><td id="cmpEffB">—</td></tr>
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}
@@ -95,7 +169,23 @@ permalink: /finance/fd-calculator/
 
 {% block toolScript %}
 <script>
+FT.initVsMode();
+
+function calcFD(P, annualRate, tenureMonths, n) {
+  var r = annualRate / 100;
+  var t = tenureMonths / 12;
+  var maturity = P * Math.pow(1 + r / n, n * t);
+  var interest = maturity - P;
+  var effectiveRate = (Math.pow(1 + r / n, n) - 1) * 100;
+  return { maturity: maturity, interest: interest, effectiveRate: effectiveRate };
+}
+
 function calculate() {
+  if (vsMode === "compare") return calculateCompare();
+
+  document.getElementById("singleResults").classList.remove("hidden");
+  document.getElementById("compareResults").classList.add("hidden");
+
   if (!validateNum("principal", { min: 1, required: true })) return;
   if (!validateNum("rate", { min: 0.1, max: 15, required: true })) return;
   if (!validateNum("tenure", { min: 1, max: 120, required: true })) return;
@@ -105,31 +195,27 @@ function calculate() {
   const tenureMonths = getNum("tenure");
   const n = parseInt(getVal("compounding"));
 
-  const r = annualRate / 100;
-  const t = tenureMonths / 12;
+  var res = calcFD(P, annualRate, tenureMonths, n);
 
-  const maturity = P * Math.pow(1 + r / n, n * t);
-  const interest = maturity - P;
-  const effectiveRate = (Math.pow(1 + r / n, n) - 1) * 100;
-
-  setResult("maturityAmount", formatCurrency(Math.round(maturity)));
-  setResult("interestEarned", formatCurrency(Math.round(interest)));
-  setResult("effectiveRate", formatNumber(effectiveRate, 2) + "%");
+  setResult("maturityAmount", formatCurrency(Math.round(res.maturity)));
+  setResult("interestEarned", formatCurrency(Math.round(res.interest)));
+  setResult("effectiveRate", formatNumber(res.effectiveRate, 2) + "%");
 
   var _sf = () => { const mat = document.getElementById("maturity"); const interest = document.getElementById("totalInterest"); return mat && interest ? "Maturity amount: " + mat.textContent + ". Interest earned: " + interest.textContent + "." : ""; };
 
   setResult("resultSummary", _sf());
 
-  // Prescriptive FD recommendation \u2014 TDS warning + alternative nudges
+  // Prescriptive FD recommendation
   (function decideFD() {
     var msg, tone = null;
-    if (interest > 40000) {
-      msg = "Interest of <strong>" + formatCurrency(Math.round(interest)) + "</strong> crosses the <strong>\u20b940,000 TDS threshold</strong>. Bank will deduct 10% TDS. If your total income is below taxable limit, submit <strong>Form 15G/15H</strong> at the start of the FY to avoid it.";
+    var t = tenureMonths / 12;
+    if (res.interest > 40000) {
+      msg = "Interest of <strong>" + formatCurrency(Math.round(res.interest)) + "</strong> crosses the <strong>\u20b940,000 TDS threshold</strong>. Bank will deduct 10% TDS. If your total income is below taxable limit, submit <strong>Form 15G/15H</strong> at the start of the FY to avoid it.";
       tone = "warn";
     } else if (annualRate < 7 && t >= 5) {
       msg = "At " + formatNumber(annualRate, 2) + "% over " + formatNumber(t, 1) + " years, FD barely beats inflation post-tax. Consider <strong>debt mutual funds</strong> for indexation benefit, or split: half FD, half equity SIP for the same horizon.";
     } else {
-      msg = "Locks in <strong>" + formatCurrency(Math.round(maturity)) + "</strong> safely. Good for emergency parking or short-term goals. Don't break early \u2014 most banks penalise 0.5\u20131% on the rate.";
+      msg = "Locks in <strong>" + formatCurrency(Math.round(res.maturity)) + "</strong> safely. Good for emergency parking or short-term goals. Don't break early \u2014 most banks penalise 0.5\u20131% on the rate.";
     }
     setDecisionSummary(msg, tone ? { tone: tone } : null);
   })();
@@ -145,11 +231,11 @@ function calculate() {
   var scenarios = [];
   for (var si = 0; si < tenures.length; si++) {
     var st = tenures[si];
-    var sm = P * Math.pow(1 + r / n, n * (st / 12));
+    var sm = calcFD(P, annualRate, st, n);
     scenarios.push({
       title: st >= 12 ? Math.round(st / 12) + " yr" : st + " mo",
-      values: { maturityAmount: formatCurrency(Math.round(sm)) },
-      detail: "Interest: " + formatCurrency(Math.round(sm - P)),
+      values: { maturityAmount: formatCurrency(Math.round(sm.maturity)) },
+      detail: "Interest: " + formatCurrency(Math.round(sm.interest)),
       active: st === tenureMonths
     });
   }
@@ -164,6 +250,68 @@ function calculate() {
   scrollToResults();
 }
 
-FT.createCalculator({ calculate: calculate });
+function calculateCompare() {
+  if (!validateNum("principal", { min: 1, required: true })) return;
+  if (!validateNum("rate", { min: 0.1, max: 15, required: true })) return;
+  if (!validateNum("tenure", { min: 1, max: 120, required: true })) return;
+  if (!validateNum("principalB", { min: 1, required: true })) return;
+  if (!validateNum("rateB", { min: 0.1, max: 15, required: true })) return;
+  if (!validateNum("tenureB", { min: 1, max: 120, required: true })) return;
+
+  var PA = getNum("principal"), rA = getNum("rate"), tA = getNum("tenure"), nA = parseInt(getVal("compounding"));
+  var PB = getNum("principalB"), rB = getNum("rateB"), tB = getNum("tenureB"), nB = parseInt(getVal("compoundingB"));
+
+  var resA = calcFD(PA, rA, tA, nA);
+  var resB = calcFD(PB, rB, tB, nB);
+
+  document.getElementById("singleResults").classList.add("hidden");
+  document.getElementById("compareResults").classList.remove("hidden");
+
+  function setCell(id, val, isWinner) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = val;
+    el.className = isWinner ? "winner" : "";
+  }
+
+  var matWin = resA.maturity >= resB.maturity ? "A" : "B";
+  var intWin = resA.interest >= resB.interest ? "A" : "B";
+  var effWin = resA.effectiveRate >= resB.effectiveRate ? "A" : "B";
+
+  setCell("cmpMatA", formatCurrency(Math.round(resA.maturity)), matWin === "A");
+  setCell("cmpMatB", formatCurrency(Math.round(resB.maturity)), matWin === "B");
+  setCell("cmpIntA", formatCurrency(Math.round(resA.interest)), intWin === "A");
+  setCell("cmpIntB", formatCurrency(Math.round(resB.interest)), intWin === "B");
+  setCell("cmpEffA", formatNumber(resA.effectiveRate, 2) + "%", effWin === "A");
+  setCell("cmpEffB", formatNumber(resB.effectiveRate, 2) + "%", effWin === "B");
+
+  var diff = Math.abs(resA.interest - resB.interest);
+  var winner = resA.interest >= resB.interest ? "A" : "B";
+  var msg;
+  if (diff < 100) {
+    msg = "Both FDs earn nearly the same interest. Pick the one with the <strong>shorter lock-in</strong> for better liquidity, or the <strong>higher effective rate</strong> for compounding advantage.";
+  } else {
+    msg = "<strong>FD " + winner + " earns " + formatCurrency(Math.round(diff)) + " more interest</strong>. ";
+    var wRes = winner === "A" ? resA : resB;
+    msg += "Effective rate of <strong>" + formatNumber(wRes.effectiveRate, 2) + "%</strong> after compounding makes the difference.";
+  }
+  setDecisionSummary(msg);
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function() {
+    FT.initSliderSync('principalSlider', 'principal');
+    FT.initSliderSync('rateSlider', 'rate');
+    FT.initSliderSync('tenureSlider', 'tenure');
+    FT.initSliderSync('principalBSlider', 'principalB');
+    FT.initSliderSync('rateBSlider', 'rateB');
+    FT.initSliderSync('tenureBSlider', 'tenureB');
+  }
+});
 </script>
 {% endblock %}

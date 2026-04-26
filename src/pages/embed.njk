@@ -1,0 +1,98 @@
+---
+title: "Embed Our Calculators"
+metaTitle: "Embed Calculator Widgets | figuretools.com"
+metaDescription: "Add free, embeddable calculator widgets to your website. Copy one snippet, paste it into any page — the calculator auto-resizes."
+permalink: /embed/index.html
+---
+{% extends "base.njk" %}
+{% block content %}
+<section class="content-page" style="max-width:740px; margin:0 auto; padding: 2rem 1rem;">
+  <h1>Embed Our Calculators</h1>
+  <p>Drop a figuretools calculator into any website with two lines of HTML. No API key, no sign-up, completely free.</p>
+
+  <h2>Quick start</h2>
+  <pre><code>&lt;div data-figuretools="income-tax-calculator" data-category="finance"&gt;&lt;/div&gt;
+&lt;script src="https://figuretools.com/embed.js" defer&gt;&lt;/script&gt;</code></pre>
+  <p>That's it. The script creates an iframe, loads the calculator in embed mode (no header, no footer), and auto-resizes to fit the content.</p>
+
+  <h2>Available attributes</h2>
+  <table style="width:100%; border-collapse:collapse; margin:1rem 0;">
+    <thead>
+      <tr style="text-align:left; border-bottom:2px solid var(--color-border);">
+        <th style="padding:0.5rem 0.75rem;">Attribute</th>
+        <th style="padding:0.5rem 0.75rem;">Required</th>
+        <th style="padding:0.5rem 0.75rem;">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid var(--color-border-light);">
+        <td style="padding:0.5rem 0.75rem;"><code>data-figuretools</code></td>
+        <td style="padding:0.5rem 0.75rem;">Yes</td>
+        <td style="padding:0.5rem 0.75rem;">Tool slug, e.g. <code>emi-calculator</code>, <code>sip-calculator</code></td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--color-border-light);">
+        <td style="padding:0.5rem 0.75rem;"><code>data-category</code></td>
+        <td style="padding:0.5rem 0.75rem;">Yes</td>
+        <td style="padding:0.5rem 0.75rem;">Category: <code>finance</code>, <code>math</code>, <code>health</code>, <code>business</code>, etc.</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--color-border-light);">
+        <td style="padding:0.5rem 0.75rem;"><code>data-height</code></td>
+        <td style="padding:0.5rem 0.75rem;">No</td>
+        <td style="padding:0.5rem 0.75rem;">Initial height in px (default: 700). Auto-resizes after load.</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--color-border-light);">
+        <td style="padding:0.5rem 0.75rem;"><code>data-utm-source</code></td>
+        <td style="padding:0.5rem 0.75rem;">No</td>
+        <td style="padding:0.5rem 0.75rem;">UTM source tag (default: <code>embed</code>)</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--color-border-light);">
+        <td style="padding:0.5rem 0.75rem;"><code>data-utm-medium</code></td>
+        <td style="padding:0.5rem 0.75rem;">No</td>
+        <td style="padding:0.5rem 0.75rem;">UTM medium tag (default: <code>iframe</code>)</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--color-border-light);">
+        <td style="padding:0.5rem 0.75rem;"><code>data-utm-campaign</code></td>
+        <td style="padding:0.5rem 0.75rem;">No</td>
+        <td style="padding:0.5rem 0.75rem;">UTM campaign tag (optional)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Examples</h2>
+
+  <h3>EMI Calculator</h3>
+  <pre><code>&lt;div data-figuretools="emi-calculator" data-category="finance"&gt;&lt;/div&gt;
+&lt;script src="https://figuretools.com/embed.js" defer&gt;&lt;/script&gt;</code></pre>
+
+  <h3>SIP Calculator</h3>
+  <pre><code>&lt;div data-figuretools="sip-calculator" data-category="finance"&gt;&lt;/div&gt;
+&lt;script src="https://figuretools.com/embed.js" defer&gt;&lt;/script&gt;</code></pre>
+
+  <h3>Custom UTM tracking</h3>
+  <pre><code>&lt;div data-figuretools="gst-calculator" data-category="finance"
+     data-utm-source="myblog" data-utm-campaign="tax-guide"&gt;&lt;/div&gt;
+&lt;script src="https://figuretools.com/embed.js" defer&gt;&lt;/script&gt;</code></pre>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><code>embed.js</code> finds every <code>[data-figuretools]</code> element on your page.</li>
+    <li>It creates a sandboxed iframe pointing to the calculator with <code>?embed=1</code> and your UTM parameters.</li>
+    <li>The calculator hides its header, footer, and editorial content — only the form and results show.</li>
+    <li>On resize, the iframe sends a <code>postMessage</code> with the new height so it fits seamlessly.</li>
+  </ol>
+
+  <h2>Event forwarding</h2>
+  <p>When a user interacts with an embedded calculator (e.g. runs a calculation, shares results), the iframe posts a <code>figuretools:event</code> message to the parent window. If your page runs Plausible Analytics, <code>embed.js</code> automatically forwards these events so they appear in <strong>your</strong> Plausible dashboard with an <code>embed: true</code> property.</p>
+  <p>No extra setup required — just make sure the Plausible script is on your host page.</p>
+
+  <h2>Notes</h2>
+  <ul>
+    <li>You can embed multiple calculators on the same page — include the script tag only once.</li>
+    <li>Calculators run entirely in the browser. No data is sent to our servers.</li>
+    <li>The iframe is sandboxed with <code>allow-scripts allow-same-origin allow-forms allow-popups</code>.</li>
+    <li>A small "Powered by figuretools.com" link appears below the calculator in embed mode.</li>
+  </ul>
+
+  <p style="margin-top:2rem;">Questions? <a href="/contact/?topic=embed">Get in touch</a>.</p>
+</section>
+{% endblock %}

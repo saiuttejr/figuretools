@@ -10,48 +10,100 @@ permalink: /finance/sip-calculator/
 ---
 {% extends "tool.njk" %}
 {% block toolInputs %}
-<div class="form-group">
-  <label for="monthlyInvestment">Monthly SIP Amount</label>
-  <div class="input-wrapper has-unit-left">
-    <span class="input-unit">₹</span>
-    <input type="number" id="monthlyInvestment" placeholder="e.g. 10000" min="100" step="500">
-  </div>
-  <input type="range" id="monthlyInvestmentSlider" min="500" max="200000" step="500" value="10000" aria-label="Monthly SIP slider" class="input-slider">
-  <div class="input-slider-row__bounds"><span>₹500</span><span>₹2L</span></div>
-  <span class="error-msg" id="monthlyInvestment-error"></span>
+<div class="vs-mode-toggle" id="vsModeToggle">
+  <button type="button" class="vs-btn vs-btn--active" data-mode="single">Single SIP</button>
+  <button type="button" class="vs-btn" data-mode="compare">Compare Two SIPs</button>
 </div>
-<div class="form-group">
-  <label for="expectedReturn">Expected Annual Return</label>
-  <div class="input-wrapper has-unit-right">
-    <input type="number" id="expectedReturn" placeholder="e.g. 12" min="1" max="50" step="0.5">
-    <span class="input-unit-right">%</span>
+
+<div class="vs-columns" id="vsColumns">
+<div class="vs-col vs-col--a" id="vsColA">
+  <div class="vs-col-label hidden" id="vsLabelA">SIP A</div>
+  <div class="form-group">
+    <label for="monthlyInvestment">Monthly SIP Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="monthlyInvestment" placeholder="e.g. 10000" min="100" step="500">
+    </div>
+    <input type="range" id="monthlyInvestmentSlider" min="500" max="200000" step="500" value="10000" aria-label="Monthly SIP slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹500</span><span>₹2L</span></div>
+    <span class="error-msg" id="monthlyInvestment-error"></span>
   </div>
-  <input type="range" id="expectedReturnSlider" min="1" max="30" step="0.5" value="12" aria-label="Return slider" class="input-slider">
-  <div class="input-slider-row__bounds"><span>1%</span><span>30%</span></div>
-  <span class="error-msg" id="expectedReturn-error"></span>
+  <div class="form-group">
+    <label for="expectedReturn">Expected Annual Return</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="expectedReturn" placeholder="e.g. 12" min="1" max="50" step="0.5">
+      <span class="input-unit-right">%</span>
+    </div>
+    <input type="range" id="expectedReturnSlider" min="1" max="30" step="0.5" value="12" aria-label="Return slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1%</span><span>30%</span></div>
+    <span class="error-msg" id="expectedReturn-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="years">Investment Period</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="years" placeholder="e.g. 10" min="1" max="50" step="1">
+      <span class="input-unit-right">years</span>
+    </div>
+    <input type="range" id="yearsSlider" min="1" max="40" step="1" value="10" aria-label="Years slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1 yr</span><span>40 yr</span></div>
+    <span class="error-msg" id="years-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="stepUp">Annual Step-Up (optional)</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="stepUp" placeholder="e.g. 10" min="0" max="100" step="1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <span class="input-hint">Increase SIP amount every year by this percentage</span>
+  </div>
 </div>
-<div class="form-group">
-  <label for="years">Investment Period</label>
-  <div class="input-wrapper has-unit-right">
-    <input type="number" id="years" placeholder="e.g. 10" min="1" max="50" step="1">
-    <span class="input-unit-right">years</span>
+
+<div class="vs-col vs-col--b hidden" id="vsColB">
+  <div class="vs-col-label">SIP B</div>
+  <div class="form-group">
+    <label for="monthlyInvestmentB">Monthly SIP Amount</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="monthlyInvestmentB" placeholder="e.g. 15000" min="100" step="500">
+    </div>
+    <input type="range" id="monthlyInvestmentBSlider" min="500" max="200000" step="500" value="15000" aria-label="SIP B monthly slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹500</span><span>₹2L</span></div>
+    <span class="error-msg" id="monthlyInvestmentB-error"></span>
   </div>
-  <input type="range" id="yearsSlider" min="1" max="40" step="1" value="10" aria-label="Years slider" class="input-slider">
-  <div class="input-slider-row__bounds"><span>1 yr</span><span>40 yr</span></div>
-  <span class="error-msg" id="years-error"></span>
+  <div class="form-group">
+    <label for="expectedReturnB">Expected Annual Return</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="expectedReturnB" placeholder="e.g. 14" min="1" max="50" step="0.5">
+      <span class="input-unit-right">%</span>
+    </div>
+    <input type="range" id="expectedReturnBSlider" min="1" max="30" step="0.5" value="14" aria-label="SIP B return slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1%</span><span>30%</span></div>
+    <span class="error-msg" id="expectedReturnB-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="yearsB">Investment Period</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="yearsB" placeholder="e.g. 15" min="1" max="50" step="1">
+      <span class="input-unit-right">years</span>
+    </div>
+    <input type="range" id="yearsBSlider" min="1" max="40" step="1" value="15" aria-label="SIP B years slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>1 yr</span><span>40 yr</span></div>
+    <span class="error-msg" id="yearsB-error"></span>
+  </div>
+  <div class="form-group">
+    <label for="stepUpB">Annual Step-Up (optional)</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="stepUpB" placeholder="e.g. 10" min="0" max="100" step="1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <span class="input-hint">Increase SIP amount every year by this percentage</span>
+  </div>
 </div>
-<div class="form-group">
-  <label for="stepUp">Annual Step-Up (optional)</label>
-  <div class="input-wrapper has-unit-right">
-    <input type="number" id="stepUp" placeholder="e.g. 10" min="0" max="100" step="1">
-    <span class="input-unit-right">%</span>
-  </div>
-  <span class="input-hint">Increase SIP amount every year by this percentage</span>
 </div>
 {% endblock %}
 
 {% block toolResults %}
-<div class="result-grid">
+<div class="result-grid" id="singleResults">
   <div class="result-card highlight">
     <div class="result-label">Estimated Returns</div>
     <div class="result-value positive" id="totalReturns">—</div>
@@ -68,6 +120,22 @@ permalink: /finance/sip-calculator/
     <div class="result-label">Wealth Gain</div>
     <div class="result-value positive" id="wealthMultiple">—</div>
     <div class="result-note">Times your investment</div>
+  </div>
+</div>
+
+<div id="compareResults" class="hidden">
+  <div class="comparison-table-wrap">
+    <table class="comparison-table" id="compareTable">
+      <thead>
+        <tr><th></th><th>SIP A</th><th>SIP B</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Total Value</td><td id="cmpValA">—</td><td id="cmpValB">—</td></tr>
+        <tr><td>Total Invested</td><td id="cmpInvA">—</td><td id="cmpInvB">—</td></tr>
+        <tr><td>Wealth Gain</td><td id="cmpRetA">—</td><td id="cmpRetB">—</td></tr>
+        <tr><td>Wealth Multiple</td><td id="cmpMulA">—</td><td id="cmpMulB">—</td></tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -101,9 +169,10 @@ n = Total months of investment</div>
 
 {% block toolScript %}
 <script>
+FT.initVsMode();
+
 function calcSIP(monthly, annualReturn, years, stepUpPercent) {
   const monthlyRate = annualReturn / 12 / 100;
-  const totalMonths = years * 12;
   let totalInvested = 0;
   let totalValue = 0;
   let currentMonthly = monthly;
@@ -111,7 +180,6 @@ function calcSIP(monthly, annualReturn, years, stepUpPercent) {
 
   for (let y = 1; y <= years; y++) {
     let yearInvested = 0;
-    let yearStartValue = totalValue;
     for (let m = 0; m < 12; m++) {
       totalValue = (totalValue + currentMonthly) * (1 + monthlyRate);
       totalInvested += currentMonthly;
@@ -131,6 +199,11 @@ function calcSIP(monthly, annualReturn, years, stepUpPercent) {
 }
 
 function calculate() {
+  if (vsMode === "compare") return calculateCompare();
+
+  document.getElementById("singleResults").classList.remove("hidden");
+  document.getElementById("compareResults").classList.add("hidden");
+
   const mOk = validateNum("monthlyInvestment", { min: 100, required: true });
   const rOk = validateNum("expectedReturn", { min: 1, max: 50, required: true });
   const yOk = validateNum("years", { min: 1, max: 50, required: true });
@@ -205,6 +278,97 @@ function calculate() {
   show("results");
   show("shareBar");
   scrollToResults();
+
+  // Save to history
+  FT.saveResult("sip-calculator", {
+    label: "SIP",
+    value: formatCurrency(Math.round(result.totalValue)),
+    params: "₹" + monthly + "/mo, " + returns + "%, " + years + "yr" + (stepUp ? ", " + stepUp + "% step-up" : "")
+  });
+  FT.renderHistory("sip-calculator");
+}
+
+function calculateCompare() {
+  // Validate SIP A
+  var mOkA = validateNum("monthlyInvestment", { min: 100, required: true });
+  var rOkA = validateNum("expectedReturn", { min: 1, max: 50, required: true });
+  var yOkA = validateNum("years", { min: 1, max: 50, required: true });
+  // Validate SIP B
+  var mOkB = validateNum("monthlyInvestmentB", { min: 100, required: true });
+  var rOkB = validateNum("expectedReturnB", { min: 1, max: 50, required: true });
+  var yOkB = validateNum("yearsB", { min: 1, max: 50, required: true });
+  if (!mOkA || !rOkA || !yOkA || !mOkB || !rOkB || !yOkB) return;
+
+  var monthlyA = getNum("monthlyInvestment"), retA = getNum("expectedReturn"), yrsA = getNum("years");
+  var stepUpARaw = getNum("stepUp"); var stepUpA = isNaN(stepUpARaw) ? 0 : stepUpARaw;
+  var monthlyB = getNum("monthlyInvestmentB"), retB = getNum("expectedReturnB"), yrsB = getNum("yearsB");
+  var stepUpBRaw = getNum("stepUpB"); var stepUpB = isNaN(stepUpBRaw) ? 0 : stepUpBRaw;
+
+  var resA = calcSIP(monthlyA, retA, yrsA, stepUpA);
+  var resB = calcSIP(monthlyB, retB, yrsB, stepUpB);
+
+  // Show compare, hide single
+  document.getElementById("singleResults").classList.add("hidden");
+  document.getElementById("compareResults").classList.remove("hidden");
+
+  var mulA = resA.totalInvested > 0 ? (resA.totalValue / resA.totalInvested).toFixed(1) : "0";
+  var mulB = resB.totalInvested > 0 ? (resB.totalValue / resB.totalInvested).toFixed(1) : "0";
+
+  // Helper to set cell + winner class (higher is better for SIP)
+  function setCell(id, val, isWinner) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = val;
+    el.className = isWinner ? "winner" : "";
+  }
+
+  var valWin = resA.totalValue >= resB.totalValue ? "A" : "B";
+  var retWin = resA.totalReturns >= resB.totalReturns ? "A" : "B";
+  var mulWin = parseFloat(mulA) >= parseFloat(mulB) ? "A" : "B";
+
+  setCell("cmpValA", formatCurrency(Math.round(resA.totalValue)), valWin === "A");
+  setCell("cmpValB", formatCurrency(Math.round(resB.totalValue)), valWin === "B");
+  setCell("cmpInvA", formatCurrency(Math.round(resA.totalInvested)), false);
+  setCell("cmpInvB", formatCurrency(Math.round(resB.totalInvested)), false);
+  setCell("cmpRetA", formatCurrency(Math.round(resA.totalReturns)), retWin === "A");
+  setCell("cmpRetB", formatCurrency(Math.round(resB.totalReturns)), retWin === "B");
+  setCell("cmpMulA", mulA + "x", mulWin === "A");
+  setCell("cmpMulB", mulB + "x", mulWin === "B");
+
+  // Decision summary — opinionated comparison
+  var diff = Math.abs(resA.totalValue - resB.totalValue);
+  var winner = resA.totalValue >= resB.totalValue ? "A" : "B";
+  var msg;
+  if (diff < 1000) {
+    msg = "Both SIPs produce nearly the same corpus. Pick the one with the <strong>lower monthly commitment</strong> if cash flow is tight, or the <strong>higher step-up</strong> for long-term growth.";
+  } else {
+    var wRes = winner === "A" ? resA : resB;
+    var wMul = winner === "A" ? mulA : mulB;
+    msg = "<strong>SIP " + winner + " builds " + formatCurrency(Math.round(diff)) + " more</strong> with a <strong>" + wMul + "x</strong> wealth multiple. ";
+    if (winner === "A" && retA > retB) {
+      msg += "The higher return rate on SIP A drives the gap.";
+    } else if (winner === "B" && retB > retA) {
+      msg += "The higher return rate on SIP B drives the gap.";
+    } else {
+      msg += "Longer tenure and compounding make the difference.";
+    }
+  }
+  setDecisionSummary(msg);
+
+  // Year-by-year table for winner
+  var winData = winner === "A" ? resA : resB;
+  var html = '<table class="amort-table"><thead><tr><th>Year</th><th>Monthly SIP</th><th>Total Invested</th><th>Value</th><th>Returns</th></tr></thead><tbody>';
+  for (var i = 0; i < winData.yearlyData.length; i++) {
+    var row = winData.yearlyData[i];
+    html += '<tr><td>Year ' + row.year + '</td><td>' + formatCurrency(row.sipAmount) + '</td><td>' + formatCurrency(row.invested) + '</td><td>' + formatCurrency(row.value) + '</td><td>' + formatCurrency(row.returns) + '</td></tr>';
+  }
+  html += '</tbody></table>';
+  var wrapper = document.getElementById("sipTableWrapper");
+  if (wrapper) wrapper.innerHTML = html;
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
 }
 
 FT.createCalculator({
@@ -213,6 +377,9 @@ FT.createCalculator({
     FT.initSliderSync('monthlyInvestmentSlider', 'monthlyInvestment');
     FT.initSliderSync('expectedReturnSlider', 'expectedReturn');
     FT.initSliderSync('yearsSlider', 'years');
+    FT.initSliderSync('monthlyInvestmentBSlider', 'monthlyInvestmentB');
+    FT.initSliderSync('expectedReturnBSlider', 'expectedReturnB');
+    FT.initSliderSync('yearsBSlider', 'yearsB');
   }
 });
 </script>

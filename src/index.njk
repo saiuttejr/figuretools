@@ -1,11 +1,26 @@
 ---
 title: "India's Money Decision Tools — Don't Just Calculate. Decide."
 metaTitle: "figuretools.com — India's Money Decision Tools | Don't Just Calculate. Decide."
-metaDescription: "Opinionated calculators for India — income tax, EMI, SIP, GST, salary and more. Get the answer AND the recommendation in 5 seconds. Free, no sign-up."
+metaDescription: "India's money tools that tell you what to do — not just the math. Income tax, EMI, SIP, GST, salary and more. Free, no sign-up."
 permalink: /
 ---
 {% extends "base.njk" %}
 {% set isHomepage = true %}
+{% block seoSchema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "{{ site.siteName }}",
+  "url": "{{ site.siteUrl }}",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "{{ site.siteUrl }}/tools/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="/css/home.css">
 {% endblock %}
@@ -19,7 +34,7 @@ permalink: /
   <div class="home-hero__copy">
     <span class="home-hero__eyebrow">India · FY 2026-27 · Free</span>
     <h1>Don't just calculate. <em>Decide.</em></h1>
-    <p class="home-hero-subtitle">Opinionated calculators for tax, EMIs, SIPs, salary &amp; more. Get the answer <strong>and</strong> the recommendation in five seconds. No sign-up. No tracking.</p>
+    <p class="home-hero-subtitle">India's money tools that tell you what to do — not just the math. Tax, EMIs, SIPs, salary &amp; more. Get the answer <strong>and</strong> the recommendation. No sign-up. No tracking.</p>
     <div class="home-search">
       <svg class="search-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="text" id="homeSearch" placeholder="Try 'EMI calculator' or 'BMI'" autocomplete="off" aria-label="Search for a calculator" aria-controls="homeSearchDropdown" aria-autocomplete="list">
@@ -63,7 +78,7 @@ permalink: /
 
 {# ===== TRUST BAR ===== #}
 <div class="home-trust-bar">
-  <span class="trust-item"><strong>Decisions</strong>, not just numbers</span>
+  <span class="trust-item"><strong>70+ decision tools</strong>, not just calculators</span>
   <span class="trust-divider" aria-hidden="true"></span>
   <span class="trust-item">Your numbers never leave your device</span>
   <span class="trust-divider" aria-hidden="true"></span>
@@ -200,7 +215,7 @@ permalink: /
 {# ===== ALL TOOLS CTA ===== #}
 <section class="mt-section reveal home-cta-section">
   <p class="home-cta-text">Looking for something specific?</p>
-  <a href="/tools/" class="btn btn-primary">Explore all {{ tools | length }} tools →</a>
+  <a href="/tools/" class="btn btn-primary">Explore all tools →</a>
 </section>
 
 <aside class="ad-slot" data-ad-size="leaderboard" aria-label="Sponsored content"></aside>

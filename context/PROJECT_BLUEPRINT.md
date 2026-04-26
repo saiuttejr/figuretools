@@ -20,7 +20,9 @@ this document and any other file, **this document is authoritative**.
 ### Version History
 | Date | Version | Author | Changes |
 |------|---------|--------|---------|
-| 2026-04-03 | 7.2 | figuretools team | Security hardening: scientific calculator RCE fix (new Function → recursive descent parser), XSS fixes in bill-split/invoice/study-hours calculators (escapeHtml), escapeHtml() utility added to utils.js, Cloudflare _headers file with CSP/X-Frame-Options/Referrer-Policy, ESLint config updated |
+| 2026-04-27 | 8.1 | figuretools team | Phase 4A-D: Interpretation tiers on 46 tools, slider sync on salary-calculator (4) + home-loan-eligibility (8), WhatsApp share enrichment (#resultSummary), seasonal urgency banners (3 tools), category in-grid ad slots, search icon fix (16px, stroke-width 2.5), 7 new tests. 120 files, 473 tests |
+| 2026-04-26 | 8.0 | figuretools team | Decision-Brand Repositioning (Phases 0–3): 67 active / 33 de-emphasised tools, Plausible Analytics, embed mode (?embed=1), VS-mode compare, ad-loader.js (dormant), FOUC fix (expanded critical.css, media=print CSS loading), SearchAction + CollectionPage schemas, twitter:site meta, nextTools[] cross-linking, initVsMode/initSliderSync/FT.track in utils.js (~1080 lines), 3 new Eleventy filters. Blog + newsletter built then removed. 120 files, 466 tests |
+| 2026-04-23 | 7.3 | figuretools team | Editorial tool-page reskin: 3-col → 2-col .tool-card, editorial river (.tool-aftercard), formula promoted inline, sidebar auto-collapse on tool pages, empty ad slots hidden, AdSense verification mode, contact page rewrite, production fixes (SW version bump, font path, clean-css inline:false). 119 files, 453 tests |
 | 2026-04-03 | 7.1 | figuretools team | Testing system overhaul: 43 formula modules extracted to src/js/formulas/ (finance/19, health/9, business/10, converters/5). 14 new test files. Test suite expanded from 170 to 381 tests. test:coverage script added. Converter modules updated with Indian units (gaj, hath, angul, masha, ratti, gunta, cent, kanal, marla) |
 | 2026-04-02 | 7.0 | figuretools team | SEO & Performance Audit v7.0.0: --color-text-muted contrast re-fix (#5f6775/#9ba8b9), role=status on resultsContent, semantic article cat-cards with :has(:focus-visible), header search zero-results, directory search debounce, Ctrl+K search shortcut, HTML minification (html-minifier-terser), CSS minification (clean-css level 2, ~24% reduction). 8 devDependencies |
 | 2026-04-02 | 6.1 | figuretools team | Footer branding, education tool ID fixes (5 tools), CSS variable fixes (3 tools), mobile search/unit icon overlap fixes |
@@ -74,8 +76,8 @@ figuretools/
 ├── package.json                # npm — 8 devDeps (eleventy, vitest, jsdom, eslint, stylelint, stylelint-config-standard, html-minifier-terser, clean-css)
 ├── src/                        # Source — all authoring happens here
 │   ├── _data/                  # Global data files
-│   │   ├── site.json           # Site identity (name, URL, description)
-│   │   ├── tools.json          # 100 tool definitions (title, slug, category, keywords, faqs)
+│   │   ├── site.json           # Site identity (name, URL, description, adConfig, twitterHandle, plausibleDomain)
+│   │   ├── tools.json      # 100 tool definitions (title, slug, category, keywords, faqs, deemphasized, nextTools[], interpretation, seasonal)
 │   │   ├── categories.json     # 8 category definitions (label, tagline, subcategories, order)
 │   │   ├── taxConfig.json      # Income tax slab configs per FY (2025-26, 2026-27)
 │   │   └── ptRates.json        # Professional tax monthly rates by state (28 states)
@@ -83,7 +85,7 @@ figuretools/
 │   │   ├── base.njk            # Master layout: header, mega-menu, sidebar, footer, search, theme toggle
 │   │   ├── tool.njk            # Tool page template: breadcrumbs, JSON-LD, related tools
 │   │   └── partials/
-│   │       └── category-grid.njk  # Reusable category grid with subcategory grouping
+│   │       └── category-grid.njk  # Reusable category grid with subcategory grouping + in-grid ad slots
 │   ├── tools/                  # 100 individual tool pages (each extends tool.njk, uses FT.createCalculator)
 │   ├── css/
 │   │   └── global.css          # @import hub for 5 CSS partials
@@ -91,9 +93,10 @@ figuretools/
 │   │   ├── home.css            # Homepage-only styles (~400 lines)
 │   │   └── directory.css       # Directory-only styles (~80 lines)
 │   ├── js/
-│   │   ├── utils.js            # Shared utilities (~530 lines, IIFE-namespaced FT object)
+│   │   ├── utils.js            # Shared utilities (~1080 lines, IIFE-namespaced FT object, track, initVsMode, initSliderSync)
+│   │   ├── ad-loader.js        # Lazy ad loading with IntersectionObserver (gated on adsenseApproved)
 │   │   ├── search-data.njk     # Generates cacheable /js/search-data.js (37 KB tool index)
-│   │   └── formulas/           # 43 extracted pure-function formula modules
+│   │   └── formulas/           # 44 extracted pure-function formula modules
 │   │       ├── finance/        # 19 modules (emi, sip, compound-interest, income-tax, gst, ...)
 │   │       ├── health/         # 9 modules (bmi, bmr, tdee, body-fat, ideal-weight, ...)
 │   │       ├── business/       # 10 modules (break-even, commission, depreciation, ...)
@@ -101,6 +104,8 @@ figuretools/
 │   ├── static/                 # Passthrough files → site root
 │   │   ├── robots.txt
 │   │   ├── _headers            # Cloudflare Pages security headers (CSP, X-Frame-Options, etc.)
+│   │   ├── ads.txt             # AdSense publisher verification
+│   │   ├── embed.js            # Standalone embed loader for third-party sites
 │   │   ├── favicon.svg
 │   │   ├── og-default.png      # Social sharing image (1200×630)
 │   │   ├── manifest.json       # PWA manifest
@@ -119,12 +124,12 @@ figuretools/
 │   ├── contact.njk             # Static page
 │   ├── privacy.njk             # Static page
 │   ├── terms.njk               # Static page
-│   ├── sitemap.njk             # XML sitemap (114 URLs)
+│   ├── sitemap.njk             # XML sitemap (~107 active URLs)
 │   └── 404.njk                 # Error page
-├── _site/                      # Build output (118 files)
+├── _site/                      # Build output (120 files)
 ├── context/                    # Project documentation (this folder)
 ├── ui_designs/                 # Reference mockup images
-├── tests/                      # Vitest tests — 381 tests across 16 files
+├── tests/                      # Vitest tests — 473 tests across 17 files
 │   ├── utils.test.js           # 89 tests (shared utility functions)
 │   ├── calculators.test.js     # 81 tests (10 flagship calculator formulas)
 │   ├── data/                   # 28 tests (tools-schema, categories-schema, tax-config)
@@ -147,7 +152,7 @@ figuretools/
 | Templating | Nunjucks | (bundled) | Template inheritance, loops, conditionals |
 | Styling | Vanilla CSS | — | Custom properties design system, no framework |
 | JavaScript | Vanilla JS | ES6 | Calculator logic, theme toggle, search |
-| Testing | Vitest | 3.x | 381 unit tests (utils, formulas, data schemas, filters) |
+| Testing | Vitest | 3.x | 473 unit tests (utils, formulas, data schemas, filters) |
 | Hosting | Cloudflare Pages | — | Planned deployment target |
 | VCS | Git | — | 3 commits on `master` branch |
 
@@ -179,9 +184,9 @@ No server, no database, no API. Pure static output.
 
 | File | Purpose |
 |------|---------|
-| `src/templates/base.njk` | Master layout — `<html lang="en-IN">`, `<head>` (meta, OG with og:image, Twitter Card with summary_large_image, hreflang en-IN/x-default, JSON-LD Organization, favicon, manifest, theme-color, sitemap link, flash-prevention script, Anton font preload, `{% block head %}` for page-specific CSS), header (logo, mega-menu with all 8 categories + subcategory labels, "Browse All" nav link, search, theme toggle, hamburger), sidebar (category nav with contextual active-category expansion on tool pages, toolbox trending tools, explore button, footer links), `<main>`, 3-column footer, global search JS, mobile menu JS, theme toggle JS. Dynamic `robots` meta tag (defaults to `index, follow`, overridable via frontmatter). |
-| `src/templates/tool.njk` | Tool page template — extends base.njk. Sets `isToolPage = true`. Adds `seoSchema` block (WebApplication + BreadcrumbList + FAQPage JSON-LD), breadcrumb nav. Uses `.tool-layout` with `.tool-main-col` (max-width 1100px) containing: category label with SVG icon, h1, description, verified badge (`.tool-verified-badge` shown when `data-has-defaults` is set), `.tool-body` 2-column CSS grid (`.tool-form-col` left with calculator form, `.tool-results-col` right with sticky results + share bar), `.tool-info-bar` (tabbed: Related Tools / About / Formula), `.tool-content` section with FAQs. Results have `.results-placeholder` (pre-calc message) and `.results-content` (hidden until first compute). Injects `toolDefaults` script and calls `initInfoTabs()`. Blocks: `toolInputs`, `toolResults`, `toolContent`, `toolFormula`, `toolSidebar`, `toolScript`. |
-| `src/templates/partials/category-grid.njk` | Reusable category grid — groups tools by subcategory (if defined) or renders flat grid. Renders category intro paragraph from `longDescription` when available. Used by all 8 category pages via `{% include %}`. |
+| `src/templates/base.njk` | Master layout — `<html lang="en-IN">`, `<head>` (meta, OG with og:image, Twitter Card with summary_large_image, twitter:site, hreflang en-IN/x-default, JSON-LD Organization, favicon, manifest, theme-color, sitemap link, Plausible script, flash-prevention script, Anton font preload, FOUC-preventing critical CSS inlined, `media="print" onload` async CSS loading, `{% block head %}` for page-specific CSS), ad-loader.js script (gated on adsenseApproved), header (logo, mega-menu with all 8 categories + subcategory labels, "Browse All" nav link, search, theme toggle, hamburger), sidebar (category nav with contextual active-category expansion on tool pages, toolbox trending tools, explore button, footer links), `<main>`, 3-column footer, global search JS, mobile menu JS, theme toggle JS. Dynamic `robots` meta tag. Embed-mode detection (`?embed=1` → `html.is-embed` class). |
+| `src/templates/tool.njk` | Tool page template — extends base.njk. Sets `isToolPage = true`. Adds `seoSchema` block (WebApplication + BreadcrumbList + FAQPage JSON-LD), breadcrumb nav. Uses `.tool-layout` with `.tool-main-col` (max-width 1100px) containing: category label with SVG icon, h1, description, verified badge, seasonal banner (date-gated with localStorage dismiss), `.tool-body` 2-column CSS grid (`.tool-form-col` left, `.tool-results-col` right with sticky results + share bar), `.tool-aftercard` editorial river (scenario strip, interpretation card with data-driven tiers from tools.json, next-step card), `.tool-info-bar` (tabbed: Related Tools / About / Formula), `.tool-content` section with FAQs, `nextTools[]` cross-links. VS-mode compare toggle. Embed branding. Ad slots (gated). Blocks: `toolInputs`, `toolResults`, `toolContent`, `toolFormula`, `toolSidebar`, `toolScript`. |
+| `src/templates/partials/category-grid.njk` | Reusable category grid — groups tools by subcategory (if defined) or renders flat grid. Renders category intro paragraph from `longDescription` when available. Inserts `ad-slot--cat-mid` responsive ad placeholder after every 2nd subcategory section. Used by all 8 category pages via `{% include %}`. |
 
 ### Tools (100 total)
 
@@ -210,16 +215,18 @@ No server, no database, no API. Pure static output.
 
 | File | Size | Exports |
 |------|------|---------|
-| `src/js/utils.js` | ~545 lines | `formatINR()`, `formatCurrency()`, `formatNumber()`, `getNum()` (returns 0 for invalid), `getVal()`, `setResult()` (with pop animation), `show()` (auto-triggers `showResults()` for results), `hide()`, `validateNum()` (with `role="alert"`, 3 legacy signatures), `clearErrors()`, `buildShareURL()`, `restoreFromURL()` (with parseFloat hardening), `initShareButtons()` (Copy Link, Copy Results with clipboard catch, WhatsApp URL guard), `initResetButton()`, `initSliderSync()`, `initAutoCalc()`, `applyDefaults()`, `animateValue()`, `showResults()`, `scrollToResults()` (no-op, backward compat), `initInfoTabs()` (with keyboard arrow/Home/End nav), `createCalculator()` (factory: button click, Enter key, autoCalc, restoreFromURL, applyDefaults, share, reset), `escapeHtml()` (HTML entity escaping for safe innerHTML insertion) |
+| `src/js/utils.js` | ~1080 lines | `formatINR()`, `formatCurrency()`, `formatNumber()`, `getNum()`, `getVal()`, `setResult()`, `show()`, `hide()`, `validateNum()`, `clearErrors()`, `buildShareURL()`, `restoreFromURL()`, `initShareButtons()`, `initResetButton()`, `initSliderSync()`, `initAutoCalc()`, `applyDefaults()`, `animateValue()`, `showResults()`, `scrollToResults()` (no-op), `initInfoTabs()`, `createCalculator()`, `escapeHtml()`, `FT.track()` (Plausible events, 20-cap/session), `initVsMode()` (compare toggle, ad refresh), embed detection |
+| `src/js/ad-loader.js` | ~60 lines | `FT_AD_REFRESH()` (IntersectionObserver lazy ad loading, format selection, embed skip, 30s refresh cooldown; gated on `window.adsbygoogle`) |
+| `src/static/embed.js` | ~30 lines | Standalone embed loader for third-party sites (creates iframe with `?embed=1`, no FT dependency) |
 | `src/js/search-data.njk` | generates ~37 KB | Eleventy template that outputs `/js/search-data.js` — cacheable `var FT_SEARCH_DATA = [...]` with 8 trimmed fields per tool via `searchData` filter |
-| `src/js/formulas/` | 43 modules | Pure-function ES modules extracted from inline `.njk` scripts. Organized by category: `finance/` (19), `health/` (9), `business/` (10), `converters/` (5). Each module exports named functions with zero DOM dependencies — importable directly by test files and future build tooling. |
+| `src/js/formulas/` | 44 modules | Pure-function ES modules extracted from inline `.njk` scripts. Organized by category: `finance/` (19), `health/` (9), `business/` (10), `converters/` (5), +1 new. Each module exports named functions with zero DOM dependencies. |
 
 ### Data
 
 | File | Purpose |
 |------|---------|
-| `src/_data/site.json` | Site identity: `siteName`, `siteUrl`, `siteDescription`, `siteTagline`, `author`, `siteImage` |
-| `src/_data/tools.json` | 100 tool definitions: `title`, `shortTitle`, `slug`, `category`, `categoryLabel`, `description`, `metaTitle`, `metaDescription`, `icon` (empty), `keywords[]`, `faqs[]` (3 Q&A pairs each), `subcategory`, `trending`, `badge`, `lastUpdated`, `ctaLabel`, `defaults` (optional pre-fill values) |
+| `src/_data/site.json` | Site identity: `siteName`, `siteUrl`, `siteDescription`, `siteTagline`, `author`, `siteImage`, `adsenseClient`, `adsenseApproved`, `adsenseVerifying`, `adConfig` (maxSlotsPerPage, refreshOnCompare, stickyMobileAnchor), `twitterHandle`, `plausibleDomain` |
+| `src/_data/tools.json` | 100 tool definitions: `title`, `shortTitle`, `slug`, `category`, `categoryLabel`, `description`, `metaTitle`, `metaDescription`, `icon`, `keywords[]`, `faqs[]`, `subcategory`, `trending`, `badge`, `lastUpdated`, `ctaLabel`, `defaults`, `deemphasized` (33 tools), `nextTools[]` (cross-links), `interpretation` (46 tools — title, intro, tiers[]), `seasonal` (3 tools — emoji, message, startMMDD, endMMDD) |
 | `src/_data/categories.json` | 8 category definitions: `id`, `label`, `shortLabel`, `icon` (inline SVG using currentColor), `tagline`, `description`, `longDescription` (multi-sentence category intro for category pages), `permalink`, `subcategories[]`, `order` |
 | `src/_data/taxConfig.json` | Income tax slab configurations per FY (2025-26, 2026-27): old/new regime slabs with limits and rates, standard deductions, rebate limits and maximums. Uses 1000000000 as upper bound (JSON-safe Infinity substitute). |
 | `src/_data/ptRates.json` | Professional tax monthly rates by Indian state code (28 states). Values in ₹/month (0–208 range). Used by salary-calculator for state-wise PT deduction. |
@@ -228,9 +235,9 @@ No server, no database, no API. Pure static output.
 
 | Feature | Implementation |
 |---------|---------------|
-| Passthrough copy | `src/css`, `src/js`, `src/formulas`, `src/static` → root (includes robots.txt, _headers, favicon.svg, og-default.png, manifest.json, fonts/) |
+| Passthrough copy | `src/css`, `src/js`, `src/formulas`, `src/static` → root (includes robots.txt, _headers, ads.txt, embed.js, favicon.svg, og-default.png, manifest.json, fonts/) |
 | Collections | `tools` — glob `src/tools/*.njk` |
-| Custom filters | `findCategory` (lookup category by id), `populatedCategories` (categories with tools), `byCategory` (filter tools), `trending` (filter trending tools), `inr` (Indian currency), `truncate` (text trim), `jsonify` (JSON.stringify), `searchData` (trim tools to 8 search-relevant fields) |
+| Custom filters | `findCategory` (lookup category by id), `populatedCategories` (categories with tools), `byCategory` (filter tools), `trending` (filter trending tools), `inr` (Indian currency), `truncate` (text trim), `jsonify` (JSON.stringify), `searchData` (trim tools to 8 search-relevant fields), `activeTools` (filter out de-emphasised), `activeByCategory` (active tools by category), `toolScope` (tool visibility scope) |
 | Directories | Input: `src/`, Output: `_site/`, Includes: `templates/`, Data: `_data/` |
 
 ---
@@ -263,6 +270,8 @@ No migrations. No seeds. No API calls.
 | Cloudflare Pages | Static hosting + CDN | Planned | Not configured |
 | GitHub | Source control | Local only | Not pushed |
 | Google Search Console | SEO monitoring | Planned | Not configured |
+| Plausible Analytics | Privacy-first event tracking | Active | `script.tagged-events.js` in base.njk, 5 custom events (Calculate, Share, Compare, Theme, Error), 20-cap per session via `FT.track()` |
+| Google AdSense | Ad monetisation | Verifying | `ca-pub-2931660375656047`, gated on `adsenseApproved` flag (currently false), `ad-loader.js` IntersectionObserver lazy loading, `/ads.txt` published |
 
 **Environment variables**: None. The site is entirely static with no secrets.
 
@@ -368,18 +377,21 @@ Activated via `html[data-theme="dark"]`. Overrides all `--color-*` tokens.
 
 ## §8 — Routes & Pages
 
-### All Routes (117 pages)
+### All Routes (120 pages)
 
 | Route Pattern | Count | Type |
 |---------------|-------|------|
-| `/[category]/[tool-slug]/` | 100 | Tool pages |
+| `/[category]/[tool-slug]/` | 100 | Tool pages (67 active, 33 de-emphasised with noindex) |
 | `/finance/`, `/health/`, `/utility/`, `/math/`, `/datetime/`, `/business/`, `/education/`, `/converters/` | 8 | Category pages |
-| `/` | 1 | Homepage |
-| `/tools/` | 1 | Searchable tools directory |
+| `/` | 1 | Homepage (SearchAction + CollectionPage schemas) |
+| `/tools/` | 1 | Searchable tools directory (67 active tools) |
 | `/about/`, `/contact/`, `/privacy/`, `/terms/` | 4 | Static pages |
-| `/sitemap.xml` | 1 | XML sitemap (114 URLs) |
+| `/embed/` | 1 | Embed mode documentation |
+| `/sitemap.xml` | 1 | XML sitemap (~107 active URLs) |
 | `/404.html` | 1 | Error page |
 | `/utility/unit-converter/` | 1 | Redirect to /converters/ |
+| `/ads.txt` | 1 | AdSense publisher verification |
+| `/js/search-data.js` | 1 | Generated tool search index |
 
 ---
 
@@ -392,11 +404,12 @@ No authentication. No user accounts. No sessions. No cookies (except localStorag
 | Concern | Status |
 |---------|--------|
 | User data collection | None — no forms submitted to a server |
-| XSS | Minimal risk — no user input rendered server-side; calculator output is client-side only |
+| XSS | Mitigated — `escapeHtml()` utility for all innerHTML paths with user text; recursive descent parser for scientific calculator (no eval/new Function) |
 | CORS | N/A — no API |
-| CSP | Not configured (should be added via Cloudflare headers) |
+| CSP | Configured via `_headers` file (Cloudflare/Netlify convention) — expanded for AdSense origins (pagead2.googlesyndication.com, etc.) |
 | External links | `rel="noopener"` on WhatsApp share links |
 | HTTPS | Enforced by Cloudflare Pages (when deployed) |
+| Embed mode | `postMessage` origin validation for event forwarding to parent frames |
 
 ---
 
@@ -407,16 +420,16 @@ No authentication. No user accounts. No sessions. No cookies (except localStorag
 | Command | Purpose |
 |---------|---------|
 | `npm run dev` | Start dev server with live reload (`npx @11ty/eleventy --serve`) |
-| `npm run build` | Production build (`npx @11ty/eleventy`) → outputs 117 files to `_site/` |
-| `npm run test` | Run Vitest unit tests (not yet written) |
+| `npm run build` | Production build (`npx @11ty/eleventy`) → outputs 120 files to `_site/` |
+| `npm run test` | Run Vitest unit tests (473 tests across 17 files) |
 
 ### Build Output
 
-- 117 HTML files + 1 XML sitemap
-- 1 CSS file (`global.css`, hub importing 5 partials) + 2 page-specific CSS files (home.css, directory.css)
-- 1 JS file (`utils.js`, ~545 lines) + 1 generated JS file (`search-data.js`, ~37 KB)
-- Static assets: `robots.txt`, `_headers`, `favicon.svg`, `og-default.png`, `manifest.json`, `fonts/`
-- Build time: ~0.5 seconds
+- 117 HTML files + 1 XML sitemap + 2 additional pages (embed docs, ads.txt)
+- 1 CSS file (`global.css`, hub importing 6 partials) + 2 page-specific CSS files (home.css, directory.css)
+- 2 JS files (`utils.js` ~1080 lines + `ad-loader.js`) + 1 standalone (`embed.js`) + 1 generated JS file (`search-data.js`, ~37 KB)
+- Static assets: `robots.txt`, `_headers`, `ads.txt`, `embed.js`, `favicon.svg`, `og-default.png`, `manifest.json`, `fonts/`
+- Build time: ~3 seconds (with HTML + CSS minification)
 
 ### Deployment Target
 
@@ -569,6 +582,23 @@ Zero production dependencies. 8 devDependencies.
 | 97 | 16 | Clipboard `.catch()` with user feedback | Clipboard API fails silently in iframes and non-HTTPS; user deserves failure feedback |
 | 98 | 16 | Directory section auto-hiding on search | Empty section headings over empty grids looked broken; restore sections when search clears |
 | 99 | 16 | WhatsApp URL >1500 chars falls back to base URL | Long param strings get truncated by WhatsApp; base URL is more useful than a broken link |
+| 139 | 20 | De-emphasise 33 low-value commodity tools (noindex, hide from sitemap/search/directory) | Focus catalog on 67 decision-making tools; commodity tools still accessible via direct URL |
+| 140 | 20 | Plausible Analytics over Google Analytics | Privacy-first, no cookie consent needed, lighter script, tagged-events variant |
+| 141 | 20 | Embed mode via `?embed=1` with CSS-level chrome hiding | `html.is-embed` hides header/sidebar/footer before paint; third-party sites get clean tool UI |
+| 142 | 20 | `embed.js` as standalone loader (no FT dependency) | Third-party embedding sites don't need our full stack |
+| 143 | 20 | VS-mode (Compare) pattern for financial tools | Layer 2 decision-making: side-by-side scenario comparison |
+| 144 | 20 | `initVsMode()` centralised in utils.js | Eliminates per-tool IIFE duplication for compare logic |
+| 145 | 20 | Range sliders synced to text inputs via `initSliderSync()` | Tactile exploration of scenarios |
+| 146 | 20 | `nextTools[]` cross-linking in tools.json | Connected decision journeys |
+| 147 | 20 | IntersectionObserver for ad loading | No layout shift, no unfilled boxes |
+| 148 | 20 | Ad loader gated on `adsenseApproved` flag | Zero impact until AdSense approval |
+| 149 | 20 | `FT.track()` with 20-cap per session | Prevents Plausible event flooding |
+| 150 | 20 | Embed event forwarding via `postMessage` | Analytics for embedding partners |
+| 151 | 20 | Critical CSS expanded for FOUC prevention (~500 bytes) | Hide JS-toggled elements before async CSS loads |
+| 152 | 20 | `media="print" onload` over `preload+onload` for async CSS | More reliable cross-browser async loading |
+| 153 | 20 | SearchAction JSON-LD on homepage | Google sitelinks search box |
+| 154 | 20 | `twitter:site` meta tag | Brand attribution in Twitter card previews |
+| 155 | 20 | Ad refresh on vs-mode toggle with 30s cooldown | AdSense policy compliance |
 ---
 
 ## §13 — Risk Register
@@ -578,9 +608,9 @@ Zero production dependencies. 8 devDependencies.
 | 1 | Tax slab data becomes outdated | High | Extracted to `taxConfig.json` for easy annual update; add `lastUpdated` badges |
 | 2 | ~~No unit tests yet~~ | ~~Medium~~ | Resolved — 170 tests (89 utils + 81 calculators) |
 | 3 | ~~Domain not registered~~ | ~~Medium~~ | Resolved — figuretools.com registered |
-| 4 | No CSP headers | Low | Add via Cloudflare Pages headers config |
-| 5 | No analytics | Medium | Plan Google Analytics or Plausible after launch |
-| 6 | ~~Single CSS file may grow~~ | ~~Low~~ | Resolved — CSS split into 5 partials + 2 page-specific files (7 total) |
+| 4 | ~~No CSP headers~~ | ~~Low~~ | Resolved — `_headers` file with CSP, X-Frame-Options, Referrer-Policy, expanded for AdSense origins |
+| 5 | ~~No analytics~~ | ~~Medium~~ | Resolved — Plausible Analytics active with 5 custom events |
+| 6 | ~~Single CSS file may grow~~ | ~~Low~~ | Resolved — CSS split into 6 partials + 2 page-specific files (8 total) |
 | 7 | OG image is a branded placeholder | Low | Replace with designed image before launch |
 
 ---
@@ -708,9 +738,22 @@ Zero production dependencies. 8 devDependencies.
 - Configure custom domain + SSL
 - Submit sitemap to Google Search Console
 
+### Phase 8b: Decision-Brand Repositioning ✅ (Complete — v8.0.0)
+- **Phase 0**: Strategic repositioning — 67 active tools, 33 de-emphasised (noindex, hidden from sitemap/search/directory)
+- **Phase 1**: Tool catalog focus — `deemphasized` flag in tools.json, `nextTools[]` cross-linking for decision journeys
+- **Phase 1.5**: Plausible Analytics — privacy-first event tracking, 5 custom events, 20-cap per session
+- **Phase 2**: Embed mode (`?embed=1`), VS-mode compare, range slider sync, embed.js standalone loader, /embed/ docs
+- **Phase 3A**: Ad loader (ad-loader.js, IntersectionObserver, gated on adsenseApproved)
+- **Phase 3D**: FOUC fix (expanded critical.css, media="print" onload CSS loading)
+- **Phase 3E**: SEO touches (SearchAction JSON-LD, CollectionPage, twitter:site, SW cache bump)
+- **Phase 3B/C**: Blog engine + newsletter (built then removed per user decision — deferred)
+- **Phase 4A-D**: Interpretation tiers (46 tools), slider sync (salary-calculator 4, home-loan-eligibility 8), WhatsApp share enrichment, seasonal urgency banners (3 tools), category in-grid ad slots, search icon fix, 7 new tests
+- Build: 120 files, 473 tests across 17 files
+
 ### Phase 9: Growth (Future)
-- Blog section for SEO content
-- Ad monetisation (AdSense + affiliate)
+- Blog section for SEO content (scaffolding exists, can be re-added)
+- Newsletter signup (code can be re-added from git history)
+- Ad monetisation — flip `adsenseApproved: true` after AdSense approval
 - Per-tool OG images
 - Hindi/regional language support
 - Full PWA offline support with service worker
@@ -732,13 +775,18 @@ Zero production dependencies. 8 devDependencies.
 | 9 | ~~Scientific calculator used `new Function()` for expression eval~~ | ~~Critical~~ | Resolved — replaced with safe recursive descent parser (v7.2) |
 | 10 | ~~XSS via innerHTML in bill-split, invoice, study-hours calculators~~ | ~~High~~ | Resolved — user strings now escaped via `escapeHtml()` (v7.2) |
 | 11 | ~~No security headers for deployment~~ | ~~Medium~~ | Resolved — `_headers` file added with CSP, X-Frame-Options, etc. (v7.2) |
+| 12 | ~~FOUC on slow connections (mega-menu, sidebar, mobile-menu-btn flash)~~ | ~~High~~ | Resolved — critical.css expanded with display:none rules for all JS-toggled elements; CSS loading switched to media="print" onload (v8.0) |
+| 13 | Blog/newsletter planned but deferred | Low | Built in v8.0 then removed per user decision; can be re-added in future phase |
 
 ---
 
 ## §16 — Changelog
 
 | Date | Version | Changes |
-|------|---------|---------||
+|------|---------|---------|
+| 2026-04-27 | 8.1 | Phase 4A-D: Interpretation tiers on 46 tools, slider sync (salary-calculator 4, home-loan-eligibility 8), WhatsApp share enrichment (#resultSummary), seasonal urgency banners (3 tools), category in-grid ad slots, search icon fix (16px, stroke-width 2.5), 7 new tests. 120 files, 473 tests |
+| 2026-04-26 | 8.0 | Decision-Brand Repositioning (Phases 0–3): 67 active / 33 de-emphasised tools, Plausible Analytics, embed mode, VS-mode compare, ad-loader.js (dormant), FOUC fix, SearchAction + CollectionPage schemas, twitter:site meta, nextTools cross-linking, 3 new Eleventy filters. Blog + newsletter built then removed. 120 files, 466 tests |
+| 2026-04-23 | 7.3 | Editorial Tool-Page Reskin: 3-col → 2-col .tool-card, editorial river, formula promoted inline, sidebar auto-collapse, empty ad slots hidden, AdSense verification, contact rewrite, production fixes. 119 files, 453 tests |
 | 2026-04-03 | 7.2 | Security Hardening: scientific calculator RCE fix (`new Function()` → safe recursive descent parser), XSS fixes in bill-split/invoice/study-hours calculators (`escapeHtml()`), `escapeHtml()` utility added to utils.js (~545 lines), Cloudflare `_headers` file (CSP, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy), ESLint config updated with `escapeHtml` global. 381 tests, 118 files |
 | 2026-04-02 | 7.0 | SEO, Performance & Discoverability Audit: --color-text-muted re-fixed (#5f6775/#9ba8b9, ~5.2:1), role="status" on resultsContent, semantic article cat-cards with :has(:focus-visible) + @supports fallback, header search zero-results message, directory search 300ms debounce, Ctrl+K / slash search shortcut, HTML minification (html-minifier-terser transform), CSS minification (clean-css level 2, ~24% reduction). 8 devDependencies, 170 tests, 118 files |
 | 2026-04-02 | 6.1 | Footer branding (Dev by Contra with GitHub/LinkedIn links), education tool result summary ID fixes (5 tools), CSS variable name fixes (3 tools), search icon + currency/unit icon mobile overlap fixes | 2026-04-01 | 5.0 | UX Audit v5.0.0: getNum NaN→0 guard, Enter key on all tools, 100-tool createCalculator migration, external search-data.js, taxConfig.json + ptRates.json data files, Copy Results + Print buttons, clipboard error handling, directory section auto-hiding, sidebar focus management, mega-menu Escape fix, keyboard tab nav, search debounce, mobile result grid fix, reduced-motion shake guard, winner a11y checkmark. 170 tests, 118 files, 0.45s build |

@@ -66,6 +66,7 @@
     "slug": "age-calculator",
     "interpretation": {
       "title": "Common uses for exact age",
+      "intro": "Knowing your exact age in years, months, and days is required for many official processes in India.",
       "tiers": [
         {
           "label": "Govt forms & exams",
@@ -399,9 +400,18 @@
       "tenure": 240
     },
     "nextTools": [
-      "home-loan-eligibility-calculator",
-      "loan-comparison-calculator",
-      "stamp-duty-calculator"
+      {
+        "slug": "home-loan-eligibility-calculator",
+        "label": "Check how much loan you qualify for"
+      },
+      {
+        "slug": "loan-comparison-calculator",
+        "label": "Compare loan offers side by side"
+      },
+      {
+        "slug": "stamp-duty-calculator",
+        "label": "Estimate stamp duty on your property"
+      }
     ],
     "disambiguation": {
       "intro": "Three loan calculators with overlapping inputs. Pick the one that matches your question.",
@@ -520,9 +530,18 @@
       "years": 10
     },
     "nextTools": [
-      "lumpsum-calculator",
-      "swp-calculator",
-      "inflation-calculator"
+      {
+        "slug": "lumpsum-calculator",
+        "label": "Compare with a lump sum investment"
+      },
+      {
+        "slug": "swp-calculator",
+        "label": "Plan withdrawals from your corpus"
+      },
+      {
+        "slug": "inflation-calculator",
+        "label": "See what your corpus buys in future"
+      }
     ],
     "disambiguation": {
       "intro": "SIP, lumpsum, and SWP work on the same wealth-growth math — pick by direction of cash flow.",
@@ -634,9 +653,21 @@
       "gstRate": 18
     },
     "nextTools": [
-      "invoice-calculator",
-      "markup-calculator"
-    ]
+      {
+        "slug": "invoice-calculator",
+        "label": "Generate a GST invoice"
+      },
+      {
+        "slug": "markup-calculator",
+        "label": "Calculate markup with GST included"
+      }
+    ],
+    "seasonal": {
+      "emoji": "📋",
+      "message": "GST return due 20th of every month — file on time to avoid late fees",
+      "startMMDD": "0101",
+      "endMMDD": "1231"
+    }
   },
   {
     "id": "epf-calculator",
@@ -736,10 +767,22 @@
       "annualIncrement": 5
     },
     "nextTools": [
-      "ppf-calculator",
-      "nps-calculator",
-      "gratuity-calculator",
-      "income-tax-calculator"
+      {
+        "slug": "ppf-calculator",
+        "label": "Add PPF to your retirement plan"
+      },
+      {
+        "slug": "nps-calculator",
+        "label": "Compare with NPS returns"
+      },
+      {
+        "slug": "gratuity-calculator",
+        "label": "Estimate your gratuity payout"
+      },
+      {
+        "slug": "income-tax-calculator",
+        "label": "See your overall tax savings"
+      }
     ]
   },
   {
@@ -921,10 +964,25 @@
     "lastUpdated": "2026-06-10",
     "ctaLabel": "Estimate & Optimize",
     "nextTools": [
-      "hra-calculator",
-      "salary-calculator",
-      "tds-calculator"
-    ]
+      {
+        "slug": "hra-calculator",
+        "label": "Check your HRA exemption"
+      },
+      {
+        "slug": "salary-calculator",
+        "label": "See your full salary breakup"
+      },
+      {
+        "slug": "tds-calculator",
+        "label": "Check TDS on your income"
+      }
+    ],
+    "seasonal": {
+      "emoji": "⏳",
+      "message": "ITR filing deadline: 31 July — file early to avoid penalties",
+      "startMMDD": "0401",
+      "endMMDD": "0731"
+    }
   },
   {
     "id": "hra-calculator",
@@ -1024,9 +1082,18 @@
       "rentPaid": 180000
     },
     "nextTools": [
-      "income-tax-calculator",
-      "salary-calculator",
-      "epf-calculator"
+      {
+        "slug": "income-tax-calculator",
+        "label": "Compute your full tax liability"
+      },
+      {
+        "slug": "salary-calculator",
+        "label": "See your complete salary breakup"
+      },
+      {
+        "slug": "epf-calculator",
+        "label": "Check your EPF retirement corpus"
+      }
     ]
   },
   {
@@ -1103,11 +1170,50 @@
     "defaults": {
       "annualCTC": 1200000
     },
+    "interpretation": {
+      "title": "Understanding your salary breakup",
+      "intro": "CTC is never what you take home. PF, professional tax, gratuity, and income tax all reduce the in-hand figure.",
+      "tiers": [
+        {
+          "label": "Strong",
+          "range": "In-hand > 70% of CTC",
+          "tone": "good",
+          "message": "Minimal deductions — typical for low-basic structures or contract roles."
+        },
+        {
+          "label": "Typical",
+          "range": "In-hand 55–70% of CTC",
+          "tone": "info",
+          "message": "Standard salaried breakup. PF + tax + gratuity eat 30–45% of CTC."
+        },
+        {
+          "label": "Heavy deductions",
+          "range": "In-hand < 55% of CTC",
+          "tone": "warn",
+          "message": "High basic or high-tax state. Negotiate for flexible allowances or higher variable pay."
+        }
+      ]
+    },
     "nextTools": [
-      "income-tax-calculator",
-      "hra-calculator",
-      "epf-calculator"
-    ]
+      {
+        "slug": "income-tax-calculator",
+        "label": "Calculate tax on your salary"
+      },
+      {
+        "slug": "hra-calculator",
+        "label": "Maximise your HRA exemption"
+      },
+      {
+        "slug": "epf-calculator",
+        "label": "Project your PF retirement corpus"
+      }
+    ],
+    "seasonal": {
+      "emoji": "💼",
+      "message": "Appraisal season — compare your new vs current offer",
+      "startMMDD": "0301",
+      "endMMDD": "0531"
+    }
   },
   {
     "id": "fd-calculator",
@@ -1179,9 +1285,18 @@
       "tenure": 12
     },
     "nextTools": [
-      "rd-calculator",
-      "compound-interest-calculator",
-      "sip-calculator"
+      {
+        "slug": "rd-calculator",
+        "label": "Compare with monthly RD deposits"
+      },
+      {
+        "slug": "compound-interest-calculator",
+        "label": "See compound interest breakdown"
+      },
+      {
+        "slug": "sip-calculator",
+        "label": "Compare with equity SIP returns"
+      }
     ]
   },
   {
@@ -1189,6 +1304,30 @@
     "title": "RD Calculator",
     "shortTitle": "RD",
     "slug": "rd-calculator",
+    "interpretation": {
+      "title": "Is an RD right for your goal?",
+      "intro": "Recurring deposits suit disciplined monthly savers who want guaranteed returns — but post-tax returns often trail inflation.",
+      "tiers": [
+        {
+          "label": "Short goal",
+          "range": "1–3 years",
+          "tone": "good",
+          "message": "RD is ideal for planned short-term expenses — vacation, gadget, emergency fund top-up."
+        },
+        {
+          "label": "Medium goal",
+          "range": "3–5 years",
+          "tone": "info",
+          "message": "Consider RD for stability, but compare with debt mutual funds for better post-tax returns."
+        },
+        {
+          "label": "Long goal",
+          "range": "> 5 years",
+          "tone": "warn",
+          "message": "RDs lose to inflation over long periods. Switch to SIP, PPF, or NPS for wealth creation."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate recurring deposit maturity amount and total interest earned with monthly deposits.",
@@ -1226,7 +1365,21 @@
       "monthlyDeposit": 5000,
       "rate": 7,
       "tenure": 24
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "fd-calculator",
+        "label": "Compare with a fixed deposit"
+      },
+      {
+        "slug": "sip-calculator",
+        "label": "Compare with SIP returns"
+      },
+      {
+        "slug": "ppf-calculator",
+        "label": "Compare with PPF (tax-free)"
+      }
+    ]
   },
   {
     "id": "ppf-calculator",
@@ -1295,10 +1448,22 @@
       "tenure": 15
     },
     "nextTools": [
-      "epf-calculator",
-      "nps-calculator",
-      "sip-calculator",
-      "income-tax-calculator"
+      {
+        "slug": "epf-calculator",
+        "label": "Check your EPF corpus too"
+      },
+      {
+        "slug": "nps-calculator",
+        "label": "Compare with NPS returns"
+      },
+      {
+        "slug": "sip-calculator",
+        "label": "Try equity SIPs for higher growth"
+      },
+      {
+        "slug": "income-tax-calculator",
+        "label": "See your 80C tax savings"
+      }
     ]
   },
   {
@@ -1306,6 +1471,30 @@
     "title": "NPS Calculator",
     "shortTitle": "NPS",
     "slug": "nps-calculator",
+    "interpretation": {
+      "title": "Is NPS worth it for you?",
+      "intro": "NPS gives extra ₹50K tax deduction under 80CCD(1B), but locks money until 60 and forces 40% annuity purchase.",
+      "tiers": [
+        {
+          "label": "High tax bracket",
+          "range": "30% slab",
+          "tone": "good",
+          "message": "₹50K NPS saves ₹15,600 in tax (including cess). The lock-in is worth it at this bracket."
+        },
+        {
+          "label": "Middle bracket",
+          "range": "20% slab",
+          "tone": "info",
+          "message": "Tax saving of ₹10,400. Weigh the lock-in vs flexibility of ELSS or PPF."
+        },
+        {
+          "label": "Low bracket",
+          "range": "5% slab or new regime",
+          "tone": "warn",
+          "message": "Minimal tax benefit. Consider PPF or equity mutual funds with better liquidity."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Estimate your National Pension System corpus at retirement with Tier-1 contributions and expected returns.",
@@ -1346,13 +1535,51 @@
       "currentAge": 30,
       "retirementAge": 60,
       "expectedReturn": 10
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "epf-calculator",
+        "label": "Check your EPF retirement corpus"
+      },
+      {
+        "slug": "retirement-date-calculator",
+        "label": "Find your retirement date"
+      },
+      {
+        "slug": "sip-calculator",
+        "label": "Compare with equity SIP returns"
+      }
+    ]
   },
   {
     "id": "gratuity-calculator",
     "title": "Gratuity Calculator",
     "shortTitle": "Gratuity",
     "slug": "gratuity-calculator",
+    "interpretation": {
+      "title": "Your gratuity entitlement",
+      "intro": "Gratuity is payable after 5 years of continuous service under the Payment of Gratuity Act, 1972.",
+      "tiers": [
+        {
+          "label": "Eligible",
+          "range": "≥ 5 years service",
+          "tone": "good",
+          "message": "You qualify for full gratuity. Up to ₹25 lakh is tax-exempt (as per latest budget)."
+        },
+        {
+          "label": "Almost there",
+          "range": "4–5 years",
+          "tone": "info",
+          "message": "Don't leave just yet — completing 5 years unlocks this payout. Some employers round 4 yrs 240 days to 5."
+        },
+        {
+          "label": "Not yet eligible",
+          "range": "< 4 years",
+          "tone": "warn",
+          "message": "Gratuity doesn't apply yet. Factor this into any job-switch decision."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate gratuity payout under the Payment of Gratuity Act. For employees with 5+ years of continuous service.",
@@ -1389,13 +1616,51 @@
     "defaults": {
       "lastBasic": 50000,
       "yearsOfService": 10
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "salary-calculator",
+        "label": "Calculate your in-hand salary"
+      },
+      {
+        "slug": "income-tax-calculator",
+        "label": "See your tax liability"
+      },
+      {
+        "slug": "retirement-date-calculator",
+        "label": "Find your retirement date"
+      }
+    ]
   },
   {
     "id": "tds-calculator",
     "title": "TDS Calculator",
     "shortTitle": "TDS",
     "slug": "tds-calculator",
+    "interpretation": {
+      "title": "TDS: what you need to know",
+      "intro": "TDS is tax deducted at source by the payer. You can claim it as credit when filing your ITR.",
+      "tiers": [
+        {
+          "label": "No action needed",
+          "range": "TDS ≤ actual tax liability",
+          "tone": "good",
+          "message": "TDS covers your tax dues. You may get a small refund after filing ITR."
+        },
+        {
+          "label": "Advance tax may apply",
+          "range": "Tax liability > TDS by ₹10K+",
+          "tone": "info",
+          "message": "Pay advance tax in quarterly instalments to avoid interest under 234B/234C."
+        },
+        {
+          "label": "Excess TDS",
+          "range": "TDS > actual liability",
+          "tone": "warn",
+          "message": "File Form 15G/15H (if eligible) to avoid excess TDS. Claim refund via ITR."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate TDS deduction on salary, interest, rent, and professional fees using current Indian rates.",
@@ -1433,13 +1698,43 @@
     "ctaLabel": "Calculate TDS",
     "defaults": {
       "amount": 50000
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "income-tax-calculator",
+        "label": "Calculate full income tax"
+      },
+      {
+        "slug": "fd-calculator",
+        "label": "Check FD maturity & TDS impact"
+      },
+      {
+        "slug": "salary-calculator",
+        "label": "Calculate your in-hand salary"
+      }
+    ]
   },
   {
     "id": "simple-interest-calculator",
     "title": "Simple Interest Calculator",
     "shortTitle": "Simple Interest",
     "slug": "simple-interest-calculator",
+    "interpretation": {
+      "title": "Simple vs compound interest",
+      "intro": "Simple interest is calculated only on the principal — no interest-on-interest. It's straightforward but rarely used for long-term investments.",
+      "tiers": [
+        {
+          "label": "Common uses",
+          "tone": "info",
+          "message": "Short-term loans, car loans, some government bonds, and flat-rate personal loans."
+        },
+        {
+          "label": "Compare carefully",
+          "tone": "warn",
+          "message": "A 10% flat rate (simple) is roughly equivalent to 18–20% reducing rate (compound). Always compare on the same basis."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate simple interest and total amount for any principal, rate, and time period.",
@@ -1498,6 +1793,30 @@
     "title": "Compound Interest Calculator",
     "shortTitle": "Compound Interest",
     "slug": "compound-interest-calculator",
+    "interpretation": {
+      "title": "The power of compounding",
+      "intro": "Compound interest earns interest on interest — the longer you stay invested, the more dramatic the growth.",
+      "tiers": [
+        {
+          "label": "Short horizon",
+          "range": "1–3 years",
+          "tone": "info",
+          "message": "Compounding barely kicks in. FDs, liquid funds, or short-term debt work well here."
+        },
+        {
+          "label": "Medium horizon",
+          "range": "3–10 years",
+          "tone": "good",
+          "message": "Compounding starts showing real gains. Equity mutual funds or PPF shine in this range."
+        },
+        {
+          "label": "Long horizon",
+          "range": "> 10 years",
+          "tone": "good",
+          "message": "This is where compounding gets magical. ₹1L at 12% becomes ₹3.1L in 10 years, ₹10L in 20 years."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate compound interest with multiple compounding frequencies — monthly, quarterly, half-yearly, or yearly.",
@@ -1657,13 +1976,51 @@
       "currentAmount": 100000,
       "inflationRate": 6,
       "years": 10
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "sip-calculator",
+        "label": "Beat inflation with equity SIPs"
+      },
+      {
+        "slug": "fd-calculator",
+        "label": "Check if FD beats inflation"
+      },
+      {
+        "slug": "cagr-calculator",
+        "label": "Calculate real growth rate"
+      }
+    ]
   },
   {
     "id": "swp-calculator",
     "title": "SWP Calculator",
     "shortTitle": "SWP",
     "slug": "swp-calculator",
+    "interpretation": {
+      "title": "Will your SWP corpus last?",
+      "intro": "Systematic Withdrawal Plans let you draw a fixed amount monthly while the remaining corpus stays invested.",
+      "tiers": [
+        {
+          "label": "Sustainable",
+          "range": "Withdrawal rate < 6% p.a.",
+          "tone": "good",
+          "message": "Corpus should last 20+ years. Ideal for retirement income or supplementary cash flow."
+        },
+        {
+          "label": "Moderate risk",
+          "range": "6–8% withdrawal rate",
+          "tone": "info",
+          "message": "Corpus may deplete in 12–18 years depending on market returns. Monitor annually."
+        },
+        {
+          "label": "Aggressive",
+          "range": "> 8% withdrawal rate",
+          "tone": "warn",
+          "message": "High depletion risk. Consider reducing withdrawal or switching to a balanced/hybrid fund."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate how long your mutual fund corpus lasts with systematic monthly withdrawals. Plan your retirement income.",
@@ -1702,13 +2059,48 @@
       "monthlyWithdrawal": 10000,
       "expectedReturn": 8,
       "years": 10
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "sip-calculator",
+        "label": "Plan SIP to build the corpus"
+      },
+      {
+        "slug": "lumpsum-calculator",
+        "label": "Compare lumpsum growth"
+      },
+      {
+        "slug": "fd-calculator",
+        "label": "Compare with FD interest income"
+      }
+    ]
   },
   {
     "id": "lumpsum-calculator",
     "title": "Lumpsum Investment Calculator",
     "shortTitle": "Lumpsum",
     "slug": "lumpsum-calculator",
+    "interpretation": {
+      "title": "Lumpsum vs SIP: when to use which",
+      "intro": "Lumpsum works best when markets are undervalued. SIP averages out volatility over time.",
+      "tiers": [
+        {
+          "label": "Market dip",
+          "tone": "good",
+          "message": "Lumpsum into equity during corrections has historically outperformed SIP over 5+ years."
+        },
+        {
+          "label": "Market peak",
+          "tone": "warn",
+          "message": "Deploying lumpsum at highs risks a drawdown. Consider STP (systematic transfer) over 3–6 months instead."
+        },
+        {
+          "label": "Debt / FD alternative",
+          "tone": "info",
+          "message": "For debt funds or FDs, lumpsum is usually fine — low volatility means timing matters less."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate returns on a one-time lumpsum investment in mutual funds with projected growth over time.",
@@ -1760,13 +2152,51 @@
           "use": "You already have the corpus and want to withdraw monthly."
         }
       ]
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "sip-calculator",
+        "label": "Compare with monthly SIP"
+      },
+      {
+        "slug": "cagr-calculator",
+        "label": "Calculate your actual growth rate"
+      },
+      {
+        "slug": "compound-interest-calculator",
+        "label": "See compounding effect"
+      }
+    ]
   },
   {
     "id": "loan-comparison-calculator",
     "title": "Loan Comparison Calculator",
     "shortTitle": "Loan Compare",
     "slug": "loan-comparison-calculator",
+    "interpretation": {
+      "title": "How to compare loan offers",
+      "intro": "Don't just compare EMIs — total interest paid and processing fees matter more over the loan tenure.",
+      "tiers": [
+        {
+          "label": "Small rate gap",
+          "range": "< 0.25% difference",
+          "tone": "info",
+          "message": "Negligible savings. Pick the bank with lower processing fees and better service."
+        },
+        {
+          "label": "Meaningful gap",
+          "range": "0.25–0.5%",
+          "tone": "good",
+          "message": "Can save ₹1–3L on a ₹50L / 20-year loan. Worth switching for."
+        },
+        {
+          "label": "Large gap",
+          "range": "> 0.5%",
+          "tone": "good",
+          "message": "Significant savings. Negotiate with your current bank or refinance to the cheaper option."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Compare up to 3 loans side by side — EMI, total interest, and total cost to find the best deal.",
@@ -1832,6 +2262,28 @@
     "title": "Stamp Duty Calculator",
     "shortTitle": "Stamp Duty",
     "slug": "stamp-duty-calculator",
+    "interpretation": {
+      "title": "Stamp duty & registration costs",
+      "intro": "Stamp duty is a state-level tax on property transactions. It's a significant upfront cost most buyers underestimate.",
+      "tiers": [
+        {
+          "label": "Budget impact",
+          "range": "5–10% of property value",
+          "tone": "info",
+          "message": "Stamp duty + registration typically adds 7–10% to the property price. Budget for it separately."
+        },
+        {
+          "label": "Women buyers",
+          "tone": "good",
+          "message": "Many states offer 1–2% lower stamp duty for women buyers. Register in the woman's name to save."
+        },
+        {
+          "label": "Timing tip",
+          "tone": "info",
+          "message": "State governments occasionally offer temporary stamp duty cuts. Check before registering."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate stamp duty and registration charges for property purchase across major Indian states.",
@@ -1945,8 +2397,14 @@
       "tenure": 240
     },
     "nextTools": [
-      "emi-calculator",
-      "stamp-duty-calculator"
+      {
+        "slug": "emi-calculator",
+        "label": "Calculate EMI for your eligible amount"
+      },
+      {
+        "slug": "stamp-duty-calculator",
+        "label": "Estimate stamp duty and registration"
+      }
     ],
     "disambiguation": {
       "intro": "Eligibility, EMI, and loan-comparison tools answer related but different questions.",
@@ -1968,6 +2426,27 @@
     "title": "Retirement Date Calculator",
     "shortTitle": "Retirement Date",
     "slug": "retirement-date-calculator",
+    "interpretation": {
+      "title": "Planning for retirement",
+      "intro": "Knowing your retirement date helps you plan savings, insurance, and withdrawal strategy.",
+      "tiers": [
+        {
+          "label": "20+ years away",
+          "tone": "good",
+          "message": "Time is your biggest asset. Start SIPs in equity — even ₹5K/month grows to ₹75L+ in 20 years at 12%."
+        },
+        {
+          "label": "10–20 years away",
+          "tone": "info",
+          "message": "Shift to a balanced portfolio. Max out EPF, PPF, and NPS. Review health insurance coverage."
+        },
+        {
+          "label": "< 10 years away",
+          "tone": "warn",
+          "message": "Preserve capital. Move to debt-heavy allocation. Build a 2–3 year cash runway for early retirement years."
+        }
+      ]
+    },
     "category": "finance",
     "categoryLabel": "Finance",
     "description": "Calculate your retirement date and remaining service years based on date of birth and employment type.",
@@ -2000,7 +2479,21 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Find Retirement Date"
+    "ctaLabel": "Find Retirement Date",
+    "nextTools": [
+      {
+        "slug": "nps-calculator",
+        "label": "Estimate your NPS pension"
+      },
+      {
+        "slug": "epf-calculator",
+        "label": "Check your EPF corpus"
+      },
+      {
+        "slug": "sip-calculator",
+        "label": "Plan SIP for retirement"
+      }
+    ]
   },
   {
     "id": "temperature-converter",
@@ -2044,7 +2537,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "tempValue": 100
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "length-converter",
@@ -2088,7 +2582,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "lengthValue": 100
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "weight-converter",
@@ -2133,7 +2628,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "weightValue": 100
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "area-converter",
@@ -2180,7 +2676,8 @@
     "ctaLabel": "Convert",
     "defaults": {
       "areaValue": 1000
-    }
+    },
+    "deemphasize": true
   },
   {
     "id": "volume-converter",
@@ -2456,6 +2953,30 @@
     "title": "BMR Calculator",
     "shortTitle": "BMR",
     "slug": "bmr-calculator",
+    "interpretation": {
+      "title": "What your BMR means",
+      "intro": "BMR is the calories your body burns at complete rest — just to keep organs running. Your actual daily need (TDEE) is higher.",
+      "tiers": [
+        {
+          "label": "Low BMR",
+          "range": "< 1,400 cal",
+          "tone": "info",
+          "message": "Typical for smaller frames or sedentary individuals. Eating below BMR slows metabolism — avoid crash diets."
+        },
+        {
+          "label": "Average BMR",
+          "range": "1,400–1,800 cal",
+          "tone": "good",
+          "message": "Normal range for most adults. Multiply by your activity factor to get TDEE."
+        },
+        {
+          "label": "High BMR",
+          "range": "> 1,800 cal",
+          "tone": "good",
+          "message": "Higher muscle mass or larger body. Your calorie budget is generous — focus on quality, not just quantity."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Calculate your Basal Metabolic Rate using the Mifflin-St Jeor equation. Know how many calories your body burns at rest.",
@@ -2504,6 +3025,27 @@
     "title": "TDEE Calculator",
     "shortTitle": "TDEE",
     "slug": "tdee-calculator",
+    "interpretation": {
+      "title": "Using your TDEE for goals",
+      "intro": "TDEE = BMR × activity multiplier. It's the total calories you burn daily including exercise.",
+      "tiers": [
+        {
+          "label": "Weight loss",
+          "tone": "info",
+          "message": "Eat 300–500 cal below TDEE for steady fat loss (~0.5 kg/week). Never go below BMR."
+        },
+        {
+          "label": "Maintenance",
+          "tone": "good",
+          "message": "Eat at TDEE to maintain weight. Track for 2 weeks and adjust based on scale trend."
+        },
+        {
+          "label": "Muscle gain",
+          "tone": "info",
+          "message": "Eat 200–300 cal above TDEE with adequate protein (1.6–2.2 g/kg) for lean gains."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Calculate your Total Daily Energy Expenditure based on BMR and activity level. Plan your calorie intake for weight goals.",
@@ -2553,6 +3095,30 @@
     "title": "Body Fat Calculator",
     "shortTitle": "Body Fat",
     "slug": "body-fat-calculator",
+    "interpretation": {
+      "title": "Understanding your body fat %",
+      "intro": "Body fat percentage is a better health indicator than BMI alone — it distinguishes fat from muscle mass.",
+      "tiers": [
+        {
+          "label": "Athletic",
+          "range": "Men 6–13% · Women 14–20%",
+          "tone": "good",
+          "message": "Lean and fit. Sustainable for athletes. Below this requires careful monitoring."
+        },
+        {
+          "label": "Healthy",
+          "range": "Men 14–20% · Women 21–28%",
+          "tone": "good",
+          "message": "Optimal for long-term health, hormone balance, and energy. No action needed."
+        },
+        {
+          "label": "Above healthy",
+          "range": "Men > 25% · Women > 32%",
+          "tone": "warn",
+          "message": "Elevated health risks. Focus on strength training + moderate calorie deficit."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Estimate your body fat percentage using the US Navy method. Enter neck, waist, and hip measurements for accurate results.",
@@ -2591,13 +3157,48 @@
       "neck": 38,
       "waist": 85,
       "weight": 75
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "bmi-calculator",
+        "label": "Check your BMI"
+      },
+      {
+        "slug": "ideal-weight-calculator",
+        "label": "Find your ideal weight"
+      },
+      {
+        "slug": "tdee-calculator",
+        "label": "Calculate daily calorie burn"
+      }
+    ]
   },
   {
     "id": "ideal-weight-calculator",
     "title": "Ideal Weight Calculator",
     "shortTitle": "Ideal Weight",
     "slug": "ideal-weight-calculator",
+    "interpretation": {
+      "title": "Is 'ideal weight' really ideal?",
+      "intro": "Formula-based ideal weights are rough guides. Body composition, fitness level, and bone structure matter more.",
+      "tiers": [
+        {
+          "label": "Within range",
+          "tone": "good",
+          "message": "Your weight falls within the formula range. Focus on body fat % and strength rather than a specific number."
+        },
+        {
+          "label": "Below range",
+          "tone": "info",
+          "message": "Could indicate low muscle mass. Strength training and adequate protein can help build a healthier frame."
+        },
+        {
+          "label": "Above range",
+          "tone": "info",
+          "message": "Not necessarily unhealthy — muscular people often exceed formula weights. Check body fat % for clarity."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Find your ideal body weight using four proven formulas — Devine, Robinson, Miller, and Hamwi. Results adjusted for Indian body types.",
@@ -2633,7 +3234,21 @@
     "ctaLabel": "Find Ideal Weight",
     "defaults": {
       "height": 170
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "bmi-calculator",
+        "label": "Check your BMI"
+      },
+      {
+        "slug": "body-fat-calculator",
+        "label": "Estimate your body fat %"
+      },
+      {
+        "slug": "calorie-calculator",
+        "label": "Plan calories to reach target"
+      }
+    ]
   },
   {
     "id": "calorie-calculator",
@@ -2748,13 +3363,51 @@
     "ctaLabel": "Calculate Intake",
     "defaults": {
       "weight": 70
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "macro-calculator",
+        "label": "Get full macro breakdown"
+      },
+      {
+        "slug": "calorie-calculator",
+        "label": "Calculate daily calorie needs"
+      },
+      {
+        "slug": "tdee-calculator",
+        "label": "Find your total energy expenditure"
+      }
+    ]
   },
   {
     "id": "water-intake-calculator",
     "title": "Water Intake Calculator",
     "shortTitle": "Water",
     "slug": "water-intake-calculator",
+    "interpretation": {
+      "title": "Hydration guidelines",
+      "intro": "Adequate water intake depends on body weight, climate, and activity. Indian tropical conditions increase needs.",
+      "tiers": [
+        {
+          "label": "Sedentary / AC",
+          "range": "~2–2.5 L/day",
+          "tone": "info",
+          "message": "Baseline for desk workers in air-conditioned spaces. Include water from food and beverages."
+        },
+        {
+          "label": "Active / hot climate",
+          "range": "3–4 L/day",
+          "tone": "good",
+          "message": "Essential during Indian summers or if you exercise regularly. Carry a bottle and sip throughout the day."
+        },
+        {
+          "label": "Heavy exercise",
+          "range": "> 4 L/day",
+          "tone": "info",
+          "message": "Add electrolytes (salt, lemon, ORS) if sweating heavily. Plain water alone may not be enough."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Calculate how much water you should drink daily based on body weight, climate, and activity level. Adjusted for Indian tropical conditions.",
@@ -2790,13 +3443,51 @@
     "ctaLabel": "Calculate Intake",
     "defaults": {
       "weight": 70
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "calorie-calculator",
+        "label": "Calculate daily calorie needs"
+      },
+      {
+        "slug": "bmi-calculator",
+        "label": "Check your BMI"
+      },
+      {
+        "slug": "macro-calculator",
+        "label": "Get your macro breakdown"
+      }
+    ]
   },
   {
     "id": "heart-rate-zone-calculator",
     "title": "Heart Rate Zone Calculator",
     "shortTitle": "Heart Rate",
     "slug": "heart-rate-zone-calculator",
+    "interpretation": {
+      "title": "Training by heart rate zones",
+      "intro": "Each zone targets a different adaptation. Mix zones for balanced fitness.",
+      "tiers": [
+        {
+          "label": "Zone 2 (Fat Burn)",
+          "range": "60–70% HRR",
+          "tone": "good",
+          "message": "Easy conversational pace. Builds aerobic base and burns fat. Best for long sessions."
+        },
+        {
+          "label": "Zone 3–4 (Cardio)",
+          "range": "70–85% HRR",
+          "tone": "info",
+          "message": "Improves cardiovascular efficiency and endurance. Typical for running and cycling."
+        },
+        {
+          "label": "Zone 5 (Peak)",
+          "range": "85–100% HRR",
+          "tone": "warn",
+          "message": "High intensity intervals only. Limit to 1–2 sessions per week to avoid overtraining."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Calculate your heart rate training zones using the Karvonen method. Enter your age and resting heart rate to find fat burn, cardio, and peak zones.",
@@ -2834,13 +3525,51 @@
     "defaults": {
       "age": 30,
       "restingHR": 65
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "pace-calculator",
+        "label": "Calculate your running pace"
+      },
+      {
+        "slug": "tdee-calculator",
+        "label": "Find your total energy expenditure"
+      },
+      {
+        "slug": "bmr-calculator",
+        "label": "Calculate basal metabolic rate"
+      }
+    ]
   },
   {
     "id": "pregnancy-due-date-calculator",
     "title": "Pregnancy Due Date Calculator",
     "shortTitle": "Due Date",
     "slug": "pregnancy-due-date-calculator",
+    "interpretation": {
+      "title": "Your pregnancy timeline",
+      "intro": "Due date is estimated using Naegele's rule (LMP + 280 days). Only ~5% of babies arrive exactly on the EDD.",
+      "tiers": [
+        {
+          "label": "First trimester",
+          "range": "Weeks 1–12",
+          "tone": "info",
+          "message": "Book your first prenatal visit. Start folic acid (400 mcg daily). Most organ development happens now."
+        },
+        {
+          "label": "Second trimester",
+          "range": "Weeks 13–26",
+          "tone": "good",
+          "message": "Usually the most comfortable phase. Schedule the anomaly scan (18–20 weeks)."
+        },
+        {
+          "label": "Third trimester",
+          "range": "Weeks 27–40",
+          "tone": "info",
+          "message": "Pack hospital bag by week 36. Attend childbirth classes. Monitor baby movements daily."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Calculate your estimated due date (EDD) from your last menstrual period using Naegele's rule. See trimester timeline and weeks remaining.",
@@ -2875,13 +3604,47 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate Due Date"
+    "ctaLabel": "Calculate Due Date",
+    "nextTools": [
+      {
+        "slug": "bmi-calculator",
+        "label": "Check your BMI"
+      },
+      {
+        "slug": "calorie-calculator",
+        "label": "Plan your calorie intake"
+      }
+    ]
   },
   {
     "id": "macro-calculator",
     "title": "Macro Calculator",
     "shortTitle": "Macro",
     "slug": "macro-calculator",
+    "interpretation": {
+      "title": "Choosing the right macro split",
+      "intro": "Your macro ratio depends on your goal and diet preference. There is no one-size-fits-all split.",
+      "tiers": [
+        {
+          "label": "Balanced",
+          "range": "40C / 30P / 30F",
+          "tone": "good",
+          "message": "Good default for most people. Provides energy for workouts and adequate protein for recovery."
+        },
+        {
+          "label": "High protein",
+          "range": "30C / 40P / 30F",
+          "tone": "info",
+          "message": "Best for muscle building or preserving lean mass during a cut. Pair with resistance training."
+        },
+        {
+          "label": "Low carb / Keto",
+          "range": "10–20C / 25P / 60–70F",
+          "tone": "info",
+          "message": "Can aid fat loss for some. Not sustainable long-term for everyone. Monitor energy and mood."
+        }
+      ]
+    },
     "category": "health",
     "categoryLabel": "Health",
     "description": "Calculate your daily macronutrient split — protein, carbs, and fat in grams. Choose from balanced, low-carb, high-protein, or keto presets.",
@@ -2918,7 +3681,21 @@
     "ctaLabel": "Calculate Macros",
     "defaults": {
       "calories": 2000
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "calorie-calculator",
+        "label": "Calculate daily calorie needs"
+      },
+      {
+        "slug": "protein-intake-calculator",
+        "label": "Fine-tune protein intake"
+      },
+      {
+        "slug": "tdee-calculator",
+        "label": "Find your total energy expenditure"
+      }
+    ]
   },
   {
     "id": "pace-calculator",
@@ -2964,7 +3741,21 @@
       "hours": 0,
       "minutes": 30,
       "seconds": 0
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "heart-rate-zone-calculator",
+        "label": "Find your heart rate zones"
+      },
+      {
+        "slug": "calorie-calculator",
+        "label": "Estimate calories burned"
+      },
+      {
+        "slug": "bmi-calculator",
+        "label": "Check your BMI"
+      }
+    ]
   },
   {
     "id": "average-calculator",
@@ -3004,7 +3795,21 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate Average"
+    "ctaLabel": "Calculate Average",
+    "nextTools": [
+      {
+        "slug": "percentage-calculator",
+        "label": "Calculate percentages"
+      },
+      {
+        "slug": "fraction-calculator",
+        "label": "Simplify fractions"
+      },
+      {
+        "slug": "scientific-calculator",
+        "label": "Use the scientific calculator"
+      }
+    ]
   },
   {
     "id": "proportion-calculator",
@@ -3139,7 +3944,21 @@
       "den1": 4,
       "num2": 1,
       "den2": 2
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "percentage-calculator",
+        "label": "Convert to percentages"
+      },
+      {
+        "slug": "ratio-calculator",
+        "label": "Simplify ratios"
+      },
+      {
+        "slug": "average-calculator",
+        "label": "Calculate averages"
+      }
+    ]
   },
   {
     "id": "square-root-calculator",
@@ -3182,7 +4001,21 @@
     "ctaLabel": "Calculate Root",
     "defaults": {
       "number": 144
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "scientific-calculator",
+        "label": "Use the scientific calculator"
+      },
+      {
+        "slug": "percentage-calculator",
+        "label": "Calculate percentages"
+      },
+      {
+        "slug": "number-to-words-converter",
+        "label": "Convert numbers to words"
+      }
+    ]
   },
   {
     "id": "standard-deviation-calculator",
@@ -3312,7 +4145,21 @@
     "defaults": {
       "simpA": 12,
       "simpB": 18
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "percentage-calculator",
+        "label": "Calculate percentages"
+      },
+      {
+        "slug": "fraction-calculator",
+        "label": "Simplify fractions"
+      },
+      {
+        "slug": "average-calculator",
+        "label": "Calculate averages"
+      }
+    ]
   },
   {
     "id": "number-to-words-converter",
@@ -3357,7 +4204,16 @@
     "defaults": {
       "number": 123456
     },
-    "deemphasize": true
+    "nextTools": [
+      {
+        "slug": "scientific-calculator",
+        "label": "Use the scientific calculator"
+      },
+      {
+        "slug": "percentage-calculator",
+        "label": "Calculate percentages"
+      }
+    ]
   },
   {
     "id": "scientific-calculator",
@@ -3399,7 +4255,20 @@
     ],
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Calculate",
-    "deemphasize": true
+    "nextTools": [
+      {
+        "slug": "number-to-words-converter",
+        "label": "Convert numbers to words"
+      },
+      {
+        "slug": "percentage-calculator",
+        "label": "Calculate percentages"
+      },
+      {
+        "slug": "fraction-calculator",
+        "label": "Simplify fractions"
+      }
+    ]
   },
   {
     "id": "matrix-calculator",
@@ -3565,6 +4434,30 @@
     "title": "Break Even Calculator",
     "shortTitle": "Break Even",
     "slug": "break-even-calculator",
+    "interpretation": {
+      "title": "Reading your break-even point",
+      "intro": "The break-even point tells you how many units (or how much revenue) you need to cover all costs — zero profit, zero loss.",
+      "tiers": [
+        {
+          "label": "Quick payback",
+          "range": "< 3 months of sales",
+          "tone": "good",
+          "message": "Low risk. You'll start profiting early — reinvest or build a cash buffer."
+        },
+        {
+          "label": "Moderate",
+          "range": "3–12 months",
+          "tone": "info",
+          "message": "Normal for most SMBs. Focus on reducing variable costs or increasing price to shorten the timeline."
+        },
+        {
+          "label": "Long runway",
+          "range": "> 12 months",
+          "tone": "warn",
+          "message": "Ensure you have enough working capital. Re-examine fixed costs and consider a leaner launch."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate the break-even point in units and revenue. Know how many units you need to sell to cover fixed and variable costs.",
@@ -3615,6 +4508,30 @@
     "title": "ROI Calculator",
     "shortTitle": "ROI",
     "slug": "roi-calculator",
+    "interpretation": {
+      "title": "Is your ROI good?",
+      "intro": "ROI measures return relative to cost. Compare against inflation (~6%), FD rates (~7%), and equity benchmarks (~12% CAGR).",
+      "tiers": [
+        {
+          "label": "Below inflation",
+          "range": "< 6%",
+          "tone": "warn",
+          "message": "Your investment is losing purchasing power. Consider whether the capital could work harder elsewhere."
+        },
+        {
+          "label": "Moderate",
+          "range": "6–15%",
+          "tone": "info",
+          "message": "Beating inflation but comparable to fixed-income returns. Acceptable for low-risk investments."
+        },
+        {
+          "label": "Strong",
+          "range": "> 15%",
+          "tone": "good",
+          "message": "Outperforming most benchmarks. Verify sustainability — one-time gains can inflate ROI."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate Return on Investment percentage from initial investment and final value. See total gain and annualised ROI.",
@@ -3663,6 +4580,30 @@
     "title": "Markup Calculator",
     "shortTitle": "Markup",
     "slug": "markup-calculator",
+    "interpretation": {
+      "title": "Markup vs Margin",
+      "intro": "Markup is based on cost; margin is based on selling price. A 100% markup = 50% margin. Don't confuse the two when pricing.",
+      "tiers": [
+        {
+          "label": "Low markup",
+          "range": "< 30%",
+          "tone": "info",
+          "message": "Common in high-volume FMCG or commodity products. Profit depends on turnover speed."
+        },
+        {
+          "label": "Healthy markup",
+          "range": "30–100%",
+          "tone": "good",
+          "message": "Typical for retail and services. Leaves room for discounts and still covers overheads."
+        },
+        {
+          "label": "Premium markup",
+          "range": "> 100%",
+          "tone": "good",
+          "message": "Justified for branded, niche, or IP-heavy products. Ensure perceived value matches the price."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate markup percentage from cost and selling price, or find selling price from cost and desired markup. Convert between markup and margin.",
@@ -3711,6 +4652,28 @@
     "title": "Depreciation Calculator",
     "shortTitle": "Depreciation",
     "slug": "depreciation-calculator",
+    "interpretation": {
+      "title": "SLM vs WDV — which to pick?",
+      "intro": "SLM gives equal annual depreciation; WDV front-loads it. WDV is mandatory for Indian Income Tax.",
+      "tiers": [
+        {
+          "label": "SLM",
+          "tone": "info",
+          "message": "Simpler and predictable. Used under Companies Act. Best for assets with steady usage over their life."
+        },
+        {
+          "label": "WDV",
+          "tone": "good",
+          "message": "Higher deduction in early years → lower taxable income initially. Required for IT Act filing."
+        },
+        {
+          "label": "High-rate assets",
+          "range": "WDV rate > 25%",
+          "tone": "info",
+          "message": "Computers (40%), vehicles (15–30%) depreciate fast. Plan replacement budgets accordingly."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate asset depreciation using Straight Line Method (SLM) and Written Down Value (WDV) method as per Indian Income Tax rules.",
@@ -3750,13 +4713,51 @@
       "assetCost": 500000,
       "salvageValue": 50000,
       "usefulLife": 10
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "roi-calculator",
+        "label": "Calculate return on investment"
+      },
+      {
+        "slug": "break-even-calculator",
+        "label": "Find your break-even point"
+      },
+      {
+        "slug": "profit-margin-calculator",
+        "label": "Calculate profit margins"
+      }
+    ]
   },
   {
     "id": "payback-period-calculator",
     "title": "Payback Period Calculator",
     "shortTitle": "Payback",
     "slug": "payback-period-calculator",
+    "interpretation": {
+      "title": "How fast should you recover?",
+      "intro": "Payback period ignores time value of money but gives a quick risk check — shorter is generally safer.",
+      "tiers": [
+        {
+          "label": "Short payback",
+          "range": "< 2 years",
+          "tone": "good",
+          "message": "Low capital risk. Ideal for bootstrapped businesses or uncertain markets."
+        },
+        {
+          "label": "Moderate",
+          "range": "2–5 years",
+          "tone": "info",
+          "message": "Acceptable for capex-heavy industries. Pair with NPV analysis for a fuller picture."
+        },
+        {
+          "label": "Long payback",
+          "range": "> 5 years",
+          "tone": "warn",
+          "message": "Higher risk of market change before recovery. Ensure strong competitive moat or contractual income."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate how long it takes to recover an investment. Enter initial investment and annual cash flows to find the payback period.",
@@ -3793,13 +4794,51 @@
     "defaults": {
       "initialInvestment": 500000,
       "annualCashFlow": 100000
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "roi-calculator",
+        "label": "Calculate return on investment"
+      },
+      {
+        "slug": "break-even-calculator",
+        "label": "Find your break-even point"
+      },
+      {
+        "slug": "profit-margin-calculator",
+        "label": "Calculate profit margins"
+      }
+    ]
   },
   {
     "id": "working-capital-calculator",
     "title": "Working Capital Calculator",
     "shortTitle": "Working Capital",
     "slug": "working-capital-calculator",
+    "interpretation": {
+      "title": "Assessing liquidity",
+      "intro": "Working capital = current assets − current liabilities. The current ratio tells you if you can cover near-term obligations.",
+      "tiers": [
+        {
+          "label": "Tight liquidity",
+          "range": "Current ratio < 1.0",
+          "tone": "warn",
+          "message": "Liabilities exceed assets — potential cash crunch. Negotiate longer payables or speed up receivables."
+        },
+        {
+          "label": "Healthy",
+          "range": "1.0–2.5",
+          "tone": "good",
+          "message": "Comfortable buffer to meet obligations. Most SMBs and manufacturers target this zone."
+        },
+        {
+          "label": "Excess capital",
+          "range": "> 2.5",
+          "tone": "info",
+          "message": "May indicate idle assets. Consider investing surplus in short-term instruments or reducing inventory."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate working capital and current ratio from current assets and liabilities. Assess your business's short-term financial health.",
@@ -3840,13 +4879,51 @@
       "inventory": 150000,
       "payables": 180000,
       "shortTermDebt": 50000
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "break-even-calculator",
+        "label": "Find your break-even point"
+      },
+      {
+        "slug": "profit-margin-calculator",
+        "label": "Calculate profit margins"
+      },
+      {
+        "slug": "roi-calculator",
+        "label": "Calculate return on investment"
+      }
+    ]
   },
   {
     "id": "invoice-calculator",
     "title": "Invoice Calculator",
     "shortTitle": "Invoice",
     "slug": "invoice-calculator",
+    "interpretation": {
+      "title": "Invoice best practices",
+      "intro": "A well-structured invoice reduces payment delays. Include GSTIN, HSN/SAC codes, and clear payment terms.",
+      "tiers": [
+        {
+          "label": "Micro invoice",
+          "range": "< ₹10,000",
+          "tone": "info",
+          "message": "May not require e-invoicing (threshold ₹5 Cr turnover). Still include GST breakdown for compliance."
+        },
+        {
+          "label": "Standard invoice",
+          "range": "₹10K–₹5L",
+          "tone": "good",
+          "message": "Most common B2B range. Set 30-day payment terms and follow up on Day 7 and Day 21."
+        },
+        {
+          "label": "High-value",
+          "range": "> ₹5 lakh",
+          "tone": "info",
+          "message": "Consider milestone-based billing. For projects, tie payments to deliverables to manage cash flow."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate invoice totals with multiple line items, GST, discounts, and shipping. Get subtotal, tax breakdown, and grand total.",
@@ -3893,6 +4970,30 @@
     "title": "Cost per Unit Calculator",
     "shortTitle": "Cost/Unit",
     "slug": "cost-per-unit-calculator",
+    "interpretation": {
+      "title": "Using unit cost for pricing",
+      "intro": "Cost per unit = (fixed costs + variable costs) ÷ units produced. It’s the floor below which you lose money on every sale.",
+      "tiers": [
+        {
+          "label": "High fixed cost share",
+          "range": "Fixed > 50% of total",
+          "tone": "info",
+          "message": "Unit cost drops significantly with higher volume. Focus on scaling production."
+        },
+        {
+          "label": "Balanced",
+          "range": "Fixed 20–50%",
+          "tone": "good",
+          "message": "Good flexibility. Moderate scaling benefits without excessive fixed cost risk."
+        },
+        {
+          "label": "Variable-heavy",
+          "range": "Fixed < 20%",
+          "tone": "info",
+          "message": "Unit cost stays similar at any volume. Negotiate supplier rates for the biggest savings."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate cost per unit from total fixed costs, variable costs, and production quantity. Find unit economics for pricing decisions.",
@@ -3932,13 +5033,48 @@
       "variableCost": 20,
       "totalUnits": 1000,
       "sellingPrice": 100
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "profit-margin-calculator",
+        "label": "Calculate profit margins"
+      },
+      {
+        "slug": "break-even-calculator",
+        "label": "Find your break-even point"
+      },
+      {
+        "slug": "markup-calculator",
+        "label": "Calculate markup %"
+      }
+    ]
   },
   {
     "id": "partnership-profit-split-calculator",
     "title": "Partnership Profit Split Calculator",
     "shortTitle": "Profit Split",
     "slug": "partnership-profit-split-calculator",
+    "interpretation": {
+      "title": "Fair profit sharing",
+      "intro": "Common methods: capital ratio, equal split, or custom ratio. Document the agreed method in your partnership deed.",
+      "tiers": [
+        {
+          "label": "Capital ratio",
+          "tone": "good",
+          "message": "Proportional to investment. Fairest when one partner contributes significantly more capital."
+        },
+        {
+          "label": "Equal split",
+          "tone": "info",
+          "message": "Simple and avoids disputes. Works when all partners contribute equal effort and capital."
+        },
+        {
+          "label": "Custom / hybrid",
+          "tone": "info",
+          "message": "Mix capital ratio with a salary component for active partners. Most flexible but needs a clear deed."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Split partnership profits based on capital ratio, custom ratio, or equal shares. Supports 2-4 partners with investment amounts.",
@@ -3977,13 +5113,50 @@
       "totalProfit": 1000000,
       "p1Capital": 60,
       "p2Capital": 40
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "profit-margin-calculator",
+        "label": "Calculate profit margins"
+      },
+      {
+        "slug": "roi-calculator",
+        "label": "Calculate return on investment"
+      },
+      {
+        "slug": "bill-split-calculator",
+        "label": "Split bills easily"
+      }
+    ]
   },
   {
     "id": "commission-calculator",
     "title": "Commission Calculator",
     "shortTitle": "Commission",
     "slug": "commission-calculator",
+    "interpretation": {
+      "title": "Commission structures compared",
+      "intro": "Flat rate is simpler; tiered rewards top performers. Choose based on team size and sales range.",
+      "tiers": [
+        {
+          "label": "Flat rate",
+          "range": "Single %",
+          "tone": "info",
+          "message": "Easy to communicate and forecast. Best for uniform product lines or small teams."
+        },
+        {
+          "label": "Tiered / slab",
+          "tone": "good",
+          "message": "Higher rates at higher slabs motivate stretch targets. Standard for pharma, insurance, and real estate."
+        },
+        {
+          "label": "High commission",
+          "range": "> 10%",
+          "tone": "info",
+          "message": "Common in high-margin or service industries. Ensure margins cover the payout at all sales levels."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate sales commission with flat rate or tiered/slab structure. Supports multiple commission tiers based on sales thresholds.",
@@ -4021,13 +5194,51 @@
     "defaults": {
       "salesAmount": 500000,
       "flatRate": 5
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "salary-calculator",
+        "label": "Calculate in-hand salary"
+      },
+      {
+        "slug": "profit-margin-calculator",
+        "label": "Calculate profit margins"
+      },
+      {
+        "slug": "percentage-calculator",
+        "label": "Calculate percentages"
+      }
+    ]
   },
   {
     "id": "operating-margin-calculator",
     "title": "Operating Margin Calculator",
     "shortTitle": "Operating Margin",
     "slug": "operating-margin-calculator",
+    "interpretation": {
+      "title": "Operating margin benchmarks",
+      "intro": "Operating margin = EBIT ÷ Revenue. It measures core business profitability before interest and taxes.",
+      "tiers": [
+        {
+          "label": "Thin margin",
+          "range": "< 10%",
+          "tone": "warn",
+          "message": "Common in retail and trading. Small cost overruns can wipe profits. Watch overheads closely."
+        },
+        {
+          "label": "Healthy",
+          "range": "10–25%",
+          "tone": "good",
+          "message": "Solid operational efficiency. Typical for manufacturing, services, and mid-market companies."
+        },
+        {
+          "label": "Strong",
+          "range": "> 25%",
+          "tone": "good",
+          "message": "Indicates pricing power or IP-driven moat. Common in SaaS, pharma, and premium brands."
+        }
+      ]
+    },
     "category": "business",
     "categoryLabel": "Business",
     "description": "Calculate operating profit margin from revenue and operating expenses. Compare EBIT margin across periods for operational efficiency.",
@@ -4066,7 +5277,21 @@
       "cogs": 400000,
       "opex": 200000,
       "depreciation": 50000
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "profit-margin-calculator",
+        "label": "Calculate profit margins"
+      },
+      {
+        "slug": "break-even-calculator",
+        "label": "Find your break-even point"
+      },
+      {
+        "slug": "roi-calculator",
+        "label": "Calculate return on investment"
+      }
+    ]
   },
   {
     "id": "cgpa-to-percentage-calculator",
@@ -4133,18 +5358,12 @@
       "cgpa": 8.5
     },
     "nextTools": [
-      "percentage-to-cgpa-calculator",
-      "gpa-calculator",
-      "aggregate-calculator"
+      "gpa-calculator"
     ],
     "disambiguation": {
       "intro": "CGPA-related tools convert in opposite directions or compute different things.",
       "thisOne": "Convert a 10-point CGPA into a percentage using the UGC formula (CGPA × 9.5).",
       "alternatives": [
-        {
-          "slug": "percentage-to-cgpa-calculator",
-          "use": "You have a percentage and want the equivalent CGPA."
-        },
         {
           "slug": "gpa-calculator",
           "use": "Compute GPA from individual subject grades and credits."
@@ -4239,8 +5458,7 @@
     "lastUpdated": "2026-03-31",
     "ctaLabel": "Calculate GPA",
     "nextTools": [
-      "cgpa-to-percentage-calculator",
-      "grade-calculator"
+      "cgpa-to-percentage-calculator"
     ]
   },
   {
@@ -4629,7 +5847,21 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Convert Time"
+    "ctaLabel": "Convert Time",
+    "nextTools": [
+      {
+        "slug": "date-difference-calculator",
+        "label": "Calculate days between dates"
+      },
+      {
+        "slug": "work-days-calculator",
+        "label": "Count working days"
+      },
+      {
+        "slug": "countdown-calculator",
+        "label": "Set a countdown timer"
+      }
+    ]
   },
   {
     "id": "work-days-calculator",
@@ -4668,7 +5900,21 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Count Work Days"
+    "ctaLabel": "Count Work Days",
+    "nextTools": [
+      {
+        "slug": "date-difference-calculator",
+        "label": "Calculate days between dates"
+      },
+      {
+        "slug": "time-zone-converter",
+        "label": "Convert time zones"
+      },
+      {
+        "slug": "countdown-calculator",
+        "label": "Set a countdown timer"
+      }
+    ]
   },
   {
     "id": "date-formatter",
@@ -4828,7 +6074,21 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate Duration"
+    "ctaLabel": "Calculate Duration",
+    "nextTools": [
+      {
+        "slug": "date-difference-calculator",
+        "label": "Calculate days between dates"
+      },
+      {
+        "slug": "work-days-calculator",
+        "label": "Count working days"
+      },
+      {
+        "slug": "age-calculator",
+        "label": "Calculate exact age"
+      }
+    ]
   },
   {
     "id": "unix-timestamp-converter",
@@ -4908,7 +6168,21 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Start Countdown"
+    "ctaLabel": "Start Countdown",
+    "nextTools": [
+      {
+        "slug": "date-difference-calculator",
+        "label": "Calculate days between dates"
+      },
+      {
+        "slug": "work-days-calculator",
+        "label": "Count working days"
+      },
+      {
+        "slug": "time-zone-converter",
+        "label": "Convert time zones"
+      }
+    ]
   },
   {
     "id": "age-in-days-calculator",
@@ -4948,7 +6222,21 @@
       }
     ],
     "lastUpdated": "2026-03-31",
-    "ctaLabel": "Calculate Age in Days"
+    "ctaLabel": "Calculate Age in Days",
+    "nextTools": [
+      {
+        "slug": "age-calculator",
+        "label": "Calculate exact age"
+      },
+      {
+        "slug": "date-difference-calculator",
+        "label": "Calculate days between dates"
+      },
+      {
+        "slug": "countdown-calculator",
+        "label": "Set a countdown timer"
+      }
+    ]
   },
   {
     "id": "tip-calculator",
@@ -4992,7 +6280,21 @@
       "billAmount": 1500,
       "tipPercent": 10,
       "numPeople": 2
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "bill-split-calculator",
+        "label": "Split the bill with friends"
+      },
+      {
+        "slug": "percentage-calculator",
+        "label": "Calculate percentages"
+      },
+      {
+        "slug": "discount-calculator",
+        "label": "Calculate discounts"
+      }
+    ]
   },
   {
     "id": "fuel-cost-calculator",
@@ -5131,7 +6433,21 @@
     "defaults": {
       "goldWeight": 10,
       "goldRate": 7200
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "gst-calculator",
+        "label": "Calculate GST on purchase"
+      },
+      {
+        "slug": "inflation-calculator",
+        "label": "Check inflation impact on gold"
+      },
+      {
+        "slug": "sip-calculator",
+        "label": "Compare gold vs SIP returns"
+      }
+    ]
   },
   {
     "id": "bill-split-calculator",
@@ -5175,7 +6491,21 @@
     "defaults": {
       "totalBill": 3000,
       "numPeople": 4
-    }
+    },
+    "nextTools": [
+      {
+        "slug": "tip-calculator",
+        "label": "Calculate tip amount"
+      },
+      {
+        "slug": "percentage-calculator",
+        "label": "Calculate percentages"
+      },
+      {
+        "slug": "discount-calculator",
+        "label": "Calculate discounts"
+      }
+    ]
   },
   {
     "id": "lpg-subsidy-calculator",

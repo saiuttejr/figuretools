@@ -17,6 +17,8 @@ permalink: /finance/ppf-calculator/
     <span class="input-unit">₹</span>
     <input type="number" id="yearlyDeposit" placeholder="e.g. 150000" min="500" max="150000" step="500">
   </div>
+  <input type="range" id="yearlyDepositSlider" min="500" max="150000" step="500" value="150000" aria-label="Yearly deposit slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>₹500</span><span>₹1.5L</span></div>
   <span class="error-msg" id="yearlyDeposit-error"></span>
 </div>
 
@@ -32,6 +34,8 @@ permalink: /finance/ppf-calculator/
 <div class="form-group">
   <label for="tenure">Tenure (Years)</label>
   <input type="number" id="tenure" placeholder="e.g. 15" min="15" max="50" step="1" value="15">
+  <input type="range" id="tenureSlider" min="15" max="50" step="1" value="15" aria-label="Tenure slider" class="input-slider">
+  <div class="input-slider-row__bounds"><span>15 yr</span><span>50 yr</span></div>
   <span class="error-msg" id="tenure-error"></span>
 </div>
 {% endblock %}
@@ -193,6 +197,12 @@ function calculate() {
   scrollToResults();
 }
 
-FT.createCalculator({ calculate: calculate });
+FT.createCalculator({
+  calculate: calculate,
+  onInit: function() {
+    FT.initSliderSync('yearlyDepositSlider', 'yearlyDeposit');
+    FT.initSliderSync('tenureSlider', 'tenure');
+  }
+});
 </script>
 {% endblock %}

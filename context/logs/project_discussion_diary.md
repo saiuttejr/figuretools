@@ -663,3 +663,133 @@ Full security audit performed across the entire codebase. The project is a pure 
 
 ### Git
 - Not yet committed
+
+
+---
+
+## Session 2026-04-23 — Editorial Tool-Page Reskin + AdSense + Production Fixes
+
+### Context
+User reported "too many visual bugs, so much visual space unused" on tool pages (esp. `/finance/income-tax-calculator/`, `/finance/emi-calculator/`) and a broken contact page lacking feedback infra. Standing trust mode, no git push.
+
+### Round 1 — Editorial reskin (shipped)
+- 3-col `.tool-body` (form | results | meta-rail) was cramped at 1207px — sticky chaos, dark formula card dominance, 600px empty ad slot. Replaced with unified 2-col `.tool-card` primitive.
+- `<aside class="tool-meta-rail">` deleted entirely (formula card + half-page ad + TOC + footnote). Bottom `<details id="panelFormula">` accordion deleted.
+- Formula promoted to inline `<section class="tool-section tool-section--formula">` with serif H2, 80ch editorial measure, "Reference" eyebrow.
+- Sidebar auto-collapses to 56px on tool pages via `body[data-page-type="tool"]` + `--sidebar-collapsed-width` token; expands on hover/focus. Pure CSS.
+- `.ad-slot { display: none }` until AdSense fills (`[data-ad-loaded="true"]`).
+- Contact page rewritten as GitHub-issues-only support (mailto + Formspree removed — no inbox infra exists).
+
+### Round 2 — Editorial river polish (shipped)
+- Even after Round 1, calc-card right half still had 6 stacked components (placeholder/summary/4-card grid/amortization/scenario-strip/interpretation/next-step) crammed in ~480px. Lifted scenario-strip + interpretation-card + next-step-card out of `#resultsContent` into a new full-width `<section class="tool-aftercard hidden" id="toolAftercard">` between `.tool-card` and the formula section.
+- `showResults()` reveals `#toolAftercard`; `initResetButton()` re-hides it.
+- `.tool-card .result-card.highlight` promoted to display-serif numeric hero (`var(--font-display)`, clamp 2–3rem, weight 600, ls −0.02em) with 4px primary accent left-bar; spans full `.result-grid` width. Other result cards collapse to compact label/value strip with top borders.
+- `.tool-card .result-summary` restyled as italic editorial eyebrow (no more beige callout box).
+- Scenario strip enlarged for full-width context (1.375rem values, 1rem padding); 1-col stack at `<720px`.
+- Sidebar collapsed-state hint upgraded from vertical "Tools" to chevron `›` + vertical "Browse" label + `cursor: pointer`.
+- `tool-section--formula .formula-reference` stripped of accordion-era chrome; H3/H4 use display serif; pre/code get callout treatment (3px primary border, `--color-bg-alt` bg).
+
+### AdSense (verification phase shipped)
+- User provided publisher script `ca-pub-2931660375656047`. Recommended verification-only mode (loader + meta tag, no `<ins>` units) so the AdSense crawler can verify ownership without showing unfilled boxes.
+- Wired `site.adsenseClient`, `site.adsenseVerifying`, `site.adsenseApproved` flags. `base.njk` head emits `<meta name="google-adsense-account">` + async loader gated on `client && (verifying || approved)`.
+- Created `src/static/ads.txt` with `google.com, pub-2931660375656047, DIRECT, f08c47fec0942fa0`.
+- Expanded CSP in `src/static/_headers` for AdSense origins (`*.googlesyndication.com`, `*.googleadservices.com`, `*.google.com`, `*.doubleclick.net`, `*.gstatic.com` across script/style/img/connect/frame).
+- Note discovered later: `_headers` is a Netlify/Cloudflare convention; Vercel ignores it. Left in place for portability.
+
+### Production crisis (live site rendered unstyled)
+After deploy, user reported `https://www.figuretools.com` looked completely broken (logo + content visible, no styling). Local dev was fine.
+
+**Diagnostic chain:**
+1. Suspected SW caching first — DevTools showed CSS responses had Size 0 B, "Fulfilled by ServiceWorker". Bumped `VERSION` constant in `src/static/sw.js` (`ft-v1` → `ft-v2-2026-04-23`) so activate handler purges old caches.
+2. Spotted secondary bug: shell precache + preload + `@font-face` referenced `/static/fonts/anton-regular.woff2`, but Eleventy `addPassthroughCopy({ "src/static": "/" })` mounts assets at root → font actually deploys to `/fonts/anton-regular.woff2`. Fixed in 4 places (sw.js, base.njk preload, critical.css inline @font-face, _variables.css @font-face).
+3. Added auto-update + auto-reload to `base.njk` SW registration (`reg.update()` on every load, `SKIP_WAITING` postMessage to waiting workers, `controllerchange` listener triggers single reload).
+4. User cleared site data, still broken. Re-probed live URLs with `Invoke-WebRequest`. Found root cause: `https://www.figuretools.com/css/global.css` returned **200 OK with 0 bytes**. Other CSS/JS files were fine.
+5. `src/css/global.css` is purely `@import url('partials/_xxx.css')` chain. `clean-css` v5 with `level: 2` was attempting to inline those `@import`s during post-build minification; on Vercel's Linux build env the inlining failed silently and overwrote the file with empty output (locally on Windows it left it alone — different cwd resolution).
+6. Fix in `scripts/minify-assets.js`: added `inline: false` to `CleanCSS` constructor (preserves `@import`s) + defensive guard `result.styles.length > 0` before overwriting any file.
+
+### Lessons
+- Static-site generators with passthrough copies often have a mismatch between source paths (`src/static/fonts/...`) and deployed paths (`/fonts/...`). Always grep for the source path in templates before assuming URLs.
+- `clean-css` `level: 2` silently inlines `@import` statements. For multi-file CSS architectures, always set `inline: false` or risk environment-dependent breakage.
+- Never overwrite a non-empty source file with empty minified output even when no errors are reported. Defensive `result.styles.length > 0` check is cheap insurance.
+- Service workers with stale-while-revalidate are double-edged: they make site recoverable from outages but also persist broken state. Always pair version bumps with auto-reload-on-`controllerchange` so users don't have to manually clear site data.
+- `_headers` file convention is Netlify/Cloudflare-Pages-specific. Vercel ignores it silently. For Vercel, headers go in `vercel.json` (not yet ported).
+
+### Files Modified
+See CHANGELOG `[7.3.0]` entry for full list (16 files across templates, partials, JS, static, scripts, _data).
+
+### Build Result
+119 files written, SEO check OK on 118 pages, 453 tests passing across 17 files.
+
+### Git
+- `.git` directory was removed mid-session (user-initiated).
+- Repo connected to Vercel via different git remote — pushes to that remote trigger redeploys.
+- Not yet committed at session end.
+
+### Pending Follow-ups
+- After AdSense approval: flip `adsenseVerifying: false` + `adsenseApproved: true`; add `<ins class="adsbygoogle">` units to homepage leaderboard slot, category top + mid slots; consider new editorial slot between `.tool-card` and `.tool-aftercard` on tool pages (highest-intent, post-result position).
+- Optional: port `_headers` CSP to `vercel.json` for parity on the live host.
+- Optional: add AdSense + cookies disclosure to `/privacy` before going live (Google policy requirement).
+
+---
+
+## Session 2026-04-26 — Decision-Brand Evolution (Phases 0–3) + FOUC Fix
+
+### Context
+Continuation of strategic repositioning. Phases 0, 1, 1.5, 2 were completed in prior sessions. This session planned and implemented Phase 3 (Content & Revenue Infrastructure + FOUC fix + SEO touches).
+
+### Phase 3 — Implemented
+
+**Phase D (FOUC Fix — Critical)**
+- Root cause: global.css loads async via preload+onload; all visibility-hiding rules (`.hidden`, `.mega-menu display:none`, `.mobile-menu-btn display:none`, `.currency-menu` positioning) were ONLY in async CSS. During load gap, mega-menu cards, currency dropdown, mobile hamburger, sidebar, and footer rendered unstyled/visible.
+- Fix: expanded `src/templates/critical.css` (~500 bytes) with `display:none` rules for all JS-toggled interactive elements. Added footer defensive grid. Switched to `media="print" onload` pattern.
+
+**Phase A (Ad Loader System)**
+- Created `src/js/ad-loader.js`: IntersectionObserver lazy loading, format selection, embed skip, `FT_AD_REFRESH` export with 30s cooldown.
+- Wired in `base.njk` (gated on `adsenseApproved=true`, currently `false`).
+- Added ad refresh in `initVsMode()` for in-results slot.
+- Added `adConfig` to `site.json`.
+
+**Phase B + C (Blog Engine + Newsletter) — Created then Killed**
+- Built complete blog engine: `post.njk` template, `blog.njk` listing, `feed.njk` Atom feed, blog collection in `eleventy.config.js`, `readingTime` filter, blog CSS, blog nav link, sitemap integration, draft placeholder post.
+- Built newsletter signup: partial template, JS handler in `utils.js` (localStorage queue, honeypot, dedup, Plausible Subscribe event), newsletter CSS, placement in `tool.njk` + blog.
+- User decided to kill both — all blog and newsletter code removed. Files deleted: `post.njk`, `blog.njk`, `feed.njk`, `newsletter-signup.njk`, `src/content/blog/`. All inline references reverted.
+
+**Phase E (SEO Touches)**
+- SearchAction JSON-LD on homepage for sitelinks search box.
+- CollectionPage JSON-LD on homepage.
+- `twitter:site` meta tag from `site.twitterHandle`.
+- SW cache bumped to `ft-v3-2026-04-26`.
+
+### Decisions Made
+- Blog and newsletter deferred — not needed for current phase. Can be re-added later.
+- FOUC fix prioritised as most visible user-facing issue.
+- Ad loader shipped but dormant (gated on `adsenseApproved`).
+
+### Build Result
+120 files written, 466 tests passing across 17 files.
+
+### Files Modified
+- `src/templates/critical.css` — expanded with FOUC-preventing display:none rules
+- `src/templates/base.njk` — CSS loading (print+onload), ad-loader script tag, twitter:site meta, feed link removed, blog nav removed
+- `src/js/ad-loader.js` — NEW: lazy ad loading with IntersectionObserver
+- `src/js/utils.js` — ad refresh in initVsMode(), newsletter code removed
+- `src/_data/site.json` — adConfig, twitterHandle added; newsletter config removed
+- `src/index.njk` — SearchAction + CollectionPage JSON-LD schemas
+- `src/static/sw.js` — cache version `ft-v3-2026-04-26`
+- `src/css/partials/_components.css` — blog CSS removed, newsletter CSS removed
+- `eleventy.config.js` — blog collection removed, readingTime filter removed
+- `src/sitemap.njk` — blog entries removed
+
+### Files Deleted
+- `src/templates/post.njk`, `src/blog.njk`, `src/feed.njk`
+- `src/templates/partials/newsletter-signup.njk`
+- `src/content/blog/_hello.md`
+
+### Git
+- `.git` directory was removed in prior session.
+- Not yet committed.
+
+### Pending Follow-ups
+- After AdSense approval: flip `adsenseApproved: true` to activate ad-loader.js across all tool pages.
+- Blog/newsletter can be re-added if needed in future phase.
+- Documentation fully updated to v8.0.0 this session.

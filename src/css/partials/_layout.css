@@ -205,8 +205,8 @@ html[data-theme="dark"] .logo-accent { color: var(--color-primary); }
   left: 0.875rem;
   top: 50%;
   transform: translateY(-50%);
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   color: var(--color-text-muted);
   pointer-events: none;
   flex-shrink: 0;

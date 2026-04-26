@@ -275,6 +275,7 @@
    (set by the ad loader script) to reveal a slot. Keeps reserved-space CLS
    protection ready without showing empty boxes to users. */
 .ad-slot { display: none; }
+.is-embed .ad-slot { display: none !important; }
 .ad-slot[data-ad-loaded="true"] {
   display: flex;
   align-items: center;

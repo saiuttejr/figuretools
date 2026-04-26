@@ -11,43 +11,108 @@ permalink: /finance/home-loan-eligibility-calculator/
 {% extends "tool.njk" %}
 
 {% block toolInputs %}
-<div class="form-group">
-  <label for="monthlySalary">Monthly Net Salary (In-Hand)</label>
-  <div class="input-wrapper has-unit-left">
-    <span class="input-unit">₹</span>
-    <input type="number" id="monthlySalary" placeholder="e.g. 80000" min="1">
-  </div>
-  <span class="error-msg" id="monthlySalary-error"></span>
+<div class="vs-mode-toggle" id="vsModeToggle">
+  <button type="button" class="vs-btn vs-btn--active" data-mode="single">Single Check</button>
+  <button type="button" class="vs-btn" data-mode="compare">Compare Two Scenarios</button>
 </div>
 
-<div class="form-group">
-  <label for="existingEMIs">Existing EMIs (Total)</label>
-  <div class="input-wrapper has-unit-left">
-    <span class="input-unit">₹</span>
-    <input type="number" id="existingEMIs" placeholder="e.g. 10000" min="0">
+<div class="vs-columns" id="vsColumns">
+<div class="vs-col vs-col--a" id="vsColA">
+  <div class="vs-col-label hidden" id="vsLabelA">Scenario A</div>
+  <div class="form-group">
+    <label for="monthlySalary">Monthly Net Salary (In-Hand)</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="monthlySalary" placeholder="e.g. 80000" min="1">
+    </div>
+    <input type="range" id="monthlySalarySlider" min="10000" max="500000" step="5000" value="80000" aria-label="Monthly salary slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹10K</span><span>₹5L</span></div>
+    <span class="error-msg" id="monthlySalary-error"></span>
   </div>
-  <span class="error-msg" id="existingEMIs-error"></span>
+
+  <div class="form-group">
+    <label for="existingEMIs">Existing EMIs (Total)</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="existingEMIs" placeholder="e.g. 10000" min="0">
+    </div>
+    <input type="range" id="existingEMIsSlider" min="0" max="200000" step="1000" value="10000" aria-label="Existing EMIs slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹0</span><span>₹2L</span></div>
+    <span class="error-msg" id="existingEMIs-error"></span>
+  </div>
+
+  <div class="form-group">
+    <label for="rate">Expected Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rate" placeholder="e.g. 8.5" min="0.1" max="50" step="0.1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <input type="range" id="rateSlider" min="5" max="15" step="0.1" value="8.5" aria-label="Interest rate slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>5%</span><span>15%</span></div>
+    <span class="error-msg" id="rate-error"></span>
+  </div>
+
+  <div class="form-group">
+    <label for="tenure">Loan Tenure (Years)</label>
+    <div class="input-wrapper">
+      <input type="number" id="tenure" placeholder="e.g. 20" min="1" max="30">
+    </div>
+    <input type="range" id="tenureSlider" min="5" max="30" step="1" value="20" aria-label="Loan tenure slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>5 yrs</span><span>30 yrs</span></div>
+    <span class="error-msg" id="tenure-error"></span>
+  </div>
 </div>
 
-<div class="form-group">
-  <label for="rate">Expected Interest Rate</label>
-  <div class="input-wrapper has-unit-right">
-    <input type="number" id="rate" placeholder="e.g. 8.5" min="0.1" max="50" step="0.1">
-    <span class="input-unit-right">%</span>
+<div class="vs-col vs-col--b hidden" id="vsColB">
+  <div class="vs-col-label">Scenario B</div>
+  <div class="form-group">
+    <label for="monthlySalaryB">Monthly Net Salary (In-Hand)</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="monthlySalaryB" placeholder="e.g. 100000" min="1">
+    </div>
+    <input type="range" id="monthlySalaryBSlider" min="10000" max="500000" step="5000" value="100000" aria-label="Scenario B monthly salary slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹10K</span><span>₹5L</span></div>
+    <span class="error-msg" id="monthlySalaryB-error"></span>
   </div>
-  <span class="error-msg" id="rate-error"></span>
-</div>
 
-<div class="form-group">
-  <label for="tenure">Loan Tenure (Years)</label>
-  <div class="input-wrapper">
-    <input type="number" id="tenure" placeholder="e.g. 20" min="1" max="30">
+  <div class="form-group">
+    <label for="existingEMIsB">Existing EMIs (Total)</label>
+    <div class="input-wrapper has-unit-left">
+      <span class="input-unit">₹</span>
+      <input type="number" id="existingEMIsB" placeholder="e.g. 0" min="0">
+    </div>
+    <input type="range" id="existingEMIsBSlider" min="0" max="200000" step="1000" value="0" aria-label="Scenario B existing EMIs slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>₹0</span><span>₹2L</span></div>
+    <span class="error-msg" id="existingEMIsB-error"></span>
   </div>
-  <span class="error-msg" id="tenure-error"></span>
+
+  <div class="form-group">
+    <label for="rateB">Expected Interest Rate</label>
+    <div class="input-wrapper has-unit-right">
+      <input type="number" id="rateB" placeholder="e.g. 8.75" min="0.1" max="50" step="0.1">
+      <span class="input-unit-right">%</span>
+    </div>
+    <input type="range" id="rateBSlider" min="5" max="15" step="0.1" value="8.75" aria-label="Scenario B interest rate slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>5%</span><span>15%</span></div>
+    <span class="error-msg" id="rateB-error"></span>
+  </div>
+
+  <div class="form-group">
+    <label for="tenureB">Loan Tenure (Years)</label>
+    <div class="input-wrapper">
+      <input type="number" id="tenureB" placeholder="e.g. 25" min="1" max="30">
+    </div>
+    <input type="range" id="tenureBSlider" min="5" max="30" step="1" value="25" aria-label="Scenario B loan tenure slider" class="input-slider">
+    <div class="input-slider-row__bounds"><span>5 yrs</span><span>30 yrs</span></div>
+    <span class="error-msg" id="tenureB-error"></span>
+  </div>
+</div>
 </div>
 {% endblock %}
 
 {% block toolResults %}
+<div id="singleResults">
 <div class="result-grid">
   <div class="result-card highlight">
     <span class="result-label">Maximum Loan Amount</span>
@@ -67,6 +132,23 @@ permalink: /finance/home-loan-eligibility-calculator/
   </div>
 </div>
 <p class="result-note" id="eligibilityNote" style="margin-top:1rem;font-size:0.9rem;color:var(--color-text-muted);"></p>
+</div>
+
+<div id="compareResults" class="hidden">
+  <div class="comparison-table-wrap">
+    <table class="comparison-table" id="compareTable">
+      <thead>
+        <tr><th></th><th>Scenario A</th><th>Scenario B</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Max Loan Amount</td><td id="cmpLoanA">—</td><td id="cmpLoanB">—</td></tr>
+        <tr><td>Max EMI</td><td id="cmpEmiA">—</td><td id="cmpEmiB">—</td></tr>
+        <tr><td>FOIR</td><td id="cmpFoirA">—</td><td id="cmpFoirB">—</td></tr>
+        <tr><td>Property Budget</td><td id="cmpBudA">—</td><td id="cmpBudB">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}
 
 {% block toolContent %}
@@ -88,7 +170,34 @@ permalink: /finance/home-loan-eligibility-calculator/
 
 {% block toolScript %}
 <script>
+FT.initVsMode();
+FT.initSliderSync('monthlySalarySlider', 'monthlySalary');
+FT.initSliderSync('existingEMIsSlider', 'existingEMIs');
+FT.initSliderSync('rateSlider', 'rate');
+FT.initSliderSync('tenureSlider', 'tenure');
+FT.initSliderSync('monthlySalaryBSlider', 'monthlySalaryB');
+FT.initSliderSync('existingEMIsBSlider', 'existingEMIsB');
+FT.initSliderSync('rateBSlider', 'rateB');
+FT.initSliderSync('tenureBSlider', 'tenureB');
+
+function calcEligibility(salary, existingEMIs, annualRate, tenureYears) {
+  var maxEMI = salary * 0.5 - existingEMIs;
+  if (maxEMI <= 0) return { maxLoan: 0, maxEMI: 0, foirWithLoan: 100, foirCurrent: (existingEMIs / salary) * 100, propertyBudget: 0, overLimit: true };
+  var r = annualRate / 12 / 100;
+  var n = tenureYears * 12;
+  var maxPrincipal = maxEMI * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
+  var foirCurrent = (existingEMIs / salary) * 100;
+  var foirWithLoan = ((existingEMIs + maxEMI) / salary) * 100;
+  var propertyBudget = maxPrincipal / 0.8;
+  return { maxLoan: maxPrincipal, maxEMI: maxEMI, foirWithLoan: foirWithLoan, foirCurrent: foirCurrent, propertyBudget: propertyBudget, overLimit: false };
+}
+
 function calculate() {
+  if (vsMode === "compare") return calculateCompare();
+
+  document.getElementById("singleResults").classList.remove("hidden");
+  document.getElementById("compareResults").classList.add("hidden");
+
   var v1 = validateNum("monthlySalary", { min: 1, required: true });
   var v2 = validateNum("existingEMIs", { min: 0, required: true });
   var v3 = validateNum("rate", { min: 0.1, max: 50, required: true });
@@ -100,8 +209,9 @@ function calculate() {
   var annualRate = getNum("rate");
   var tenureYears = getNum("tenure");
 
-  var maxEMI = salary * 0.5 - existingEMIs;
-  if (maxEMI <= 0) {
+  var res = calcEligibility(salary, existingEMIs, annualRate, tenureYears);
+
+  if (res.overLimit) {
     setResult("maxLoan", "₹0");
     setResult("maxEMI", "₹0");
     setResult("foirResult", "Over 50%");
@@ -119,25 +229,18 @@ function calculate() {
     return;
   }
 
-  var r = annualRate / 12 / 100;
-  var n = tenureYears * 12;
-  var maxPrincipal = maxEMI * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
-  var foirCurrent = (existingEMIs / salary) * 100;
-  var foirWithLoan = ((existingEMIs + maxEMI) / salary) * 100;
-  var propertyBudget = maxPrincipal / 0.8;
-
-  setResult("maxLoan", formatCurrency(maxPrincipal));
-  setResult("maxEMI", formatCurrency(maxEMI));
-  setResult("foirResult", formatNumber(foirWithLoan, 1) + "%");
-  setResult("propertyBudget", formatCurrency(propertyBudget));
+  setResult("maxLoan", formatCurrency(res.maxLoan));
+  setResult("maxEMI", formatCurrency(res.maxEMI));
+  setResult("foirResult", formatNumber(res.foirWithLoan, 1) + "%");
+  setResult("propertyBudget", formatCurrency(res.propertyBudget));
 
   document.getElementById("eligibilityNote").textContent =
-    "Based on 50% FOIR limit. Your current FOIR (existing EMIs): " + formatNumber(foirCurrent, 1) +
-    "%. Max EMI capacity: " + formatCurrency(maxEMI) + "/month. Property budget assumes 80% LTV (20% down payment).";
+    "Based on 50% FOIR limit. Your current FOIR (existing EMIs): " + formatNumber(res.foirCurrent, 1) +
+    "%. Max EMI capacity: " + formatCurrency(res.maxEMI) + "/month. Property budget assumes 80% LTV (20% down payment).";
 
   var _foirEl = document.getElementById("foirResult");
   _foirEl.classList.remove("positive", "negative", "warning");
-  if (foirWithLoan > 45) {
+  if (res.foirWithLoan > 45) {
     _foirEl.classList.add("warning");
   } else {
     _foirEl.classList.add("positive");
@@ -145,18 +248,79 @@ function calculate() {
 
   // Prescriptive eligibility recommendation
   (function decideEligibility() {
+    var r = annualRate / 12 / 100;
+    var n = tenureYears * 12;
     var msg, tone = null;
     if (existingEMIs > 0 && (existingEMIs / salary) > 0.10) {
       var clearableLoan = (existingEMIs * (Math.pow(1 + r, n) - 1)) / (r * Math.pow(1 + r, n));
       msg = "Clear your existing <strong>" + formatCurrency(Math.round(existingEMIs)) + "/month EMI first</strong> \u2014 it could lift home loan eligibility by roughly <strong>" + formatCurrency(Math.round(clearableLoan)) + "</strong>. Pay off small loans (car, personal, credit cards) before applying.";
-    } else if (foirWithLoan > 40) {
-      msg = "FOIR of <strong>" + formatNumber(foirWithLoan, 1) + "%</strong> is at the upper limit \u2014 banks may offer this only at premium rates. Stretch tenure to <strong>25\u201330 years</strong> or add a co-applicant to comfortably clear underwriting.";
+    } else if (res.foirWithLoan > 40) {
+      msg = "FOIR of <strong>" + formatNumber(res.foirWithLoan, 1) + "%</strong> is at the upper limit \u2014 banks may offer this only at premium rates. Stretch tenure to <strong>25\u201330 years</strong> or add a co-applicant to comfortably clear underwriting.";
       tone = "warn";
     } else {
-      msg = "You can target a property up to <strong>" + formatCurrency(Math.round(propertyBudget)) + "</strong>. Get pre-approved from <strong>2\u20133 banks</strong> before house-hunting \u2014 even 0.25% rate difference saves \u20b95\u20137L on a 20-year loan.";
+      msg = "You can target a property up to <strong>" + formatCurrency(Math.round(res.propertyBudget)) + "</strong>. Get pre-approved from <strong>2\u20133 banks</strong> before house-hunting \u2014 even 0.25% rate difference saves \u20b95\u20137L on a 20-year loan.";
     }
     setDecisionSummary(msg, tone ? { tone: tone } : null);
   })();
+
+  show("results");
+  show("shareBar");
+  scrollToResults();
+}
+
+function calculateCompare() {
+  var v1 = validateNum("monthlySalary", { min: 1, required: true });
+  var v2 = validateNum("existingEMIs", { min: 0, required: true });
+  var v3 = validateNum("rate", { min: 0.1, max: 50, required: true });
+  var v4 = validateNum("tenure", { min: 1, max: 30, required: true });
+  var v5 = validateNum("monthlySalaryB", { min: 1, required: true });
+  var v6 = validateNum("existingEMIsB", { min: 0, required: true });
+  var v7 = validateNum("rateB", { min: 0.1, max: 50, required: true });
+  var v8 = validateNum("tenureB", { min: 1, max: 30, required: true });
+  if (!v1 || !v2 || !v3 || !v4 || !v5 || !v6 || !v7 || !v8) return;
+
+  var resA = calcEligibility(getNum("monthlySalary"), getNum("existingEMIs"), getNum("rate"), getNum("tenure"));
+  var resB = calcEligibility(getNum("monthlySalaryB"), getNum("existingEMIsB"), getNum("rateB"), getNum("tenureB"));
+
+  document.getElementById("singleResults").classList.add("hidden");
+  document.getElementById("compareResults").classList.remove("hidden");
+
+  function setCell(id, val, isWinner) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = val;
+    el.className = isWinner ? "winner" : "";
+  }
+
+  var loanWin = resA.maxLoan >= resB.maxLoan ? "A" : "B";
+  var emiWin = resA.maxEMI >= resB.maxEMI ? "A" : "B";
+  var foirWin = resA.foirWithLoan <= resB.foirWithLoan ? "A" : "B";
+  var budWin = resA.propertyBudget >= resB.propertyBudget ? "A" : "B";
+
+  setCell("cmpLoanA", formatCurrency(resA.maxLoan), loanWin === "A");
+  setCell("cmpLoanB", formatCurrency(resB.maxLoan), loanWin === "B");
+  setCell("cmpEmiA", formatCurrency(resA.maxEMI), emiWin === "A");
+  setCell("cmpEmiB", formatCurrency(resB.maxEMI), emiWin === "B");
+  setCell("cmpFoirA", formatNumber(resA.foirWithLoan, 1) + "%", foirWin === "A");
+  setCell("cmpFoirB", formatNumber(resB.foirWithLoan, 1) + "%", foirWin === "B");
+  setCell("cmpBudA", formatCurrency(resA.propertyBudget), budWin === "A");
+  setCell("cmpBudB", formatCurrency(resB.propertyBudget), budWin === "B");
+
+  var diff = Math.abs(resA.maxLoan - resB.maxLoan);
+  var winner = resA.maxLoan >= resB.maxLoan ? "A" : "B";
+  var msg;
+  if (diff < 50000) {
+    msg = "Both scenarios yield similar eligibility. Focus on <strong>clearing existing EMIs</strong> or <strong>adding a co-applicant</strong> to meaningfully increase your limit.";
+  } else {
+    msg = "<strong>Scenario " + winner + " qualifies for " + formatCurrency(Math.round(diff)) + " more</strong> in home loan. ";
+    var wRes = winner === "A" ? resA : resB;
+    if (wRes.foirWithLoan < 40) {
+      msg += "FOIR of " + formatNumber(wRes.foirWithLoan, 1) + "% keeps you comfortably within bank limits.";
+    } else {
+      msg += "But FOIR of " + formatNumber(wRes.foirWithLoan, 1) + "% is tight \u2014 consider a longer tenure or co-applicant.";
+    }
+  }
+  setDecisionSummary(msg);
 
   show("results");
   show("shareBar");
