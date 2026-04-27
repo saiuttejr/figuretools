@@ -13,6 +13,7 @@
     "lint:css": "stylelint \"src/css/**/*.css\"",
     "lint": "npm run lint:js && npm run lint:css",
     "seo:check": "node scripts/seo-check.mjs",
+    "indexnow": "node scripts/indexnow-ping.mjs",
     "lh": "npx @lhci/cli@0.14.x autorun --collect.staticDistDir=./_site --collect.numberOfRuns=1 --collect.url=http://localhost/index.html --collect.url=http://localhost/finance/emi-calculator/index.html --collect.url=http://localhost/health/bmi-calculator/index.html --collect.settings.budgetPath=./scripts/lighthouse-budget.json --upload.target=temporary-public-storage",
     "ci": "npm run lint && npm run build && npm run seo:check && npm test",
     "new-tool": "node scripts/new-tool.js"
