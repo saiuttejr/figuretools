@@ -20,6 +20,7 @@ export default [
         Event: "readonly",
         MutationObserver: "readonly",
         ResizeObserver: "readonly",
+        IntersectionObserver: "readonly",
         HTMLElement: "readonly",
         // Project globals
         FT: "readonly",
