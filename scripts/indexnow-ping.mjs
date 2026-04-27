@@ -17,6 +17,14 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
+// Skip on Vercel preview/development deploys — only ping on production.
+// VERCEL_ENV is "production" | "preview" | "development" on Vercel.
+// CI runs unrelated to Vercel won't have VERCEL_ENV set, so they proceed normally.
+if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
+  console.log(`[indexnow] Skipping (VERCEL_ENV=${process.env.VERCEL_ENV}, not production).`);
+  process.exit(0);
+}
+
 const KEY = process.env.INDEXNOW_KEY || "5aae3a4de02f4ebdac6c5481a5364360";
 const HOST = process.env.INDEXNOW_HOST || "figuretools.com";
 const ENDPOINT = process.env.INDEXNOW_ENDPOINT || "https://api.indexnow.org/IndexNow";
