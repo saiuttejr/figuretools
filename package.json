@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "npx @11ty/eleventy --serve",
     "icons": "node scripts/generate-pwa-icons.js",
-    "build": "npm run icons && npx @11ty/eleventy && node scripts/minify-assets.js",
+    "build": "npm run icons && npx @11ty/eleventy && node scripts/minify-assets.js && node scripts/indexnow-ping.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
